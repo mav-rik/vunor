@@ -1,5 +1,5 @@
 import { defu } from 'defu'
-import { presetWind } from 'unocss'
+import { presetWind, toArray } from 'unocss'
 
 import { componentClasses } from './generated/component-classes'
 import { getPaletteShortcuts } from './palitra'
@@ -12,7 +12,14 @@ import { round } from './utils/round'
 import type { TVunorPaletteOptions } from './palitra'
 import type { TVunorTheme } from './theme'
 import type { TVunorUnoPresetOpts } from './types'
-import type { Extractor, Preset, PresetFactory, StaticShortcut, Variant } from 'unocss'
+import type {
+  Extractor,
+  Postprocessor,
+  Preset,
+  PresetFactory,
+  StaticShortcut,
+  Variant,
+} from 'unocss'
 import type { Theme } from 'unocss/preset-mini'
 
 function createVunorExtractor(): Extractor {
@@ -167,6 +174,22 @@ const disabledSoftLiteral: Variant<TVunorTheme> = {
       : undefined,
 }
 
+// One `!important` per declaration. UnoCSS's `!` variant appends ` !important`
+// to every entry of a shortcut body without looking first, so an entry the body
+// already marks important (`card-dense!` in `card`) gets it twice: invalid CSS
+// that lightningcss rejects. A postprocessor covers every shortcut, vunor's and
+// the consumer's.
+// Anchored on the literal `!`, so it stays linear on long values; any spacing
+// or case between the repeats.
+const REPEATED_IMPORTANT = /!important(?:\s*!important)+\s*$/i
+const singleImportant: Postprocessor = util => {
+  for (const entry of util.entries) {
+    if (typeof entry[1] === 'string' && entry[1].includes('!')) {
+      entry[1] = entry[1].replace(REPEATED_IMPORTANT, '!important')
+    }
+  }
+}
+
 export const presetVunor: PresetFactory<
   TVunorTheme,
   TVunorUnoPresetOpts & { palette?: TVunorPaletteOptions }
@@ -193,6 +216,7 @@ export const presetVunor: PresetFactory<
     name: 'vunor',
     theme: defu(theme.theme, wind.theme) as TVunorTheme,
     variants: [disabledSoftLiteral, ...(wind.variants ?? [])],
+    postprocess: [...toArray(wind.postprocess), singleImportant],
     shortcuts: [...paletteShortcuts, [DISABLED_SOFT_LITERAL, DISABLED_SOFT]],
     extractors: [createVunorExtractor()],
     layers: {

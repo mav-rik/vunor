@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.6
+
+### Fixed
+
+- The important variant of a shortcut (`!card`, `card!`) no longer writes `!important !important` on a declaration the shortcut already marks important (`card` makes its dense spacing important). That CSS is invalid: browsers drop the declaration and lightningcss, the CSS minifier of Vite 8, fails the production build. The token `!card` anywhere in a scanned file was enough, `v-if="!card"` included. Every declaration now carries `!important` once, in vunor's shortcuts and in yours; without the `!` nothing changes.
+
 ## 0.4.5
 
 ### Added

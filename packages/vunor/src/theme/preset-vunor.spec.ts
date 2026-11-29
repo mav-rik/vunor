@@ -284,6 +284,42 @@ describe('card heading typography', () => {
   })
 })
 
+describe('important variant of a shortcut', () => {
+  it('!card writes the dense spacing important once', async () => {
+    const utils = await parse('!card')
+    expect(declarations(utils, '.\\!card[data-dense=true]')).toEqual({
+      '--card-spacing': 'var(--card-spacing-dense) !important',
+    })
+  })
+
+  it('leaves plain card as it was: only the dense spacing is important', async () => {
+    const utils = await parse('card')
+    expect(declarations(utils, '.card[data-dense=true]')).toEqual({
+      '--card-spacing': 'var(--card-spacing-dense) !important',
+    })
+    expect(utils.filter(util => util[2]?.includes('!important')).map(util => util[1])).toEqual([
+      '.card[data-dense=true]',
+    ])
+  })
+
+  it("an app's own shortcut with an important utility writes it once too", async () => {
+    const utils = await parse('!pad', undefined, { pad: 'p-2!' })
+    expect(utils.map(util => util[2]).join('')).not.toMatch(/!important\s*!important/i)
+    expect(utils.map(util => util[2]).join('')).toContain('!important')
+  })
+
+  it('no vunor shortcut repeats it, as !name or name!', async () => {
+    const names = Object.keys(vunorShortcuts())
+    const css = await generateCss(
+      names.flatMap(name => [`!${name}`, `${name}!`]),
+      undefined,
+      false
+    )
+    expect(css).toContain('!important')
+    expect(css).not.toMatch(/!important\s*!important/)
+  })
+})
+
 // One definition of "disabled" (src/theme/utils/disabled.ts) behind both the
 // gate on interaction states and the disabled paint. Spelled out here rather
 // than imported, so the tests pin the compiled selector.
