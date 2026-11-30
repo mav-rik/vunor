@@ -1,32 +1,45 @@
 import { color } from '@prostojs/palitra'
-import { createGenerator } from 'unocss'
+import { createGenerator, toEscapedSelector } from 'unocss'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { vunorShortcuts } from '../theme'
+import { LAYER_TARGETS } from './palitra'
 import { presetVunor } from './preset-vunor'
+import { colorToRgbWithOpacity } from './rules/palette'
 import { defineShortcuts } from './utils/define-sc'
 import { whenEnabled } from './utils/disabled'
 import { whenHover, whenHoverIdle } from './utils/hover'
-import { toUnoShortcut } from './utils/shortcut-obj'
+import { replaceShortcut, toUnoShortcut } from './utils/shortcut-obj'
 
+import type { TVunorPaletteOptions } from './palitra'
 import type { TVunorTheme } from './theme'
 import type { TVunorUnoPresetOpts } from './types'
-import type { StringifiedUtil } from 'unocss'
+import type { StringifiedUtil, UnoGenerator } from 'unocss'
 
 // Drives a real UnoCSS generator wired like uno.config.ts and asserts on the
 // compiled output: every bug guarded below looked correct in the theme and
 // shortcut objects and only went wrong once UnoCSS had compiled them.
 
 type TParsedToken = Array<StringifiedUtil<TVunorTheme>>
+type TOpts = TVunorUnoPresetOpts & { palette?: TVunorPaletteOptions }
 
-function generator(opts?: TVunorUnoPresetOpts, custom?: Record<string, string>) {
-  return createGenerator({ presets: [presetVunor(opts)], shortcuts: [vunorShortcuts(custom)] })
+const generators = new Map<string, ReturnType<typeof createGenerator<TVunorTheme>>>()
+
+/** One generator per options set: the tests only read from it. */
+function generator(opts?: TOpts, custom?: Record<string, string>) {
+  const key = JSON.stringify([opts, custom])
+  let uno = generators.get(key)
+  if (!uno) {
+    uno = createGenerator({ presets: [presetVunor(opts)], shortcuts: [vunorShortcuts(custom)] })
+    generators.set(key, uno)
+  }
+  return uno
 }
 
 /** Compiles a single class name (shortcuts and variants resolved). */
 async function parse(
   token: string,
-  opts?: TVunorUnoPresetOpts,
+  opts?: TOpts,
   custom?: Record<string, string>
 ): Promise<TParsedToken> {
   const uno = await generator(opts, custom)
@@ -456,11 +469,7 @@ describe('disabled-soft as a literal class', () => {
   })
 })
 
-async function generateCss(
-  classes: string[],
-  opts?: TVunorUnoPresetOpts,
-  preflights = true
-): Promise<string> {
+async function generateCss(classes: string[], opts?: TOpts, preflights = true): Promise<string> {
   const uno = await generator(opts)
   const result = await uno.generate(classes, { preflights })
   return result.css
@@ -507,11 +516,12 @@ describe('baseStyles option', () => {
 
   it('baseStyles: false keeps only the variable blocks: :root as is, body font variables', () => {
     // no element rule, no scrollbar: what is left is the variable blocks
-    // (unocss's own, `:root`, `body`) and the palette-options sentinel
+    // (unocss's own, `:root`, `.dark`, `body`) and the palette-options sentinel
     expect(ruleSelectors(off)).toEqual([
       '*,::before,::after',
       '::backdrop',
       ':root',
+      '.dark',
       'body',
       '__vunor_palette_options',
     ])
@@ -573,26 +583,62 @@ describe('baseStyles option', () => {
 // sit close to the page, so the button's edge (an inset rim) must reach the
 // non-text 3:1 against every dark layer. The shades are read from the compiled
 // CSS, so a shade change in c8.ts is checked automatically.
+const PALETTE = ['primary', 'secondary', 'grey', 'neutral', 'good', 'warn', 'error']
+const LAYERS = [0, 1, 2, 3, 4]
+/** `layers` orientations: `layer-N` (and what follows it) counts from the other end when reversed. */
+const ORIENTATIONS: Array<[string, TOpts]> = [
+  ['default', {}],
+  ['reverseDark', { layers: { reverseDark: true } }],
+  ['reverseLight', { layers: { reverseLight: true } }],
+]
+
+/** WCAG relative luminance. */
+function luminance(css: string): number {
+  const [r, g, b] = color(css)
+    .rgba()
+    .slice(0, 3)
+    .map(v => v / 255)
+    .map(v => (v <= 0.040_45 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** WCAG contrast ratio. */
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].toSorted((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+/** The palette colours (`primary-500`, `neutral-dark-0`, …) these preset options resolve to. */
+async function themeColors(opts?: TOpts): Promise<Record<string, string>> {
+  const uno = await generator(opts)
+  return uno.config.theme.colors as Record<string, string>
+}
+
+/**
+ * A dark-mode selector: `.dark $$ .x` (the `dark:` variant), `.x.dark` (`[&.dark]:`) or
+ * `.x:is(.dark *)` (the suffix the variable rules use).
+ */
+const isDark = (selector: string) => /\.dark\b/.test(selector)
+
+/** The effective value of `prop` on every selector `pick` accepts. */
+function valuesOf(
+  utils: TParsedToken,
+  prop: string,
+  pick: (selector: string) => boolean
+): Set<string> {
+  return new Set(
+    utils
+      .map(u => u[1])
+      .filter((s): s is string => !!s && pick(s))
+      .map(s => declarations(utils, s)[prop])
+      .filter(Boolean)
+  )
+}
+
 describe('c8-filled contrast', () => {
-  const PALETTE = ['primary', 'secondary', 'grey', 'neutral', 'good', 'warn', 'error']
-
-  function luminance(css: string): number {
-    const [r, g, b] = color(css)
-      .rgba()
-      .slice(0, 3)
-      .map(v => v / 255)
-      .map(v => (v <= 0.040_45 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-  }
-  function contrast(a: string, b: string): number {
-    const [hi, lo] = [luminance(a), luminance(b)].toSorted((x, y) => y - x)
-    return (hi + 0.05) / (lo + 0.05)
-  }
-
   // the surfaces a dark-mode button sits on: its own scope's dark layers and
   // the page scopes it is most often placed on
   const PAGE_SCOPES = ['primary', 'grey', 'neutral']
-  const DARK_LAYERS = [0, 1, 2, 3, 4]
 
   let shades: string[]
   let rim: string | undefined
@@ -642,7 +688,7 @@ describe('c8-filled contrast', () => {
 
   it.each(PALETTE)('%s: the dark-mode rim reaches 3:1 against every dark layer', name => {
     for (const scope of new Set([name, ...PAGE_SCOPES])) {
-      for (const layer of DARK_LAYERS) {
+      for (const layer of LAYERS) {
         const page = colors[`${scope}-dark-${layer}`]
         expect(
           contrast(colors[`${name}-${rim}`], page),
@@ -763,7 +809,6 @@ describe('breakpoint keys in shortcut objects', () => {
 // Any other `scope-…` string the extractor picks up, in markup or a comment,
 // is not a class of ours: it compiles to nothing instead of failing the build.
 describe('scope-<name>', () => {
-  const PALETTE = ['primary', 'secondary', 'grey', 'neutral', 'good', 'warn', 'error']
   const NOT_SCOPES = [
     'scope-primary-500',
     'scope-error-100',
@@ -810,10 +855,7 @@ describe('scope-<name>', () => {
 describe('borderOpacity option', () => {
   it('defaults the :root border opacity to 0.25', async () => {
     const css = await generateCss([])
-    expect(declarationsOf(css, ':root')).toMatchObject({
-      '--un-border-opacity': '0.25',
-      '--un-default-border-color': 'rgb(150 150 150 / var(--un-border-opacity))',
-    })
+    expect(declarationsOf(css, ':root')['--un-border-opacity']).toBe('0.25')
   })
 
   it('sets the :root border opacity, with and without base styles', async () => {
@@ -842,16 +884,8 @@ describe('restoring the pre-0.4.2 c8-filled shades', () => {
   const HOVER = /:hover|\[data-highlighted\]|:focus-visible/
   const PRESS = /^(?!.*:hover).*(?::active|\[data-active\])/
 
-  /** The effective `--current-bg` of every selector `pick` accepts. */
-  function shades(utils: TParsedToken, pick: (selector: string) => boolean): Set<string> {
-    return new Set(
-      utils
-        .map(u => u[1])
-        .filter((s): s is string => !!s && pick(s))
-        .map(s => declarations(utils, s)['--current-bg'])
-        .filter(Boolean)
-    )
-  }
+  const shades = (utils: TParsedToken, pick: (selector: string) => boolean) =>
+    valuesOf(utils, '--current-bg', pick)
 
   it('rests on 500, hovers on 600 / 400 and presses on 700 / 300', async () => {
     const uno = await createGenerator({
@@ -879,5 +913,547 @@ describe('restoring the pre-0.4.2 c8-filled shades', () => {
       'c8-filled': toUnoShortcut({ 'dark:': 'ring-0' }),
     })
     expect(declarations(utils, '.dark $$ .c8-filled')['--un-ring-width']).toBe('0px')
+  })
+})
+
+// The sized fingertips read runtime variables that `:root` sets from the
+// `fingertip` option, so an app can raise every one of them in one CSS rule
+// (a coarse-pointer query, say) the way `--v-fingertip` already raises `h-fingertip`.
+describe('sized fingertips', () => {
+  // the preset defaults, the literal sizes of 0.4.x
+  const DEFAULTS = { xs: '1.854em', s: '2.358em', m: '3em', l: '3.5em', xl: '4em' }
+
+  it.each([
+    ['h-fingertip-s', { height: 'var(--v-fingertip-s)' }],
+    ['min-h-fingertip-m', { 'min-height': 'var(--v-fingertip-m)' }],
+    ['size-fingertip-xs', { width: 'var(--v-fingertip-xs)', height: 'var(--v-fingertip-xs)' }],
+    ['w-fingertip-xl', { width: 'var(--v-fingertip-xl)' }],
+    ['lh-fingertip-l', { 'line-height': 'var(--v-fingertip-l)' }],
+  ])('%s reads its variable', async (token, expected) => {
+    expect(declarations(await parse(token), `.${token}`)).toEqual(expected)
+  })
+
+  it(':root defaults each variable to its preset size, so nothing changes by default', async () => {
+    const root = declarationsOf(await generateCss([]), ':root')
+    for (const [size, value] of Object.entries(DEFAULTS)) {
+      expect(root[`--v-fingertip-${size}`], size).toBe(value)
+    }
+    expect(root).toMatchObject({ '--v-fingertip': '3em', '--v-fingertip-half': '1.5em' })
+  })
+
+  it('takes the defaults from the fingertip option', async () => {
+    const css = await generateCss([], { fingertip: { s: '2em', m: '2.75em' } })
+    expect(declarationsOf(css, ':root')).toMatchObject({
+      '--v-fingertip-xs': DEFAULTS.xs,
+      '--v-fingertip-s': '2em',
+      '--v-fingertip-m': '2.75em',
+      '--v-fingertip': '2.75em',
+      '--v-fingertip-half': '1.375em',
+    })
+  })
+
+  // the docs suggest sizes like this; the half must not come out as `NaN`
+  it('halves a size that is not a literal with calc()', async () => {
+    const css = await generateCss([], { fingertip: { m: 'max(3em, 44px)' } })
+    expect(declarationsOf(css, ':root')).toMatchObject({
+      '--v-fingertip-m': 'max(3em, 44px)',
+      '--v-fingertip': 'max(3em, 44px)',
+      '--v-fingertip-half': 'calc(max(3em, 44px) / 2)',
+    })
+  })
+
+  it('fingertip-<size> makes the variable the active size, half included', async () => {
+    expect(declarations(await parse('fingertip-s'), '.fingertip-s')).toEqual({
+      '--v-fingertip': 'var(--v-fingertip-s)',
+      '--v-fingertip-half': 'calc(var(--v-fingertip-s) / 2)',
+    })
+    expect(declarations(await parse('fingertip-[44px]'), '.fingertip-\\[44px\\]')).toEqual({
+      '--v-fingertip': '44px',
+      '--v-fingertip-half': '22px',
+    })
+  })
+})
+
+// `text-current-hl` is accent text (links, the focused input label), so it must
+// reach WCAG AA (4.5:1) on the layers in both modes. 500 does not for a strong
+// brand colour, so a scope sets `--current-hl-text` to its 700 for light mode and
+// its 300 for dark mode, and `text-current-hl` paints that variable.
+describe('text-current-hl', () => {
+  const BRAND = { palette: { colors: { primary: '#471aec' } } }
+  const PAGE_SCOPES = ['neutral', 'grey']
+
+  it('paints the variable in one rule, with no dark-mode selector of its own', async () => {
+    const utils = await parse('text-current-hl')
+    expect(utils.map(u => u[1])).toEqual(['.text-current-hl'])
+    expect(declarations(utils, '.text-current-hl')).toEqual({
+      '--un-text-opacity': '1',
+      'color': 'rgb(var(--current-hl-text) / var(--un-text-opacity))',
+    })
+    expect(declarations(await parse('text-current-hl/50'), '.text-current-hl\\/50').color).toBe(
+      'rgb(var(--current-hl-text) / 0.5)'
+    )
+  })
+
+  // A `dark:` inside the paint would land inside the group
+  // (`.group:hover .dark .x`) and never match: the mode lives in the variable.
+  it('keeps working under a parent variant: the focused input label', async () => {
+    const label = await parse('i8-label')
+    const focused = label.filter(u => /focus-within|data-active=true/.test(u[1] ?? ''))
+    expect(focused.length).toBeGreaterThan(0)
+    for (const util of focused) {
+      expect(util[1]).not.toMatch(/\.dark\b/)
+      expect(parseBody(util[2] || '').color).toBe(
+        'rgb(var(--current-hl-text) / var(--un-text-opacity))'
+      )
+    }
+  })
+
+  it.each(PALETTE)('scope-%s sets its 700 for light and its 300 for dark mode', async name => {
+    const utils = await parse(`scope-${name}`)
+    const hlText = (selector: string) => declarations(utils, selector)['--current-hl-text']
+    expect(hlText(`.scope-${name}`)).toBe('var(--scope-color-700)')
+    expect(hlText(`.scope-${name}:is(.dark *)`)).toBe('var(--scope-color-300)')
+    expect(hlText(`.scope-${name}.dark`)).toBe('var(--scope-color-300)')
+  })
+
+  it('defaults on :root to the page scope; a .dark element takes the dark shade of its scope', async () => {
+    const css = await generateCss([])
+    expect(declarationsOf(css, ':root')['--current-hl-text']).toBe('var(--scope-color-700)')
+    expect(declarationsOf(css, '.dark')).toEqual({ '--current-hl-text': 'var(--scope-color-300)' })
+  })
+
+  it('paints a current-hl-* accent as given', async () => {
+    const colors = await themeColors()
+    const error500 = colorToRgbWithOpacity(colors['error-500'])
+    expect(declarations(await parse('current-hl-error-500'), '.current-hl-error-500')).toEqual({
+      '--current-hl': error500,
+      '--current-hl-text': error500,
+    })
+  })
+
+  // Every rule that sets `--current-hl-text` on an element with `classes`, in CSS
+  // order, keyed by its mode suffix (`''` light, `:is(.dark *)` / `.dark` dark).
+  // The candidates are one class plus a suffix each, so for a suffix the last
+  // one wins, as in the browser.
+  async function accentTextWinners(classes: string[], custom?: Record<string, string>) {
+    const uno = await generator(undefined, custom)
+    const { css } = await uno.generate(classes, { preflights: false })
+    const winners: Record<string, string> = {}
+    const rules = css.replaceAll(/\/\*[^*]*\*\//g, '')
+    for (const [, selectors, body] of rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const value = parseBody(body)['--current-hl-text']
+      for (const selector of selectors.split(',').map(sel => sel.trim())) {
+        const cls = classes.find(c => selector.startsWith(`.${c}`))
+        if (value && cls && /^(|:is\(\.dark \*\)|\.dark)$/.test(selector.slice(cls.length + 1))) {
+          winners[selector.slice(cls.length + 1)] = `${cls}: ${value}`
+        }
+      }
+    }
+    return winners
+  }
+
+  // A consumer input shortcut that pins its scope, with an explicit accent on the
+  // same element: in dark mode the scope's `:is(.dark *)` weighed more than the
+  // accent, so the accent text went back to the scope's 300.
+  it('an explicit accent wins over a scope in a shortcut, in both modes', async () => {
+    const colors = await themeColors()
+    const error = `current-hl-error-500: ${colorToRgbWithOpacity(colors['error-500'])}`
+    const custom = { 'x-input': 'scope-primary i8-bare' }
+    expect(await accentTextWinners(['x-input', 'current-hl-error-500'], custom)).toEqual({
+      '': error,
+      ':is(.dark *)': error,
+      '.dark': error,
+    })
+  })
+
+  it('a scope class on the same element wins over the accent in both modes, as in light mode before', async () => {
+    expect(await accentTextWinners(['scope-primary', 'current-hl-error-500'])).toEqual({
+      '': 'scope-primary: var(--scope-color-700)',
+      ':is(.dark *)': 'scope-primary: var(--scope-color-300)',
+      '.dark': 'scope-primary: var(--scope-color-300)',
+    })
+  })
+
+  it.each([
+    ['the default palette', undefined],
+    ['a strong brand colour (#471aec)', BRAND],
+  ])('reaches 4.5:1 on every layer in both modes with %s', async (_, opts) => {
+    const colors = await themeColors(opts)
+    for (const name of PALETTE) {
+      for (const scope of new Set([name, ...PAGE_SCOPES])) {
+        for (const n of LAYERS) {
+          const [light, dark] = [`${scope}-light-${n}`, `${scope}-dark-${n}`]
+          const onLight = contrast(colors[`${name}-700`], colors[light])
+          const onDark = contrast(colors[`${name}-300`], colors[dark])
+          expect(onLight, `${name} on ${light}`).toBeGreaterThanOrEqual(4.5)
+          expect(onDark, `${name} on ${dark}`).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    }
+  })
+
+  it('500, the shade of 0.4.x, falls short for the brand colour on light-0', async () => {
+    const colors = await themeColors(BRAND)
+    expect(contrast(colors['primary-500'], colors['primary-light-0'])).toBeLessThan(4.5)
+  })
+})
+
+describe('default border colour', () => {
+  async function borderColor(opts?: TOpts) {
+    const css = await generateCss([], opts)
+    return declarationsOf(css, ':root')['--un-default-border-color']
+  }
+  async function greyRgb(opts?: TOpts) {
+    const colors = await themeColors(opts)
+    return colorToRgbWithOpacity(colors['grey-500'])
+  }
+
+  it("is the palette's grey-500 at borderOpacity", async () => {
+    expect(await borderColor()).toBe(`rgb(${await greyRgb()} / var(--un-border-opacity))`)
+  })
+
+  it('follows a tinted grey', async () => {
+    const opts = { palette: { colors: { grey: '#7c3aed' } } }
+    expect(await borderColor(opts)).toBe(`rgb(${await greyRgb(opts)} / var(--un-border-opacity))`)
+    expect(await greyRgb(opts)).not.toBe(await greyRgb())
+  })
+
+  // With the default grey palette the line looks as it did with the fixed
+  // rgb(150 150 150): a few levels darker at 25% opacity, on light and dark.
+  it('stays within 5 levels of the old fixed grey on the default layers', async () => {
+    const colors = await themeColors()
+    const rgb = await greyRgb()
+    const grey = rgb.split(' ').map(Number)
+    for (const page of ['neutral-light-0', 'neutral-dark-0']) {
+      const bg = color(colors[page]).rgba().slice(0, 3)
+      bg.forEach((channel, i) => {
+        const before = channel + (150 - channel) * 0.25
+        const after = channel + (grey[i] - channel) * 0.25
+        expect(Math.abs(after - before), `${page} channel ${i}`).toBeLessThanOrEqual(5)
+      })
+    }
+  })
+})
+
+// `layerPalette.saturate` used to default to -0.2, which took all chroma out of
+// the ends of the layer ramp: dark-mode layer-0 was neutral grey whatever the
+// palette. The ends now keep the palette's tint.
+describe('layer palette ends', () => {
+  const OLD_ENDS = { layerPalette: { saturate: { dark: -0.2, light: -0.2 } } }
+  const VIOLET = { colors: { neutral: '#7c3aed' } }
+  // light-0 is white whatever the tint
+  const ENDS = ['dark-0', 'dark-4', 'light-4']
+  const chroma = (c: string) => Math.hypot(...color(c).oklab().slice(1, 3))
+  const colorsOf = (palette?: TVunorPaletteOptions) => themeColors({ palette })
+
+  it('keeps a tinted palette tinted at the ends', async () => {
+    const colors = await colorsOf(VIOLET)
+    for (const end of ENDS) {
+      // at least half as tinted as the middle step of its side
+      const middle = `neutral-${end.split('-')[0]}-2`
+      expect(chroma(colors[`neutral-${end}`]), end).toBeGreaterThan(chroma(colors[middle]) / 2)
+    }
+  })
+
+  it('the 0.4.x setting still turns the ends grey', async () => {
+    const colors = await colorsOf({ ...VIOLET, ...OLD_ENDS })
+    for (const end of ENDS) {
+      expect(chroma(colors[`neutral-${end}`]), end).toBeLessThan(0.001)
+    }
+  })
+
+  it('leaves a grey palette as it was', async () => {
+    const now = await colorsOf()
+    const before = await colorsOf(OLD_ENDS)
+    for (const end of [...ENDS, 'dark-1', 'dark-3', 'light-1', 'light-3']) {
+      const a = color(now[`grey-${end}`]).rgba()
+      const b = color(before[`grey-${end}`]).rgba()
+      for (let i = 0; i < 3; i++) {
+        expect(Math.abs(a[i] - b[i]), `grey-${end}`).toBeLessThanOrEqual(2)
+      }
+    }
+  })
+})
+
+// `layers.reverseDark` / `reverseLight` flip `layer-N`; `surface-0..4` and
+// `c8-chrome` (surface-0 with layer-1 / layer-2 hover and press) follow, so a
+// chrome button in a dialog is the dialog's colour in either orientation.
+describe('surfaces and c8-chrome follow the layer orientation', () => {
+  const bgs = (utils: TParsedToken, pick: (selector: string) => boolean) =>
+    valuesOf(utils, '--current-bg', pick)
+
+  it.each(ORIENTATIONS)('%s: surface-N has the background of layer-N', async (_, opts) => {
+    for (const n of LAYERS) {
+      const surface = await parse(`surface-${n}`, opts)
+      const layer = await parse(`layer-${n}`, opts)
+      for (const dark of [false, true]) {
+        const pick = (s: string) => isDark(s) === dark && !s.includes(':')
+        expect(bgs(surface, pick), `surface-${n} dark=${dark}`).toEqual(bgs(layer, pick))
+      }
+    }
+  })
+
+  const STATES = {
+    base: (s: string) => !s.includes(':') && !s.includes('['),
+    hover: (s: string) => s.includes(':hover'),
+    press: (s: string) => s.includes(':active') && !s.includes(':hover'),
+    selected: (s: string) => s.includes('[aria-selected=true]'),
+  }
+
+  /** The `--current-bg` of each c8-chrome state, `light` and `dark`. */
+  async function chrome(opts: TOpts) {
+    const utils = await parse('c8-chrome', opts)
+    const out: Record<string, string[]> = {}
+    for (const [state, pick] of Object.entries(STATES)) {
+      out[state] = [false, true].map(dark =>
+        [...bgs(utils, s => pick(s) && isDark(s) === dark)].join(',')
+      )
+    }
+    return out
+  }
+
+  it('default: the same steps as before (0 at rest, 1 on hover and selected, 2 on press)', async () => {
+    expect(await chrome({})).toEqual({
+      base: ['var(--scope-light-0)', 'var(--scope-dark-0)'],
+      hover: ['var(--scope-light-1)', 'var(--scope-dark-1)'],
+      press: ['var(--scope-light-2)', 'var(--scope-dark-2)'],
+      selected: ['var(--scope-light-1)', 'var(--scope-dark-1)'],
+    })
+  })
+
+  it('reverseDark: dark mode counts from dark-4; light mode is unchanged', async () => {
+    expect(await chrome({ layers: { reverseDark: true } })).toEqual({
+      base: ['var(--scope-light-0)', 'var(--scope-dark-4)'],
+      hover: ['var(--scope-light-1)', 'var(--scope-dark-3)'],
+      press: ['var(--scope-light-2)', 'var(--scope-dark-2)'],
+      selected: ['var(--scope-light-1)', 'var(--scope-dark-3)'],
+    })
+  })
+
+  it('reverseLight: light mode counts from light-4', async () => {
+    expect(await chrome({ layers: { reverseLight: true } })).toEqual({
+      base: ['var(--scope-light-4)', 'var(--scope-dark-0)'],
+      hover: ['var(--scope-light-3)', 'var(--scope-dark-1)'],
+      press: ['var(--scope-light-2)', 'var(--scope-dark-2)'],
+      selected: ['var(--scope-light-3)', 'var(--scope-dark-1)'],
+    })
+  })
+})
+
+/**
+ * The leaf classes of a shortcut that match no rule, found the way UnoCSS
+ * compiles a shortcut (expand to leaf classes, parse each), without relying on
+ * its `unmatched utility` warning, which it prints once per process.
+ */
+async function unmatched(uno: UnoGenerator<TVunorTheme>, name: string): Promise<string[]> {
+  const [applied] = await uno.matchVariants(name)
+  const context = uno.makeContext(name, applied)
+  const expanded = await uno.expandShortcut(applied[1], context)
+  if (!expanded) {
+    // a rule, such as `current-bg-layer-2`
+    return (await uno.parseToken(name)) ? [] : [name]
+  }
+  const out: string[] = []
+  for (const leaf of expanded[0]) {
+    if (typeof leaf === 'string' && !(await uno.parseUtil(leaf, context, true))) {
+      out.push(leaf)
+    }
+  }
+  return out
+}
+
+// `bg-layer-2 text-layer-1 border-layer-3` is the documented mix-and-match form.
+// `border-layer-N` and `outline-layer-N` compiled to nothing before 0.5.0; they
+// take the same layer step as `bg-layer-N`, orientation included.
+describe('per-target layer utilities', () => {
+  // the [light, dark] step `X-layer-1` lands on in each orientation
+  const STEP_1: Record<string, [number, number]> = {
+    default: [1, 1],
+    reverseDark: [1, 3],
+    reverseLight: [3, 1],
+  }
+
+  it.each([
+    ['bg', 'background-color'],
+    ['border', 'border-color'],
+    ['outline', 'outline-color'],
+    ['current-bg', '--current-bg'],
+  ])('%s-layer-N paints %s from the layer step in every orientation', async (target, prop) => {
+    for (const [orientation, opts] of ORIENTATIONS) {
+      const utils = await parse(`${target}-layer-1`, opts)
+      const steps = (inDark: boolean) =>
+        new Set(
+          [...valuesOf(utils, prop, s => isDark(s) === inDark)].map(
+            v => /--scope-((?:light|dark)-\d)/.exec(v)?.[1]
+          )
+        )
+      const [light, dark] = STEP_1[orientation]
+      expect(steps(false), `${orientation} light`).toEqual(new Set([`light-${light}`]))
+      expect(steps(true), `${orientation} dark`).toEqual(new Set([`dark-${dark}`]))
+    }
+  })
+
+  // One mode's layer step as a single leaf: what c8-chrome pairs with `dark:`.
+  it('current-bg-layer-light-N / -dark-N set one mode in the orientation of layer-N', async () => {
+    for (const [orientation, opts] of ORIENTATIONS) {
+      const [light, dark] = STEP_1[orientation]
+      const utils = await parse('x', opts, {
+        x: 'current-bg-layer-light-1 dark:current-bg-layer-dark-1',
+      })
+      expect(declarations(utils, '.x')['--current-bg'], orientation).toBe(
+        `var(--scope-light-${light})`
+      )
+      expect(declarations(utils, '.dark $$ .x')['--current-bg'], orientation).toBe(
+        `var(--scope-dark-${dark})`
+      )
+    }
+  })
+})
+
+/**
+ * The value of `prop` an element ends up with: `candidates` maps every selector in
+ * `css` that matches the element to its specificity. The highest wins, then the
+ * later rule, then the later declaration, as in the browser.
+ */
+function cascadeWinner(css: string, prop: string, candidates: Record<string, number>) {
+  let best: [number, string] | undefined
+  const rules = css.replaceAll(/\/\*[^*]*\*\//g, '')
+  for (const [, selectors, body] of rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    for (const selector of selectors.split(',').map(sel => sel.trim())) {
+      const weight = candidates[selector]
+      if (weight === undefined) {
+        continue
+      }
+      for (const decl of body.split(';')) {
+        const colon = decl.indexOf(':')
+        if (decl.slice(0, colon).trim() === prop && (!best || weight >= best[0])) {
+          best = [weight, decl.slice(colon + 1).trim()]
+        }
+      }
+    }
+  }
+  return best?.[1]
+}
+
+// A `dark:` override of a `current-*-layer-N` class must win whatever else the
+// page compiles. The override is `.dark .x`; while `current-*-layer-N` was a rule
+// its dark part was `.x:is(.dark *)`, of the same weight, so the output order
+// decided, and another shortcut on the page could change it.
+describe('a dark: override of current-*-layer-N', () => {
+  const CARD = { '': 'current-bg-layer-1 bg-current', 'dark:': 'current-bg-scope-color-800' }
+
+  it.each([[[]], [['a-card']]])('wins in a shortcut (other classes: %j)', async extra => {
+    const custom = { 'x-card': toUnoShortcut(CARD), 'a-card': toUnoShortcut(CARD) }
+    const uno = await generator(undefined, custom)
+    const { css } = await uno.generate(['x-card', ...extra], { preflights: false })
+    const darkAncestor = { '.x-card': 1, '.dark .x-card': 2, '.x-card:is(.dark *)': 2 }
+    expect(cascadeWinner(css, '--current-bg', darkAncestor)).toBe('var(--scope-color-800)')
+    expect(cascadeWinner(css, '--current-bg', { '.x-card': 1 })).toBe('var(--scope-light-1)')
+  })
+
+  it.each([[[]], [['current-bg-layer-2', 'hover:current-bg-layer-3']]])(
+    'wins on an element (other classes: %j)',
+    async extra => {
+      const layer = toEscapedSelector('hover:current-bg-layer-2')
+      const override = toEscapedSelector('dark:hover:current-bg-scope-color-700')
+      const uno = await generator()
+      const { css } = await uno.generate(
+        ['hover:current-bg-layer-2', 'dark:hover:current-bg-scope-color-700', ...extra],
+        { preflights: false }
+      )
+      const hoveredInDark = {
+        [`${layer}:hover`]: 2,
+        [`.dark ${layer}:hover`]: 3,
+        [`${layer}:is(.dark *):hover`]: 3,
+        [`.dark ${override}:hover`]: 3,
+      }
+      expect(cascadeWinner(css, '--current-bg', hoveredInDark)).toBe('var(--scope-color-700)')
+    }
+  )
+})
+
+// UnoCSS drops a class inside a shortcut that matches no rule, with only an
+// `unmatched utility` warning in the build log, so the shortcut silently loses
+// that piece of its styling.
+describe('every shortcut compiles completely', () => {
+  it('catches a class that matches no rule (the three that 0.4.x shipped)', async () => {
+    const dead = [
+      'ellipsis',
+      'content-box',
+      'data-[swipe=cancel]:transition-[transform_200ms_ease-out]',
+    ]
+    const uno = await generator(undefined, { 'x-canary': `flex ${dead.join(' ')}` })
+    expect(await unmatched(uno, 'x-canary')).toEqual(dead)
+  })
+
+  it('no vunor shortcut holds a class that matches no rule', async () => {
+    const uno = await generator()
+    const surfaces = Object.keys((uno.config.theme as TVunorTheme).surfaces)
+    const names = [
+      ...Object.keys(vunorShortcuts()),
+      ...LAYERS.map(n => `layer-${n}`),
+      ...LAYER_TARGETS.map(target => `${target}-layer-2`),
+      ...surfaces.map(s => `surface-${s}`),
+      'surface',
+    ]
+    const found: string[] = []
+    for (const name of names) {
+      for (const leaf of await unmatched(uno, name)) {
+        found.push(`${name}: ${leaf}`)
+      }
+    }
+    expect(found).toEqual([])
+    expect(names.length).toBeGreaterThan(130)
+  })
+
+  // UnoCSS expands a shortcut at most 5 levels deep; below that the names stay
+  // unexpanded and match no rule. An app wraps vunor's shortcuts in its own, so
+  // each level vunor adds is one fewer for the app.
+  it('catches a shortcut nested past the depth UnoCSS expands', async () => {
+    const chain = {
+      'x-d0': 'x-d1',
+      'x-d1': 'x-d2',
+      'x-d2': 'x-d3',
+      'x-d3': 'x-d4',
+      'x-d4': 'x-d5',
+      'x-d5': 'flex',
+    }
+    const uno = await generator(undefined, chain)
+    expect(await unmatched(uno, 'x-d1')).toEqual([])
+    expect(await unmatched(uno, 'x-d0')).toEqual(['x-d5'])
+  })
+
+  /** Each vunor shortcut wrapped in two shortcuts of the app's: `w2-x: 'w1-x'`, `w1-x: 'x'`. */
+  async function wrappedTwice(custom: Record<string, unknown> = {}): Promise<string[]> {
+    const names = Object.keys(vunorShortcuts())
+    const wrappers: Record<string, unknown> = { ...custom }
+    for (const name of names) {
+      wrappers[`w1-${name}`] = name
+      wrappers[`w2-${name}`] = `w1-${name}`
+    }
+    const uno = await generator(undefined, wrappers as Record<string, string>)
+    const failing: string[] = []
+    for (const name of names) {
+      const leaves = await unmatched(uno, `w2-${name}`)
+      if (leaves.length > 0) {
+        failing.push(name)
+      }
+    }
+    return failing
+  }
+
+  // These four already nested too deep for two wrappers in 0.4.x (a state that
+  // references another shortcut costs two levels): only they may fail. c8-chrome
+  // compiled fully in 0.4.x and must keep doing so.
+  it('vunor shortcuts wrapped two levels deep compile as fully as in 0.4.x', async () => {
+    expect(await wrappedTwice()).toEqual(['calendar-cell', 'menu-item', 'c8-flat', 'c8-outlined'])
+  })
+
+  it('catches one more nesting level: c8-chrome-hover behind another shortcut', async () => {
+    const failing = await wrappedTwice({
+      'c8-chrome-hover': replaceShortcut('x-layer-1-bg'),
+      'x-layer-1-bg': 'current-bg-layer-1 bg-current',
+    })
+    expect(failing).toContain('c8-chrome')
   })
 })

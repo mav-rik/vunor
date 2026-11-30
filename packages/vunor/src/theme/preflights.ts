@@ -1,27 +1,28 @@
-import { getScopeCssVars } from './rules/palette'
-import { unitBy } from './utils/unit-by'
+import { colorToRgbWithOpacity, getScopeCssVars, HL_TEXT } from './rules/palette'
+import { FINGERTIP_SIZES } from './types'
+import { half } from './utils/unit-by'
 
 import type { TVunorTheme } from './theme'
+import type { TVunorUnoPresetOpts } from './types'
 import type { Preflight } from 'unocss'
 import type { Theme } from 'unocss/preset-mini'
+
+type TRootOpts = Pick<Required<TVunorUnoPresetOpts>, 'baseStyles' | 'borderOpacity' | 'fingertip'>
 
 /**
  * `:root` theme variables always; page-level element styles only with `baseStyles`.
  * Off, `body` keeps the body level's `--font-*` variables for `text-mt-*` / `font-$bold`.
  */
-export function vunorPreflights(
-  baseStyles: boolean,
-  borderOpacity: number
-): Preflight<TVunorTheme & Theme> {
+export function vunorPreflights(opts: TRootOpts): Preflight<TVunorTheme & Theme> {
   return {
     getCSS: ({ theme }) =>
-      baseStyles
-        ? renderBaseStyles(theme, borderOpacity)
-        : renderRootVars(theme, borderOpacity) + renderFontVarsCss('body', theme.fontSize.body),
+      opts.baseStyles
+        ? renderBaseStyles(theme, opts)
+        : renderRootVars(theme, opts) + renderFontVarsCss('body', theme.fontSize.body),
   }
 }
 
-function renderBaseStyles(theme: TVunorTheme & Theme, borderOpacity: number): string {
+function renderBaseStyles(theme: TVunorTheme & Theme, opts: TRootOpts): string {
   return `${
     renderFontCss('body', theme.fontSize.body) +
     renderFontCss('figcaption', theme.fontSize.caption) +
@@ -32,7 +33,7 @@ function renderBaseStyles(theme: TVunorTheme & Theme, borderOpacity: number): st
     renderFontCss('h5', theme.fontSize.h5) +
     renderFontCss('h6', theme.fontSize.h6)
   }
-${renderRootVars(theme, borderOpacity)}
+${renderRootVars(theme, opts)}
 
 ::-webkit-scrollbar {
     width: 10px;
@@ -70,16 +71,27 @@ ${renderRootVars(theme, borderOpacity)}
 `
 }
 
-function renderRootVars(theme: TVunorTheme & Theme, borderOpacity: number): string {
+function renderRootVars(theme: TVunorTheme & Theme, opts: TRootOpts): string {
+  const fingertipM = opts.fingertip.m || '3em'
+  const sizedFingertips = FINGERTIP_SIZES.map(
+    size => `  --v-fingertip-${size}: ${opts.fingertip[size]};\n`
+  ).join('')
+  // the palette's grey, like the `current-border-grey-500` of `layer-*`
+  const borderRgb = colorToRgbWithOpacity(theme.colors['grey-500'] as string)
+  // `.dark`: a dark subtree takes the dark accent-text shade of the scope it is in
+  // (a scope inside it sets its own: rules/variables.ts)
   return `:root {
-  --un-border-opacity: ${borderOpacity};
-  --un-default-border-color: rgb(150 150 150 / var(--un-border-opacity));
+  --un-border-opacity: ${opts.borderOpacity};
+  --un-default-border-color: rgb(${borderRgb} / var(--un-border-opacity));
   --scope-black: 0 0 0;
   --scope-white: 255 255 255;
   --scope-hl: var(--scope-color-500);
-  --v-fingertip: ${theme.spacing['fingertip-m'] || '3em'};
-  --v-fingertip-half: ${unitBy(theme.spacing['fingertip-m'] || '3em', 0.5)};
+${sizedFingertips}  --v-fingertip: ${fingertipM};
+  --v-fingertip-half: ${half(fingertipM)};
 ${renderDefaultScope(theme)}}
+.dark {
+  --current-hl-text: ${HL_TEXT.dark};
+}
 `
 }
 

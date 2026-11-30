@@ -53,7 +53,9 @@ export const btn = defineShortcuts({
     '': btnSquare,
   },
   'btn-label': {
-    '': 'lh-1em ellipsis whitespace-nowrap overflow-x-clip overflow-y-visible display-[var(--btn-label-display,revert)]',
+    // `min-w-0` lets the label shrink inside a width-bound button, so the text ends in an
+    // ellipsis; overflow clips only x, so descenders below the 1em line stay visible.
+    '': 'lh-1em text-ellipsis min-w-0 whitespace-nowrap overflow-x-clip overflow-y-visible display-[var(--btn-label-display,revert)]',
   },
   'btn-icon': {
     '': 'size-1em font-size-[var(--btn-icon-fs,1.25em)]',

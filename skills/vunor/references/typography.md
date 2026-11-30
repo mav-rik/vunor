@@ -95,9 +95,11 @@ Fingertip sizes appear both as touch-target classes and spacing tokens, so they 
 |---------------|--------|
 | `fingertip` / `h-fingertip` / `w-fingertip` | `--v-fingertip` (active) |
 | `fingertip-half` / `px-fingertip-half` | `--v-fingertip-half` |
-| `fingertip-xs` / `…-s` / `…-m` / `…-l` / `…-xl` | named sizes from preset |
+| `fingertip-xs` / `…-s` / `…-m` / `…-l` / `…-xl` | `--v-fingertip-xs` … `--v-fingertip-xl` (named sizes from preset) |
 
 `h-fingertip` is the standard height for buttons and inputs. `rounded-fingertip-half` produces a perfect pill.
+
+Every one of these reads a variable, so an app can raise all touch targets in one CSS rule, for example to 44 px on a coarse pointer. The recipe is in [theme.md](theme.md#fingertip).
 
 ## Text margins with line-height correction
 

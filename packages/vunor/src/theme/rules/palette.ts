@@ -9,6 +9,17 @@ export function colorToRgbWithOpacity(c: string) {
   return `${r} ${g} ${b}`
 }
 
+/**
+ * What `text-current-hl` paints (`--current-hl-text`) per mode: accent text needs
+ * WCAG AA (4.5:1) on the layers, which 500 misses, so it takes the scope's 700 on
+ * light and its 300 on dark, as the c8 text colours do. Borders, rings and icons
+ * stay on `--current-hl` (500): they need 3:1.
+ */
+export const HL_TEXT = { light: 'var(--scope-color-700)', dark: 'var(--scope-color-300)' } as const
+
+/** Layer step N in the orientation `layers.reverseLight` / `reverseDark` sets. */
+export const layerN = (n: number, reverse?: boolean) => (reverse ? 4 - n : n)
+
 type TCssColorTarget = 'bg' | 'text' | 'fill' | 'stroke' | 'icon' | 'border' | 'shadow' | 'ring'
 function getOpacityVar(key: TCssColorTarget) {
   return {
@@ -45,9 +56,9 @@ const SCOPE_LAYERS = ['0', '1', '2', '3', '4']
 
 // Slots tracked in --current-{slot} CSS vars. Ordered longest-first so regex
 // alternation picks the most specific match (e.g. text-muted before text).
-// Both rules below derive their accepted token set from this list — adding a
-// new slot only needs an edit here.
-const CURRENT_SLOTS = [
+// The `current-{slot}-…` rule (rules/variables.ts) and the paint rule below derive
+// their accepted token set from this list — adding a new slot only needs an edit here.
+export const CURRENT_SLOTS = [
   'text-muted',
   'icon-muted',
   'text-hover',
@@ -61,12 +72,12 @@ const CURRENT_SLOTS = [
   'caret',
   'hl',
 ] as const
-type TCurrentSlot = (typeof CURRENT_SLOTS)[number]
+export type TCurrentSlot = (typeof CURRENT_SLOTS)[number]
 const slotAlt = CURRENT_SLOTS.join('|')
 // Rule 2 also accepts `-muted`/`-hover` shorthands that resolve against the
 // paint target (e.g. `text-current-muted` → -text-muted).
 const sourceAlt = [...CURRENT_SLOTS, 'muted', 'hover'].map(s => `-${s}`).join('|')
-const currentSlotRe = new RegExp(`^current-(${slotAlt})-(.+)$`)
+export const currentSlotRe = new RegExp(`^current-(${slotAlt})-(.+)$`)
 const currentPaintRe = new RegExp(
   `^(text|bg|icon|border|outline|caret|fill|shadow|ring)-current(${sourceAlt})?(\\/\\d{1,3})?$`
 )
@@ -91,6 +102,8 @@ export function getScopeCssVars(
     vars[`--scope-dark-${layer}`] = colorToRgbWithOpacity(theme.colors[`${c}-dark-${layer}`]) || ''
   }
   vars['--current-hl'] = colorToRgbWithOpacity(theme.colors[`${c}-500`]) || ''
+  // light mode; the `scope-*` rule (rules/variables.ts) and the `.dark` preflight set the dark shade
+  vars['--current-hl-text'] = HL_TEXT.light
   // Tone-axis fallbacks: layer-X / surface-X override these per-layer; values
   // here are the "no scope chosen" baseline used by preflight neutral.
   const greyMuted = colorToRgbWithOpacity(theme.colors[`grey-500`]) || ''
@@ -104,35 +117,6 @@ export function getScopeCssVars(
 
 export const paletteRules: Array<Rule<Theme & TVunorTheme>> = [
   [
-    currentSlotRe,
-    (match: RegExpMatchArray, { theme }: { theme: Theme & TVunorTheme }) => {
-      const t = match[1] as TCurrentSlot
-      const c = match[2]
-      if (c.startsWith('scope-')) {
-        return {
-          [`--current-${t}`]: `var(--${c})`,
-        }
-      }
-      if (c === 'hl') {
-        return {
-          [`--current-${t}`]: `var(--current-hl)`,
-        }
-      }
-      const themeCol = theme.colors[c] as string | { DEFAULT?: string } | undefined
-      const colStr = typeof themeCol === 'string' ? themeCol : themeCol?.DEFAULT
-      if (!colStr) {
-        return undefined
-      }
-      try {
-        return {
-          [`--current-${t}`]: colorToRgbWithOpacity(colStr),
-        }
-      } catch {
-        return undefined
-      }
-    },
-  ],
-  [
     currentPaintRe,
     (match: RegExpMatchArray, { theme: _theme }: { theme: Theme & TVunorTheme }) => {
       const target = match[1] as TCssColorTarget
@@ -140,6 +124,10 @@ export const paletteRules: Array<Rule<Theme & TVunorTheme>> = [
       // `-muted` / `-hover` (no second segment) → resolve against own target
       if (source === '-muted' || source === '-hover') {
         source = `-${target}${source}`
+      }
+      // accent text reads its own slot: the scope's AA shade for the mode
+      if (target === 'text' && source === '-hl') {
+        source = '-hl-text'
       }
       const opacityVar = getOpacityVar(target)
       const cssVar = getCssTarget(target)
@@ -167,11 +155,6 @@ export const paletteRules: Array<Rule<Theme & TVunorTheme>> = [
         [cssVar]: `rgb(var(--current${source}) / ${opacityVal})`,
       }
     },
-  ],
-  [
-    /^scope-(.*)$/,
-    (match: RegExpMatchArray, { theme }: { theme: Theme & TVunorTheme }) =>
-      getScopeCssVars(match[1], theme),
   ],
   [
     /^(bg|text|fill|stroke|border|outline|icon|caret)-scope-((?:color|dark|light|text|bg|white|black|icon)(?:-\d+)?)(\/\d{1,3})?$/,

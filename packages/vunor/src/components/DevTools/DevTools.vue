@@ -235,8 +235,8 @@ function buildLayer(p: TPalette): TLayerState {
     flatness: [l.flatness ?? p.flatness ?? 1],
     lumDark: [l.luminance?.dark ?? p.darkest],
     lumLight: [l.luminance?.light ?? p.darkest + p.layersDepth],
-    saturateDark: [l.saturate?.dark ?? -0.2],
-    saturateLight: [l.saturate?.light ?? -0.2],
+    saturateDark: [l.saturate?.dark ?? 0],
+    saturateLight: [l.saturate?.light ?? 0],
     vividDark: [l.vivid?.dark ?? 0],
     vividLight: [l.vivid?.light ?? 0],
   }

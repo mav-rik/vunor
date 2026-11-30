@@ -13,6 +13,13 @@ export interface TVunorUnoPresetOpts {
     reverseDark?: boolean
     reverseLight?: boolean
   }
+  /**
+   * Touch-target sizes. Each is the default of a runtime variable on `:root`
+   * (`--v-fingertip-xs` … `--v-fingertip-xl`), which `h-fingertip-s`,
+   * `size-fingertip-xs`, `fingertip-m` and the other sized utilities read, so an
+   * app can change them in CSS (for example for a coarse pointer). `m` is also
+   * the default of `--v-fingertip`, the size `h-fingertip` reads.
+   */
   fingertip?: {
     xs?: string
     s?: string
@@ -70,6 +77,9 @@ export type TTypographyNames =
   | 'label'
   | 'caption'
   | 'overline'
+
+/** The sized fingertips: `fingertip-xs` … `fingertip-xl`, each read from `--v-fingertip-<size>`. */
+export const FINGERTIP_SIZES = ['xs', 's', 'm', 'l', 'xl'] as const
 
 export function k(n: number, base = 1) {
   return base * 1.618 ** n

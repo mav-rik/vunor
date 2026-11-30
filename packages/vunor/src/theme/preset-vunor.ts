@@ -199,7 +199,7 @@ export const presetVunor: PresetFactory<
   if (!wind.preflights) {
     wind.preflights = []
   }
-  wind.preflights.push(vunorPreflights(opts.baseStyles, opts.borderOpacity))
+  wind.preflights.push(vunorPreflights(opts))
   if (!wind.rules) {
     wind.rules = []
   }

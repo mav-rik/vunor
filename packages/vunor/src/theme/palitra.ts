@@ -1,6 +1,7 @@
 import { color, palitra } from '@prostojs/palitra'
 import defu from 'defu'
 
+import { CURRENT_SLOTS, layerN } from './rules/palette'
 import { toUnoShortcut } from './utils/shortcut-obj'
 
 import type { TVunorTheme } from './theme'
@@ -224,15 +225,18 @@ export interface TVunorLayerPaletteAdvanced {
   }
 
   /**
-   * Saturation on dark/light ends
+   * Saturation added at the dark/light ends of the layer ramp (`dark-0`,
+   * `dark-4`, `light-0`, `light-4`), after `desaturate`. `0` keeps the palette's
+   * tint on every layer; `-0.2` (the default before 0.5.0) turns the ends grey
+   * whatever the palette.
    */
   saturate?: {
     /**
-     * @default -0.2
+     * @default 0
      */
     dark?: number
     /**
-     * @default -0.2
+     * @default 0
      */
     light?: number
   }
@@ -277,7 +281,7 @@ const defaultOpts: Required<TVunorPaletteOptions & { colors: TVunorPaletteColor 
   },
   layerPalette: {
     desaturate: 0.2,
-    saturate: { dark: -0.2, light: -0.2 },
+    saturate: { dark: 0, light: 0 },
     vivid: { dark: 0, light: 0 },
   },
   surfaces: {
@@ -495,7 +499,25 @@ function multiplySaturation<T extends object>(colors: T, m = 0.5): Record<keyof 
   return newObj as Record<keyof T, string>
 }
 
-const layerN = (n: number, reverse?: boolean) => (reverse ? 4 - n : n)
+/** What `{target}-layer-N` paints from layer step N: each `current-*` slot, plus direct paints. */
+export const LAYER_TARGETS = [
+  ...CURRENT_SLOTS.map(slot => `current-${slot}`),
+  'bg',
+  'text',
+  'border',
+  'outline',
+  'i8-bg',
+  'i8-border',
+  'i8-outline',
+]
+const layerTargetRe = new RegExp(`^(${LAYER_TARGETS.join('|')})-layer-([0-4])$`)
+
+// A surface's background that names a layer step (`scope-dark-0`) follows the
+// layer orientation, as `layer-N` does, so `surface-0` stays the colour of `layer-0`.
+const orientBg = (token: string, side: 'light' | 'dark', reverse?: boolean) => {
+  const m = /^scope-(light|dark)-([0-4])$/.exec(token)
+  return m?.[1] === side ? `scope-${side}-${layerN(Number(m[2]), reverse)}` : token
+}
 
 // Current-* slots for one side of a `layer-N`: bg uses the `bg` side, fg the
 // opposite for contrast. hover-step: bg moves one layer further; border lands on -3.
@@ -525,7 +547,7 @@ export function getPaletteShortcuts(): UserShortcuts<TVunorTheme> {
       },
     ],
     [
-      /^(current-text-muted|current-icon-muted|current-text-hover|current-bg-hover|current-border-hover|bg|text|current-text|current-bg|current-icon|current-border|current-outline|current-caret|current-hl|i8-bg|i8-border|i8-outline)-layer-([0-4])$/,
+      layerTargetRe,
       ([, target, a], { theme }) => {
         const d = layerN(Number(a), theme.reverseDarkLayers)
         const l = layerN(Number(a), theme.reverseLightLayers)
@@ -538,14 +560,19 @@ export function getPaletteShortcuts(): UserShortcuts<TVunorTheme> {
     ],
     [
       /^surface-(.+)$/,
-      ([, s], { theme }) =>
-        theme.surfaces[s]
-          ? toUnoShortcut({
-              '': `current-bg-${theme.surfaces[s][0]} current-text-${theme.surfaces[s][1]} current-icon-${theme.surfaces[s][1]} current-border-${theme.surfaces[s][2]} bg-current text-current border-current icon-current`,
-              'dark:': `current-bg-${theme.surfaces[s][3]} current-text-${theme.surfaces[s][4]} current-icon-${theme.surfaces[s][4]} current-border-${theme.surfaces[s][5]} shadow-black/30`,
-              '[&.dark]:': `current-bg-${theme.surfaces[s][3]} current-text-${theme.surfaces[s][4]} current-icon-${theme.surfaces[s][4]} current-border-${theme.surfaces[s][5]} shadow-black/30`,
-            })
-          : '',
+      ([, s], { theme }) => {
+        if (!theme.surfaces[s]) {
+          return ''
+        }
+        const [bg, text, border, darkBg, darkText, darkBorder] = theme.surfaces[s]
+        const lightBg = orientBg(bg, 'light', theme.reverseLightLayers)
+        const dark = `current-bg-${orientBg(darkBg, 'dark', theme.reverseDarkLayers)} current-text-${darkText} current-icon-${darkText} current-border-${darkBorder} shadow-black/30`
+        return toUnoShortcut({
+          '': `current-bg-${lightBg} current-text-${text} current-icon-${text} current-border-${border} bg-current text-current border-current icon-current`,
+          'dark:': dark,
+          '[&.dark]:': dark,
+        })
+      },
     ],
     {
       surface: 'surface-100',

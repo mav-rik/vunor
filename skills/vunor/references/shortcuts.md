@@ -178,7 +178,7 @@ c8 also requires an active **scope** on the element or any ancestor. Without one
 | `c8-flat` | `bg: transparent`, `text: current` (scoped). Hover `bg: current/10`, active `bg: current/15`. | Secondary / ghost action |
 | `c8-outlined` | `bg: transparent`, `border: current`, `text: current`. Hover `bg: current/10`, active `bg: current/15`. | Outline CTA |
 | `c8-light` | `bg: current/10` (10% scope-500), `text: current`. Hover `bg: current/20`, active `bg: current/30`. | Soft info / positive |
-| `c8-chrome` | Composes `surface-0` (so bg / text / icon / border match a `surface-0` block exactly), hover `bg: scope-light-1`, active `bg: scope-light-2`. Stays visually neutral because `surface-0` uses `scope-light-0` / `scope-color-100` which are near-grey in every scope. | Secondary chrome (Cancel, Select all, None) that **must stay neutral** next to a scoped primary CTA |
+| `c8-chrome` | Composes `surface-0` (so bg / text / icon / border match a `surface-0` block exactly), hover and selected `bg` of `layer-1`, active `bg` of `layer-2` (`scope-light-1` / `-2`, `scope-dark-1` / `-2`, counted from the other end with `layers.reverseLight` / `reverseDark`). Stays visually neutral because `surface-0` uses the layer-0 background and `scope-color-100` / `800`, which are near-grey in every scope. | Secondary chrome (Cancel, Select all, None) that **must stay neutral** next to a scoped primary CTA |
 | `c8-flat-selected` | Selected emphasis on `c8-flat` — auto-applied when the element has `data-selected="true"`, `aria-selected="true"`, `aria-pressed="true"`, or `data-on="true"` | Tabs, segmented controls, menu items, toggle buttons |
 
 Each variant additionally pre-wires:
@@ -239,6 +239,8 @@ Add `'dark:': 'ring-0'` to the `c8-filled` entry to drop the dark-mode rim too. 
 <!-- Link styled as flat button -->
 <a href="#" class="c8-flat btn">Link</a>
 ```
+
+`btn-label` keeps its text on one line. In a button with a bounded width (`w-full` in a narrow column, `max-w-*`) a longer label shrinks and ends in an ellipsis instead of running out of the button (since 0.5.0).
 
 `<VuButton>` is a thin wrapper that bundles these classes for you so you only have to pick the c8 variant:
 

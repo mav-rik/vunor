@@ -153,6 +153,10 @@ If you want layer-0 to be the deepest instead of lightest in either mode:
 presetVunor({ layers: { reverseLight: true, reverseDark: true } })
 ```
 
+`surface-0..4` and `c8-chrome` follow the same orientation (since 0.5.0), so a chrome button or a `surface-0` panel inside a `layer-0` block has that block's background either way.
+
+The layers carry a hint of the scope's colour, ends included (since 0.5.0; before, `layer-0` in dark mode was neutral grey whatever the palette). How strong that tint is depends on `palette.layerPalette`, not on the colour's own options: see [theme.md](theme.md#palettelayerpalette--fine-tune-layers-04).
+
 ### Per-target layer utilities
 
 In addition to the bundle `layer-{0-4}`, you can apply just one target:
@@ -161,7 +165,7 @@ In addition to the bundle `layer-{0-4}`, you can apply just one target:
 <div class="bg-layer-2 text-layer-1 border-layer-3">  <!-- mix and match -->
 ```
 
-Pattern: `(bg|text|current-text|current-bg|current-icon|current-border|current-outline|current-caret|current-hl|i8-bg|i8-border|i8-outline)-layer-{0-4}`.
+Pattern: `(bg|text|border|outline|current-text|current-bg|current-icon|current-border|current-outline|current-caret|current-hl|i8-bg|i8-border|i8-outline)-layer-{0-4}`, plus the tone slots (`current-text-muted`, `current-bg-hover`, …). Like `layer-N`, each follows `layers.reverseLight` / `reverseDark`. (`border-layer-N` and `outline-layer-N` compile since 0.5.0.)
 
 ## Surfaces — colored blocks
 
@@ -226,6 +230,7 @@ Targets: `text`, `bg`, `icon`, `border`, `outline`, `caret`, `hl` (highlight), p
 | `icon-current` | sets icon opacity; pair with `icon-color` for color |
 | `bg-current/50` | applies at 50% opacity instead of the var-controlled opacity |
 | `bg-current-hl` | uses `--current-hl` instead of `--current-bg` |
+| `text-current-hl` | accent text from `--current-hl-text`: the scope's 700 on light, 300 in dark mode ([below](#accent-text-text-current-hl)) |
 | `text-current-muted` | uses `--current-text-muted` — the secondary/placeholder text weight |
 | `text-current-hover` | uses `--current-text-hover` — the hover-step text token |
 | `bg-current-hover` | uses `--current-bg-hover` — one-shade-darker bg for hover |
@@ -274,7 +279,7 @@ Every scope (and `layer-X` inside it) publishes a small set of tone slots so you
 | `--current-text` | Primary text weight (was `scope-dark-2` pre-0.2 — now `scope-dark-0`). | `text-current` |
 | `--current-text-muted` | Secondary / placeholder text — what `text-current` used to paint. | `text-current-muted` |
 | `--current-text-hover` | Hover-step text. | `hover:text-current-hover` |
-| `--current-hl` | Accent / brand-color shade — `--scope-color-500`. | `text-current-hl`, `border-current-hl` |
+| `--current-hl` | Accent / brand-color shade — `--scope-color-500`. | `border-current-hl`, `bg-current-hl`, `icon-current-hl` |
 | `--current-bg` | Layer / surface background. | `bg-current` |
 | `--current-bg-hover` | Hover-step background — one shade darker (light) / lighter (dark). | `hover:bg-current-hover` |
 | `--current-border` | Default border. | `border-current` |
@@ -291,7 +296,17 @@ Every scope (and `layer-X` inside it) publishes a small set of tone slots so you
 
 > **Breaking change in vunor 0.2:** `--current-text` inside `layer-X` now defaults to **primary** weight (`scope-dark-0`), not muted (`scope-dark-2`). If you relied on the old muted default, switch the affected sites to `text-current-muted`.
 
-`text-mt-…`, focus rings on inputs, the active tabs indicator, and selected-state text in `c8-flat-selected` all use `--current-hl`.
+Focus borders and rings on inputs (`current-border-hl`, `current-outline-hl`), the input underline and focused input icons use `--current-hl`.
+
+### Accent text: `text-current-hl`
+
+Text needs more contrast than a border or an icon (WCAG AA: 4.5:1 for text, 3:1 for the rest), and shade 500 falls short of 4.5:1 on the light layers for most colours. So `text-current-hl` does not paint `--current-hl`: it paints the scope's **700 on light and 300 in dark mode**, the way the `c8-*` text colours pick a shade per mode. With the default palette that measures at least 5.8:1 on `layer-0` and `layer-1` in both modes and at least 4.9:1 on any layer; a strong brand colour such as `#471aec` measures 6.7:1 or more on `layer-0` / `layer-1` and 5.5:1 or more on any layer. The floating label of a focused input uses it.
+
+The shade travels in a variable, `--current-hl-text`: each `scope-*` sets its 700, and its 300 under a `.dark` ancestor (or on a `.dark` element); a `.dark` element with no scope of its own takes the 300 of the scope it is in. So `text-current-hl` is one rule and works under any variant, `group-hover:text-current-hl` included.
+
+An accent set explicitly with `current-hl-*` (`current-hl-error-500`, `current-hl-layer-2`) is painted as given in both modes, as before, also on an element whose shortcut sets a scope (`'my-input': 'scope-primary i8-bare'` with `class="my-input current-hl-error-500"`); a `scope-*` below it sets its own again. A `.dark` element below the accent (a dark island) also goes back to the 300 of the scope it is in, so repeat the `current-hl-*` class inside it to keep the accent there. For the 0.4.x shade on one element, paint it directly: `text-scope-color-500`.
+
+> Changed in 0.5.0. Before, `text-current-hl` painted `--current-hl` (500) in both modes: 3.4–4.1:1 on white with the default palette.
 
 ## Common patterns
 

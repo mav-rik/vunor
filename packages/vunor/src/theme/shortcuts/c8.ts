@@ -75,11 +75,15 @@ export const c8 = defineShortcuts({
 
   // CHROME (Page-chrome / outlined neutral)
   // Composes surface-0 for its base paint — the bg, text, icon, and border all
-  // match a surface-0 block exactly. The base surface uses scope-light-0 / dark-0
-  // for bg and scope-color-100 / 800 for border, which is nearly grey in every
-  // scope, so chrome buttons read as neutral even inside scoped subtrees
-  // (scope-primary, scope-error, etc.). Use for secondary chrome buttons
-  // (Cancel, Select all, None) that should not compete with the primary CTA.
+  // match a surface-0 block exactly. The base surface uses the layer-0 bg and
+  // scope-color-100 / 800 for border, which is nearly grey in every scope, so
+  // chrome buttons read as neutral even inside scoped subtrees (scope-primary,
+  // scope-error, etc.). Use for secondary chrome buttons (Cancel, Select all,
+  // None) that should not compete with the primary CTA.
+  // Hover / selected / press take the layer-1 / layer-2 bg of each mode
+  // (`current-bg-layer-light-1` …): single leaf rules that apply the
+  // `layers.reverse*` orientation, paired with `dark:` as the fixed steps were,
+  // so they nest no deeper and a `dark:` override behaves as before.
   'c8-chrome': {
     '': 'surface-0 rounded-r1 border',
     'focus-visible:': 'c8-chrome-hover',
@@ -95,16 +99,16 @@ export const c8 = defineShortcuts({
     'aria-[pressed=true]:': 'c8-chrome-selected',
   },
   'c8-chrome-hover': {
-    '': 'current-bg-scope-light-1 bg-current',
-    'dark:': 'current-bg-scope-dark-1',
+    '': 'current-bg-layer-light-1 bg-current',
+    'dark:': 'current-bg-layer-dark-1',
   },
   'c8-chrome-active': {
-    '': 'current-bg-scope-light-2 bg-current',
-    'dark:': 'current-bg-scope-dark-2',
+    '': 'current-bg-layer-light-2 bg-current',
+    'dark:': 'current-bg-layer-dark-2',
   },
   'c8-chrome-selected': {
-    '': 'current-bg-scope-light-1 bg-current current-text-scope-color-500 text-current current-icon-scope-color-500 icon-current/100',
-    'dark:': 'current-bg-scope-dark-1 current-text-scope-color-400 current-icon-scope-color-400',
+    '': 'current-bg-layer-light-1 bg-current current-text-scope-color-500 text-current current-icon-scope-color-500 icon-current/100',
+    'dark:': 'current-bg-layer-dark-1 current-text-scope-color-400 current-icon-scope-color-400',
   },
 
   // LIGHT (Filled/Transparent)

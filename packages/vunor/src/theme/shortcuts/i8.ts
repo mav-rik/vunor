@@ -53,7 +53,7 @@ const i8Round = {
 
 export const i8 = defineShortcuts({
   'i8': {
-    '': 'h-fingertip min-w-3em flex items-center select-none relative icon-current content-box disabled-soft',
+    '': 'h-fingertip min-w-3em flex items-center select-none relative icon-current disabled-soft',
     'data-[type=textarea]:': 'min-h-fingertip h-auto items-start',
     'data-[active=true]:': 'icon-current-hl',
     'focus-within:': 'icon-current-hl',

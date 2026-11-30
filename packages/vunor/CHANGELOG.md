@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.5.0
+
+A minor release: the first three items below change how every app looks, with no code change on its side. Each says how to get the 0.4.x look back.
+
+### Changed (visual)
+
+- **Accent text reaches WCAG AA.** `text-current-hl` paints the scope's shade 700 on light and 300 in dark mode, the way the `c8-*` text colours pick a shade per mode. It painted 500 in both modes, which measured 3.4–4.1:1 against white with the default palette (4.1:1 for a strong brand colour such as `#471aec`), below the 4.5:1 that WCAG AA asks of text. Now, with the default palette, it measures at least 5.8:1 on `layer-0` and `layer-1` in both modes and at least 4.9:1 on any layer; with `#471aec`, 6.7:1 or more on `layer-0` and `layer-1` and 5.5:1 or more on any layer. The focused input's floating label (`i8-label`) uses it too. An accent set explicitly with `current-hl-*` (`current-hl-error-500`) is still painted as given, in both modes. Borders, rings, the input underline and icons (`border-current-hl`, `current-outline-hl`, `bg-current-hl`, `icon-current-hl`) keep 500: they need 3:1, not 4.5:1. To keep 500 on an element, write `text-scope-color-500` instead of `text-current-hl`. There is no switch that brings 500 back everywhere.
+- **The ends of the layer ramp keep the palette's tint.** `palette.layerPalette.saturate` now defaults to `{ dark: 0, light: 0 }`. Its old default, `-0.2`, took all colour out of `dark-0`, `dark-4`, `light-0` and `light-4`, so dark-mode `layer-0` (with every `surface-0` panel, `popup-card` and `c8-chrome` on it) was neutral grey whatever the palette. A tinted palette now tints those too; to tint surfaces, tune `layerPalette` (`desaturate` sets how strong the tint is), not only `colors`. With the default palette the page scope (`neutral`, a light blue) tints them slightly: dark-mode `layer-0` goes from `#1f1f1f` to `#1c2022` and `layer-4` from `#333333` to `#2e3437`, light-mode `layer-4` from `#e4e4e4` to `#e2e5e7` (the steps next to the ends shift a little too; `light-0` stays white). A `grey` scope looks the same, within one level per colour channel. To restore the grey ends: `presetVunor({ palette: { layerPalette: { saturate: { dark: -0.2, light: -0.2 } } } })`.
+- **The default border colour comes from the palette.** A `border` with no colour class is drawn in the palette's `grey-500` at `borderOpacity`, instead of a fixed `rgb(150 150 150)`. With the default palette that is `rgb(131 134 144)`: at the default 25% opacity the line is up to 5 levels (of 255) darker, on light and dark layers alike, and very slightly cool. A tinted `palette.colors.grey` tints every colourless border. To restore: `html:root { --un-default-border-color: rgb(150 150 150 / var(--un-border-opacity)) }` in your CSS (`html:root` outranks vunor's `:root` whatever order the stylesheets load in).
+
+### Changed (visual, only with `layers.reverseDark` or `layers.reverseLight`)
+
+- `surface-0` … `surface-4` and `c8-chrome` follow the layer orientation, as `layer-N` always did. `surface-N` has the background of `layer-N`, and `c8-chrome` (a `surface-0` button) steps to the `layer-1` background on hover, focus and selection and to `layer-2` on press. They named fixed steps (`scope-dark-0`, hover `scope-dark-1`), so with `reverseDark: true` a chrome button or a `popup-card` was darker than the `layer-0` dialog it sat in. Now, in that orientation, dark mode counts from `dark-4`: the button has the dialog's background and hovers one step darker. In a custom `palette.surfaces` entry, a background of `scope-light-N` (first slot) or `scope-dark-N` (fourth slot) follows the orientation the same way; text and border entries are used as written. Nothing changes in the default orientation.
+
+### Added
+
+- Every sized touch target is a runtime variable. `h-fingertip-s`, `min-h-fingertip-m`, `size-fingertip-xs` and the other sized utilities (`w-`, `lh-`, `rounded-`, …, sizes `xs` to `xl`) read `--v-fingertip-xs` … `--v-fingertip-xl`, which `:root` sets from the `fingertip` preset option; they compiled to the literal size (`height: 2.358em`). The defaults are the same sizes, so nothing changes on its own. An app can now raise every touch target in one rule, the way `--v-fingertip` already raised `h-fingertip`, for example to 44 px on a touch screen with one `@media (pointer: coarse) { html:root { … } }` rule: the README ("Touch targets on touch screens") and the skill (`references/theme.md`) have the recipe. Use `html:root`, not `:root`: vunor's own `:root` declares the same variables, and `html:root` outranks it whatever order the stylesheets load in. `fingertip-s` (and the other sizes) makes the variable the active size: `--v-fingertip: var(--v-fingertip-s)` with `--v-fingertip-half: calc(var(--v-fingertip-s) / 2)`.
+
+- `current-<slot>-layer-light-N` and `current-<slot>-layer-dark-N` (for example `current-bg-layer-light-1`): one mode's background of `layer-N`, in the `layers.reverse*` orientation, as a single utility. Pair them with `dark:` (`'current-bg-layer-light-1 dark:current-bg-layer-dark-1'`); `c8-chrome` uses them for hover, selection and press, so it follows the orientation without nesting deeper than in 0.4.x.
+- `--current-hl-text`, the colour `text-current-hl` paints, set by every `scope-*` (in both modes) and by `current-hl-*`; a new preflight rule, `.dark { --current-hl-text: var(--scope-color-300) }`, gives a dark subtree the dark shade of the scope it is in. A variable rather than a `dark:` rule, so `text-current-hl` stays one rule and works in dark mode under parent variants too (`group-hover:text-current-hl`, the focused input label).
+
+### Changed
+
+- The theme's `spacing` and `lineHeight` entries `fingertip-xs` … `fingertip-xl` are `var(--v-fingertip-<size>)` instead of the sizes. Code that reads them from the UnoCSS theme to compute with them gets the variable; read the `fingertip` preset option instead.
+
+### Fixed
+
+- Three classes in vunor's shortcuts matched no UnoCSS rule, so each build logged an `unmatched utility` warning and the shortcut lost that piece. They now do what they were written for:
+  - `toast-root`: a toast released before the swipe distance slides back over 200 ms instead of jumping back (`[transition:transform_200ms_ease-out]` under `data-[swipe=cancel]`).
+  - `btn-label`: in a button with a bounded width (`w-full` in a narrow column, `max-w-*`), a label longer than the button is cut with an ellipsis; before, it ran out of the button. A label that fits is unchanged. To let labels overflow again, append `min-w-auto`: `vunorShortcuts(defineShortcuts({ 'btn-label': 'min-w-auto' }))`.
+  - `i8`: the class `content-box` is removed. It never compiled to anything, so inputs keep their height (`box-sizing: border-box`, border inside the fingertip height).
+- A `fingertip` size that is not a plain length (`fingertip: { m: 'max(3em, 44px)' }`) no longer gives `--v-fingertip-half: NaN`: it is halved with `calc(… / 2)`, in `:root` and in `fingertip-*`. Plain lengths are still halved to a plain length (`3em` → `1.5em`).
+- `border-layer-N` and `outline-layer-N` compile. The skill documents `bg-layer-2 text-layer-1 border-layer-3`, but the per-target layer utilities had no `border` or `outline`, so those classes produced no CSS. They now set the border / outline colour of layer step N in light and dark mode, and follow `layers.reverseLight` / `reverseDark` like `bg-layer-N`.
+
 ## 0.4.6
 
 ### Fixed

@@ -1,4 +1,5 @@
-import { unitBy } from '../utils/unit-by'
+import { FINGERTIP_SIZES } from '../types'
+import { half, unitBy } from '../utils/unit-by'
 
 import type { TVunorTheme } from '../theme'
 import type { Rule } from 'unocss'
@@ -80,25 +81,13 @@ export const spacingRules: Array<Rule<Theme & TVunorTheme>> = [
     /^fingertip-(.*)/,
     (match: RegExpMatchArray, { theme }: { theme: Theme & TVunorTheme }) => {
       const name = match[1]
-      if (name.startsWith('[') && name.endsWith(']')) {
-        return {
-          '--v-fingertip': name.slice(1, -1),
-          '--v-fingertip-half': unitBy(name.slice(1, -1), 0.5),
-        }
-      }
-      if (['xs', 's', 'm', 'l', 'xl'].includes(name)) {
-        return {
-          '--v-fingertip': theme.spacing[`fingertip-${name}`],
-          '--v-fingertip-half': unitBy(theme.spacing[`fingertip-${name}`], 0.5),
-        }
-      }
-      if (theme.spacing[name]) {
-        return {
-          '--v-fingertip': theme.spacing[name],
-          '--v-fingertip-half': unitBy(theme.spacing[name], 0.5),
-        }
-      }
-      return undefined
+      const size =
+        name.startsWith('[') && name.endsWith(']')
+          ? name.slice(1, -1)
+          : (FINGERTIP_SIZES as ReadonlyArray<string>).includes(name)
+            ? theme.spacing[`fingertip-${name}`]
+            : theme.spacing[name]
+      return size ? { '--v-fingertip': size, '--v-fingertip-half': half(size) } : undefined
     },
   ],
 ]

@@ -168,14 +168,24 @@ layerPalette: {
     dark:  undefined,     // default: palette.darkest
     light: undefined,     // default: palette.darkest + palette.layersDepth
   },
-  saturate: { dark: -0.2, light: -0.2 },
-  vivid:    { dark: 0,    light: 0    },
+  saturate: { dark: 0, light: 0 },   // added at the ends: dark-0, dark-4, light-0, light-4
+  vivid:    { dark: 0, light: 0 },
 }
 ```
 
 Layers should look like *paper shaded with a hint of the seed color*, not full-strength brand colors. `desaturate` controls that. With `desaturate: 0.2`, the seed becomes 20% as saturated before palitra computes the layer ramp — perfect for subtle backgrounds.
 
 The layer scale dark-0 → dark-4 (and light-4 → light-0 in light mode) spans a luminance range of `layersDepth`. Each layer is one fifth of that range darker than the next.
+
+**To tint surfaces, tune `layerPalette`, not only `colors`.** Everything painted from the layer ramp (`layer-*`, `surface-0..4`, `c8-chrome`, `popup-card`) comes from the seed colour through `layerPalette` alone: a colour's own `saturate`, `vivid` and `flatness` shape its 50–900 scale, not its layers. A violet `neutral` (the page scope by default) gives violet-tinted layers; raise `desaturate` (e.g. `0.5`) for a stronger tint, lower it toward `0` for grey layers.
+
+`saturate` is added at both ends of each layer ramp, on top of `desaturate`, and fades out toward the middle step. It defaults to `0`, so the ends keep the palette's tint like the middle steps (`light-0` is white either way).
+
+> Changed in 0.5.0: the default was `{ dark: -0.2, light: -0.2 }`, which took all colour out of the ends, so dark-mode `layer-0` (and every `surface-0` panel and popup on it) was neutral grey whatever the palette. To bring back those grey ends:
+>
+> ```ts
+> palette: { layerPalette: { saturate: { dark: -0.2, light: -0.2 } } }
+> ```
 
 ### `palette.surfaces` — declare colored-block presets
 
@@ -200,6 +210,8 @@ palette: {
 ```
 
 After this, `<div class="scope-primary surface-brand">` paints with the bundle. See [colors.md](colors.md) for default surface presets shipped with the preset (0..4, 50, 100, 200, …, 900).
+
+A background that names a layer step (`scope-light-N` in the first slot, `scope-dark-N` in the fourth) follows `layers.reverseLight` / `layers.reverseDark` like `layer-N` does ([Layers](#layers-per-mode-reverse)). Text and border entries are used as written.
 
 ## Spacing and sizing
 
@@ -282,13 +294,15 @@ When building a custom design system on top of vunor, prefer the r-ladder over i
 
 ### `borderOpacity`
 
-Opacity of the default border colour, from `0` to `1`. Default `0.25`. It is the `--un-border-opacity` set on `:root`, so a `border` with no colour class draws a translucent grey line at this opacity (see [cards.md](cards.md)). `ring-current-border` and `shadow-current-border` without `/N` read the same value.
+Opacity of the default border colour, from `0` to `1`. Default `0.25`. It is the `--un-border-opacity` set on `:root`, so a `border` with no colour class draws a translucent line at this opacity (see [cards.md](cards.md)). `ring-current-border` and `shadow-current-border` without `/N` read the same value.
 
 ```ts
 presetVunor({ borderOpacity: 0.4 })   // stronger default borders
 ```
 
-> Added in 0.4.5. Before, `0.25` was fixed; an app changed it by overriding `--un-border-opacity` on `:root` in its own CSS.
+The colour of that line is the palette's `grey-500` (`--un-default-border-color` on `:root`), the same grey `layer-*` sets as the current border. With the default grey it looks as before; a tinted `palette.colors.grey` tints every colourless border too.
+
+> Added in 0.4.5. Before, `0.25` was fixed; an app changed it by overriding `--un-border-opacity` on `:root` in its own CSS. Before 0.5.0 the colour was a fixed `rgb(150 150 150)`; to keep it, add `html:root { --un-default-border-color: rgb(150 150 150 / var(--un-border-opacity)) }` to your CSS (`html:root` outranks vunor's `:root`, whatever order the stylesheets load in).
 
 ### `fingertip`
 
@@ -296,8 +310,8 @@ Touch-target sizes consumed by `h-fingertip`, `min-w-fingertip`, `rounded-finger
 
 ```ts
 fingertip: {
-  xs: '0.708em',  // ≈ 1 / 1.618^1.5  — compact density
-  s:  '1.146em',
+  xs: '1.854em',  // 3em / 1.618  — icon-sized controls
+  s:  '2.358em',  // 3em / √1.618 — compact
   m:  '3em',      // standard ~48px touch target
   l:  '3.5em',    // larger
   xl: '4em',      // extra large
@@ -311,6 +325,31 @@ The active size is exposed as `--v-fingertip` and `--v-fingertip-half`. Apply `f
   <button class="h-fingertip">…</button>
 </div>
 ```
+
+Each size is also a runtime variable on `:root`, which the sized utilities read (`h-fingertip-s` is `height: var(--v-fingertip-s)`):
+
+| Variable | Default | Read by |
+|----------|---------|---------|
+| `--v-fingertip` | `fingertip.m` | `h-fingertip`, `size-fingertip`, … (every vunor button and input) |
+| `--v-fingertip-half` | half of `fingertip.m` | `px-fingertip-half`, `rounded-fingertip-half` |
+| `--v-fingertip-xs` … `--v-fingertip-xl` | `fingertip.xs` … `fingertip.xl` | `h-fingertip-s`, `size-fingertip-xs`, `fingertip-m`, … |
+
+So one CSS rule gives every control 44 px tap targets on a touch screen, with no change on a mouse:
+
+```css
+@media (pointer: coarse) {
+  html:root {
+    --v-fingertip: 44px;
+    --v-fingertip-half: 22px;
+    --v-fingertip-s: 44px;
+    --v-fingertip-m: 44px;
+  }
+}
+```
+
+`html:root` outranks vunor's own `:root`, which declares the same variables, whatever order the stylesheets load in. Use `max(3em, 44px)` instead of `44px` to never go below the em size on a large font (a non-literal `fingertip.m` in the preset is fine too: its half becomes `calc(… / 2)`). Leave `--v-fingertip-xs` alone unless its controls are tap targets too: it is the visible size of small icon buttons (a chip's remove button), so raising it makes them large.
+
+> Added in 0.5.0. Before, `h-fingertip-s` and the other sized utilities compiled to the literal size (`height: 2.358em`), so an app had to override each class that used them.
 
 ### `cardSpacingFactor`
 
@@ -378,6 +417,10 @@ layers: {
 
 Switching either to `true` flips the order. Common pattern: the *outer* surface should always be the most extreme (lightest in light mode, darkest in dark mode), so the defaults are usually correct.
 
+`surface-0..4` and `c8-chrome` follow the same order: `surface-N` has the background of `layer-N`, and `c8-chrome` (a `surface-0` button) steps to the `layer-1` background on hover and selection and `layer-2` on press. With `reverseDark: true`, dark mode counts from `dark-4`: a chrome button in a `layer-0` dialog has the dialog's colour and hovers one step darker.
+
+> Before 0.5.0 surfaces and `c8-chrome` named fixed steps (`scope-dark-0`, hover `scope-dark-1`), so with `reverseDark: true` a chrome button was darker than the dialog it sat in.
+
 ## Base styles (`baseStyles`)
 
 Besides classes, the preset styles a few page-level elements:
@@ -395,7 +438,7 @@ Besides classes, the preset styles a few page-level elements:
 presetVunor({ baseStyles: false })
 ```
 
-With `false`, those element rules are not emitted. Every shortcut, semantic class and utility compiles to the same CSS, and the variables they read stay: the `:root` theme variables (the default `scope-neutral` palette, `--v-fingertip`, the default border color) and, on `body`, the body level's typography variables (`--font-size`, `--font-bold`, `--font-corrected`, `--font-tc`, `--font-bc`) in a rule that sets nothing else.
+With `false`, those element rules are not emitted. Every shortcut, semantic class and utility compiles to the same CSS, and the variables they read stay: the `:root` theme variables (the default `scope-neutral` palette, `--v-fingertip` and the sized `--v-fingertip-*`, the default border color), the `.dark` rule that sets the dark-mode accent text (`--current-hl-text`) and, on `body`, the body level's typography variables (`--font-size`, `--font-bold`, `--font-corrected`, `--font-tc`, `--font-bc`) in a rule that sets nothing else.
 
 What changes is what the element rules did:
 

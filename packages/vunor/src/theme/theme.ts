@@ -1,4 +1,5 @@
 import { generatePalette } from './palitra'
+import { FINGERTIP_SIZES } from './types'
 import { buildFontTheme } from './typography'
 import { computeRadiusScale } from './utils/radius-scale'
 import { round } from './utils/round'
@@ -10,6 +11,11 @@ import type { Theme } from 'unocss/preset-mini'
 export const themeFactory = (
   opts: Required<TVunorUnoPresetOpts> & { palette?: TVunorPaletteOptions }
 ) => {
+  // `:root` sets these from `opts.fingertip` (preflights.ts)
+  const fingertipSizes = Object.fromEntries(
+    FINGERTIP_SIZES.map(size => [`fingertip-${size}`, `var(--v-fingertip-${size})`])
+  )
+
   /**
    * Spacing
    */
@@ -24,11 +30,7 @@ export const themeFactory = (
     '$xxl': `${round(opts.spacingFactor ** 3, 3)}em`,
     'fingertip': 'var(--v-fingertip)',
     'fingertip-half': 'var(--v-fingertip-half)',
-    'fingertip-xs': opts.fingertip.xs,
-    'fingertip-s': opts.fingertip.s,
-    'fingertip-m': opts.fingertip.m,
-    'fingertip-l': opts.fingertip.l,
-    'fingertip-xl': opts.fingertip.xl,
+    ...fingertipSizes,
     // font-based
     '$font-tc': 'var(--font-bc)',
     '$font-bc': 'var(--font-tc)',
@@ -46,11 +48,7 @@ export const themeFactory = (
   const lineHeight = {
     'fingertip': 'var(--v-fingertip)',
     'fingertip-half': 'var(--v-fingertip-half)',
-    'fingertip-xs': opts.fingertip.xs,
-    'fingertip-s': opts.fingertip.s,
-    'fingertip-m': opts.fingertip.m,
-    'fingertip-l': opts.fingertip.l,
-    'fingertip-xl': opts.fingertip.xl,
+    ...fingertipSizes,
   }
 
   const borderRadius = {

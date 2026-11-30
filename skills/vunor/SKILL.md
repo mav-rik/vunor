@@ -171,7 +171,7 @@ import { VunorVueResolver } from 'vunor/vite'   // unplugin-vue-components resol
 <!-- tone slots (set automatically by layer-X / surface-X) -->
 <span class="text-current">primary</span>
 <span class="text-current-muted">secondary / placeholder weight</span>
-<span class="text-current-hl">accent (scope-color-500)</span>
+<span class="text-current-hl">accent text (scope-color-700, 300 in dark: WCAG AA)</span>
 <button class="border-current hover:border-current-hover hover:bg-current-hover">hover-step</button>
 
 <!-- clickable styles -->
@@ -211,5 +211,5 @@ import { VunorVueResolver } from 'vunor/vite'   // unplugin-vue-components resol
 - **Don't write `<style>` blocks or scoped styles.** Compose UnoCSS utilities and Vunor shortcuts. To customize component appearance, override its shortcut via `vunorShortcuts(myOverrides)` — see [references/shortcuts.md](references/shortcuts.md).
 - **Layers and surfaces handle dark mode for you** — they read `--scope-light-*` in light mode and `--scope-dark-*` under `.dark`/`prefers-color-scheme: dark`. Don't add `dark:` prefixes to layer/surface utilities.
 - **Spacing tokens use a `$` prefix**: `p-$m`, `gap-$s`, `m-$l`. Plain `p-m` is a different (built-in UnoCSS) utility.
-- **Touch targets default to `--v-fingertip` (3em).** Buttons/inputs use `h-fingertip`; override per-subtree with `fingertip-xs|s|m|l|xl`.
+- **Touch targets default to `--v-fingertip` (3em).** Buttons/inputs use `h-fingertip`; override per-subtree with `fingertip-xs|s|m|l|xl`. The sized utilities (`h-fingertip-s`, `size-fingertip-xs`, …) read `--v-fingertip-xs` … `--v-fingertip-xl`, so one `@media (pointer: coarse) { html:root { … } }` rule raises every touch target — recipe in [references/theme.md](references/theme.md#fingertip).
 - **`scope-{name}` only sets variables.** It paints nothing on its own — combine with `bg-current`, `layer-*`, `surface-*`, `c8-*`, `i8-*`, etc.

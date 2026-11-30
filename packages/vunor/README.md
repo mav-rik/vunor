@@ -84,9 +84,12 @@ palette: {
   layerPalette: {
     desaturate: 0.2,     // pre-desaturate before generating layers
     luminance: { dark: 0.24, light: 0.32 },
+    saturate: { dark: 0, light: 0 },        // added at the ends of the layer ramp
   },
 }
 ```
+
+To tint surfaces, tune `layerPalette`, not only `colors`: the layers (`layer-*`, `surface-0..4`, `c8-chrome`, popups) come from each seed colour through `layerPalette` alone, while a colour's own `saturate` / `vivid` shape its 50–900 scale. Raise `desaturate` (e.g. `0.5`) for a stronger tint, lower it toward `0` for grey layers. Since 0.5.0 the ends of the layer ramp keep the palette's tint; `layerPalette: { saturate: { dark: -0.2, light: -0.2 } }` brings back the grey ends of 0.4.x (dark-mode `layer-0` neutral grey whatever the palette).
 
 ---
 
@@ -142,9 +145,26 @@ Used as `p-$m`, `m-$l`, `gap-$s`, etc. Text-aware margin utilities (`text-mt-$m`
 ### Other Derived Values
 
 - **Border radius**: defaults to `0.618em` (1/golden-ratio), configurable via `baseRadius`
-- **Default border**: a `border` with no colour class is a translucent grey at opacity `0.25`, configurable via `borderOpacity`
+- **Default border**: a `border` with no colour class is the palette's `grey-500` at opacity `0.25`, configurable via `borderOpacity`
 - **Touch targets** (`fingertip-xs` through `fingertip-xl`): sized using `sqrt(k)` progressions
 - **Card spacing**: `card-{typography}` sets `--card-spacing` proportional to the heading's corrected size; `card-dense` switches to 0.6x
+
+#### Touch targets on touch screens
+
+Every touch-target size is a runtime variable on `:root`: `--v-fingertip` (read by `h-fingertip`, which every vunor button and input uses), `--v-fingertip-half` (`px-` / `rounded-fingertip-half`) and `--v-fingertip-xs` … `--v-fingertip-xl` (read by `h-fingertip-s`, `size-fingertip-xs`, `min-h-fingertip-m`, `fingertip-s` and the other sized utilities). Their defaults come from the `fingertip` preset option. One CSS rule gives every control a 44 px tap target on a touch screen and changes nothing on a mouse:
+
+```css
+@media (pointer: coarse) {
+  html:root {
+    --v-fingertip: 44px;
+    --v-fingertip-half: 22px;
+    --v-fingertip-s: 44px;
+    --v-fingertip-m: 44px;
+  }
+}
+```
+
+`html:root` outranks vunor's own `:root`, which declares the same variables, whatever order the stylesheets load in. Write `max(3em, 44px)` to never go below the em size on a large font. `--v-fingertip-xs` is the visible size of small icon buttons (a chip's remove button); raise it only if those are tap targets too.
 
 ---
 
@@ -297,9 +317,9 @@ Layers provide full background + text + icon styling that automatically adapts t
 </div>
 ```
 
-- `layer-0` is the outermost (lightest in light mode, darkest in dark)
+- `layer-0` is the outermost (lightest in light mode, darkest in dark); `layers: { reverseLight, reverseDark }` flips either mode
 - Each subsequent layer steps progressively toward the opposite extreme
-- Apply `scope-{color}` to set which palette the layers use
+- Apply `scope-{color}` to set which palette the layers use; they carry a hint of its colour (how much is `palette.layerPalette`)
 
 ### Surfaces
 
@@ -310,7 +330,7 @@ Surfaces apply specific palette stops as background + text + icon:
 <div class="scope-error surface-500">Bold error banner</div>
 ```
 
-`surface-0` through `surface-4` map to the layer scale. `surface-50` through `surface-900` map to the main 10-step palette. Custom surfaces can be defined in `palette.surfaces`.
+`surface-0` through `surface-4` map to the layer scale: `surface-N` has the background of `layer-N`, also with `layers.reverse*`. `surface-50` through `surface-900` map to the main 10-step palette. Custom surfaces can be defined in `palette.surfaces`.
 
 ### Current-Color System
 
@@ -323,6 +343,7 @@ Fine-grained color control via CSS custom properties:
 - `scope-{color}` sets `--scope-color-*` vars for a palette
 - `current-bg-{color}-{step}` sets `--current-bg`
 - `bg-current` / `text-current` / `icon-current` apply the current-scoped colors
+- `text-current-hl` is accent text (links, a focused input's label): the scope's shade 700 on light and 300 in dark mode, which reaches WCAG AA (4.5:1) on every layer with the default palette and with strong brand colours. An accent set with `current-hl-*` is painted as given. Before 0.5.0 it was shade 500 in both modes; `text-scope-color-500` paints that on one element.
 
 ### Clickable Styles (`c8`)
 

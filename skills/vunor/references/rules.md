@@ -38,6 +38,11 @@ Generates:
   …
   --scope-dark-4: <rgb>;
   --current-hl: <rgb>;     /* alias to --scope-color-500 */
+  --current-hl-text: var(--scope-color-700);  /* accent text */
+}
+/* and under a .dark ancestor, or on a .dark scope element: */
+.scope-{name}:is(.dark *), .scope-{name}.dark {
+  --current-hl-text: var(--scope-color-300);
 }
 ```
 
@@ -59,7 +64,12 @@ Source resolution rules:
 |----------------|--------|
 | `scope-…` (e.g. `scope-color-500`, `scope-light-2`) | `--current-{target}: var(--scope-…)` |
 | `hl` | `--current-{target}: var(--current-hl)` |
+| `layer-light-{0-4}` / `layer-dark-{0-4}` (e.g. `current-bg-layer-light-1`) | one mode's `layer-N` background, `var(--scope-light-N)` / `var(--scope-dark-N)` with N in the `layers.reverse*` orientation; pair the two with `dark:` (`c8-chrome` does) |
 | any theme color (`primary`, `error-500`, `grey-300`, `white`, `black`, …) | resolved to `r g b` triplet |
+
+`current-hl-{source}` also sets `--current-hl-text` to the same value, so `text-current-hl` paints an accent set this way as given, in both modes (its dark-mode part has the weight of a scope's, so on one element the later class wins, as in light mode).
+
+The accent text's dark-mode part is a selector suffix, `.x:is(.dark *)` and `.x.dark`, not a `dark:` variant, so `text-current-hl` stays one utility and works under parent variants. A `dark:current-hl-*` or `dark:scope-*` override gets the suffix as well, so it still outweighs it. (`current-{target}-layer-N` for both modes is the shortcut below.)
 
 ```html
 <div class="current-bg-scope-color-500">…</div>
@@ -73,12 +83,12 @@ Source resolution rules:
 /^(text|bg|icon|border|outline|caret|fill|shadow|ring)-current(-text-hover|-bg-hover|-border-hover|-text-muted|-icon-muted|-text|-bg|-icon|-border|-outline|-caret|-hl|-muted|-hover)?(\/\d{1,3})?$/
 ```
 
-Reads a `--current-*` variable and renders to a CSS property. The `-muted` and `-hover` shorthands resolve against the same target (`text-current-muted` → `--current-text-muted`; `border-current-hover` → `--current-border-hover`).
+Reads a `--current-*` variable and renders to a CSS property. The `-muted` and `-hover` shorthands resolve against the same target (`text-current-muted` → `--current-text-muted`; `border-current-hover` → `--current-border-hover`). `text-current-hl` reads `--current-hl-text`, not `--current-hl`; the other `-hl` targets read `--current-hl` (500).
 
 ```html
 <div class="bg-current">         <!-- background-color: rgb(var(--current-bg) / var(--un-bg-opacity)) -->
 <div class="bg-current/50">      <!-- 50% opacity, ignoring the var -->
-<div class="text-current-hl">    <!-- color from --current-hl instead of --current-text -->
+<div class="text-current-hl">    <!-- accent text from --current-hl-text -->
 <div class="text-current-muted"> <!-- secondary/placeholder text weight -->
 <div class="border-current">     <!-- border-color from --current-border -->
 <div class="hover:border-current-hover">  <!-- one-step-darker hover border -->
@@ -192,9 +202,11 @@ Sets the active touch-target variables.
 
 | Class | Variables |
 |-------|-----------|
-| `fingertip-xs` `\|` `s` `\|` `m` `\|` `l` `\|` `xl` | `--v-fingertip: <named size>; --v-fingertip-half: <half>` |
-| `fingertip-<theme.spacing key>` (e.g. `fingertip-4`) | reads from `theme.spacing` |
+| `fingertip-xs` `\|` `s` `\|` `m` `\|` `l` `\|` `xl` | `--v-fingertip: var(--v-fingertip-<size>); --v-fingertip-half: calc(var(--v-fingertip-<size>) / 2)` |
+| `fingertip-<theme.spacing key>` (e.g. `fingertip-$l`) | reads from `theme.spacing` |
 | `fingertip-[2.5rem]` | bracket value used directly |
+
+The named sizes are runtime variables on `:root` (`--v-fingertip-xs` … `--v-fingertip-xl`, defaults from the `fingertip` preset option), read the same way by `h-fingertip-s`, `size-fingertip-xs`, `min-h-fingertip-m` and the other sized utilities. See [theme.md](theme.md#fingertip) for the one-rule recipe that raises them on a touch screen.
 
 ```html
 <div class="fingertip-xs">             <!-- compact density for this subtree -->
@@ -284,10 +296,10 @@ dark:current-bg-hover-scope-dark-3
 ### `(target)-layer-{0-4}`
 
 ```
-/^(current-text-muted|current-icon-muted|current-text-hover|current-bg-hover|current-border-hover|bg|text|current-text|current-bg|current-icon|current-border|current-outline|current-caret|current-hl|i8-bg|i8-border|i8-outline)-layer-([0-4])$/
+/^(current-text-muted|current-icon-muted|current-text-hover|current-bg-hover|current-border-hover|current-text|current-bg|current-icon|current-border|current-outline|current-caret|current-hl|bg|text|border|outline|i8-bg|i8-border|i8-outline)-layer-([0-4])$/
 ```
 
-Single-property layer painting. Same dark-aware semantics as `layer-{0-4}` but only one target. Targets include the tone-axis siblings so you can paint just the muted/hover slot of a specific layer.
+Single-property layer painting. Same dark-aware semantics as `layer-{0-4}` (including `theme.reverseDarkLayers` / `theme.reverseLightLayers`) but only one target. Targets include the tone-axis siblings so you can paint just the muted/hover slot of a specific layer.
 
 ```html
 <div class="bg-layer-1 text-layer-2 border-layer-3">…</div>
@@ -299,7 +311,7 @@ Single-property layer painting. Same dark-aware semantics as `layer-{0-4}` but o
 /^surface-(.+)$/
 ```
 
-Renders a surface preset from `theme.surfaces[name]` as a `[bg, text, border, dark:bg, dark:text, dark:border]` bundle plus a soft `shadow-black/30` in dark mode.
+Renders a surface preset from `theme.surfaces[name]` as a `[bg, text, border, dark:bg, dark:text, dark:border]` bundle plus a soft `shadow-black/30` in dark mode. A `bg` of `scope-light-N` / `dark:bg` of `scope-dark-N` honours `theme.reverseLightLayers` / `theme.reverseDarkLayers` like `layer-N`.
 
 Default surfaces: `0`, `1`, `2`, `3`, `4`, `50`, `100`, `200`, …, `900`. Add or override via `palette.surfaces`. See [theme.md](theme.md).
 
@@ -318,16 +330,18 @@ Default surfaces: `0`, `1`, `2`, `3`, `4`, `50`, `100`, `200`, …, `900`. Add o
 | `--current-border` | `current-border-*` | `border-current`, `i8-apply-border` (default), `shadow-current-border`, `ring-current-border` |
 | `--current-outline` | `current-outline-*` | `outline-current`, `i8-apply-outline` (default) |
 | `--current-caret` | `current-caret-*` | `caret-current` |
-| `--current-hl` | `scope-*` (auto) or `current-hl-*` | `*-current-hl` |
+| `--current-hl` | `scope-*` (auto) or `current-hl-*` | `border-current-hl`, `bg-current-hl`, `icon-current-hl`, `current-*-hl` |
+| `--current-hl-text` | `scope-*` (its 700; its 300 under or on `.dark`), the `.dark` preflight (300 of the inherited scope), `current-hl-*` (as given) | `text-current-hl` |
 | `--font-size`, `--font-corrected`, `--font-bold`, `--font-tc`, `--font-bc` | `text-*` typography utilities | `text-mt-*`, `text-mb-*`, `card-{level}` |
 | `--card-spacing` | `card-{level}` | `<VuCard>` padding, `p-$card-spacing`, `gap-$card-spacing` |
 | `--card-spacing-dense` | `card-{level}` | `card-dense` |
 | `--card-heading-*` | `card-{level}` | `text-card-header` |
 | `--v-fingertip`, `--v-fingertip-half` | `fingertip-*` (default `m`) | `h-fingertip`, `lh-fingertip`, `rounded-fingertip-half` |
+| `--v-fingertip-xs` … `--v-fingertip-xl` | preflight (`fingertip` option) | `h-fingertip-s`, `size-fingertip-xs`, `min-h-fingertip-m`, `fingertip-s`, … |
 | `--i8-{border\|bg\|outline}-color/-width/-opacity` | `i8-{target}-*` | `i8-apply-*` |
 | `--un-icon-opacity` | `icon-opacity-*`, `icon-current` | `icon-color` |
 | `--icon-size` | `icon-size-*` | `icon-size` |
-| `--un-default-border-color` | preflight | `border` (uno default) |
+| `--un-default-border-color` | preflight (the palette's `grey-500`) | `border` (uno default) |
 | `--un-border-opacity` | preflight (`borderOpacity`, default `0.25`) | uno default border, `i8-apply-border` (when sourced from border) |
 
 ## Best practices
