@@ -250,11 +250,11 @@ presetVunor({ cardSpacingFactor: { regular: 1, dense: 0.5 } })
 </VuCard>
 ```
 
-`shadow-popup` is a built-in Vunor shortcut for floating-card shadow.
+`shadow-popup` is a built-in Vunor shortcut for floating-card shadow. Dark mode gets a deeper one, so the card still reads as raised on a dark layer.
 
 ### `popup-card` — surface chrome for hand-rolled popovers
 
-When you need a floating surface but don't want the `<VuCard>` machinery (no header/footer/spacing logic), use the public `popup-card` shortcut. It bundles `surface-0 + bg-current + rounded-r2 + overflow-hidden + shadow-popup + z-[100] + border` so any popover/menu/listbox picks up the same surface look as `<VuSelect>`'s dropdown.
+When you need a floating surface but don't want the `<VuCard>` machinery (no header/footer/spacing logic), use the public `popup-card` shortcut. It bundles `layer-1 + rounded-r2 + overflow-hidden + shadow-popup + z-[100] + border` so any popover/menu/listbox picks up the same surface look as `<VuSelect>`'s dropdown. `layer-1` puts the popup one step above the `layer-0` panels (cards, side sheets) it usually opens over, so it never takes the panel's colour.
 
 ```html
 <div class="popup-card w-[14em] py-$xs">

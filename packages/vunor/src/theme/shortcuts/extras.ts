@@ -3,12 +3,17 @@ import { whenDisabled, whenEnabled } from '../utils/disabled'
 
 // Public surface primitive — popover/menu/listbox content chrome. Symmetric
 // partner of dialog-card. Consumers add min-w-/max-w- per use.
-// shadow-popup is shipped here too so popup-card has its companion utility.
+// layer-1, not layer-0: panels are layer-0, and a popup over one must not take its colour.
+// shadow-popup is shipped here too so popup-card has its companion utility; the
+// light shadow cannot be seen on a dark layer, so dark mode gets a deeper one.
 export const popupCard = defineShortcuts({
-  'shadow-popup': 'shadow-[0_0_10px_rgba(0,0,0,0.1),0_4px_20px_rgba(0,0,0,0.15)]',
+  'shadow-popup': {
+    '': 'shadow-[0_0_10px_rgba(0,0,0,0.1),0_4px_20px_rgba(0,0,0,0.15)]',
+    'dark:': 'shadow-[0_2px_8px_rgba(0,0,0,0.5),0_12px_36px_rgba(0,0,0,0.7)]',
+  },
   'popup-card': {
     '':
-      'surface-0 bg-current rounded-r2 overflow-hidden shadow-popup z-[100] ' +
+      'layer-1 rounded-r2 overflow-hidden shadow-popup z-[100] ' +
       'border current-border-grey-400 border-current/20',
   },
 })

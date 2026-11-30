@@ -26,8 +26,8 @@ export const calendarShortcuts = defineShortcuts({
     'data-[selected]:': 'c8-filled!',
   },
 
-  // date-picker
-  'date-picker-root': 'inline-block layer-0 shadow-popup animate-easy-zoom-in',
+  // date-picker — the popup is layer-1 like popup-card: one step above the layer-0 panels
+  'date-picker-root': 'inline-block layer-1 shadow-popup animate-easy-zoom-in',
   'date-picker-literal': 'opacity-75 cursor-text',
   'date-picker-input': {
     '': 'cursor-text rounded-r1 p-0.5 text-current',

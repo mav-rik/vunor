@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.5.1
+
+### Changed (visual)
+
+- **Popups sit one layer above the panels.** `popup-card` (and with it `<VuSelect>`'s dropdown, `select-content`) paints `layer-1` instead of `surface-0`, and so does `<VuDatePicker>`'s popup (`date-picker-root`, `layer-0` before). `surface-0` has the `layer-0` background, which is what an app normally gives its panels (cards, side sheets), so a menu over a panel had exactly the panel's colour. The popup's text is `layer-1`'s (`scope-dark-0` on light, `scope-light-0` in dark mode, one step stronger than before) and its border is `grey-400` at 20% in both modes (dark mode drew `scope-color-800` at 20%, which hardly showed). With `layers.reverseDark` / `reverseLight` it follows the orientation, as `layer-1` does.
+- **`shadow-popup` can be seen in dark mode.** Dark mode draws `0 2px 8px rgba(0,0,0,0.5), 0 12px 36px rgba(0,0,0,0.7)`; the light shadow (black at 10–15%) was invisible on a dark layer. Everything that uses it gets the dark shadow: `popup-card`, `dialog-card` and `date-picker-root`. Light mode is unchanged.
+
+To get the 0.5.0 look back, replace the three shortcuts:
+
+```ts
+vunorShortcuts(
+  defineShortcuts({
+    'popup-card': replaceShortcut(
+      'surface-0 bg-current rounded-r2 overflow-hidden shadow-popup z-[100] border current-border-grey-400 border-current/20'
+    ),
+    'date-picker-root': replaceShortcut('inline-block layer-0 shadow-popup animate-easy-zoom-in'),
+    'shadow-popup': replaceShortcut(
+      'shadow-[0_0_10px_rgba(0,0,0,0.1),0_4px_20px_rgba(0,0,0,0.15)]'
+    ),
+  })
+)
+```
+
 ## 0.5.0
 
 A minor release: the first three items below change how every app looks, with no code change on its side. Each says how to get the 0.4.x look back.

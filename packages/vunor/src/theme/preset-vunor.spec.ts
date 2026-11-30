@@ -1240,6 +1240,40 @@ describe('surfaces and c8-chrome follow the layer orientation', () => {
   })
 })
 
+// Panels are layer-0, so a popup over one that painted layer-0 (as surface-0 did)
+// had exactly the panel's colour, and its 10–15% black shadow vanished on dark.
+/** The strongest black in a box-shadow value. */
+const shadowAlpha = (shadow = '') =>
+  Math.max(...[...shadow.matchAll(/rgba\(0,0,0,([\d.]+)\)/g)].map(m => Number(m[1])))
+
+describe('popups sit one layer above the panels', () => {
+  it.each(ORIENTATIONS)('%s: popups have the colours of layer-1', async (_, opts) => {
+    const layer = await parse('layer-1', opts)
+    for (const name of ['popup-card', 'date-picker-root']) {
+      const popup = await parse(name, opts)
+      for (const dark of [false, true]) {
+        const pick = (s: string) => isDark(s) === dark && !s.includes(':')
+        for (const prop of ['--current-bg', '--current-text', '--current-bg-hover']) {
+          expect(valuesOf(popup, prop, pick), `${name} ${prop} dark=${dark}`).toEqual(
+            valuesOf(layer, prop, pick)
+          )
+        }
+      }
+    }
+  })
+
+  it('shadow-popup, and popup-card with it, cast a deeper shadow in dark mode', async () => {
+    for (const name of ['shadow-popup', 'popup-card']) {
+      const utils = await parse(name)
+      expect(selectorsSetting(utils, '--un-shadow')).toEqual([`.${name}`, `.dark $$ .${name}`])
+      expect(shadowAlpha(declarations(utils, `.${name}`)['--un-shadow'])).toBeLessThan(0.2)
+      expect(shadowAlpha(declarations(utils, `.dark $$ .${name}`)['--un-shadow'])).toBeGreaterThan(
+        0.5
+      )
+    }
+  })
+})
+
 /**
  * The leaf classes of a shortcut that match no rule, found the way UnoCSS
  * compiles a shortcut (expand to leaf classes, parse each), without relying on
