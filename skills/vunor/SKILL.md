@@ -178,7 +178,8 @@ import { VunorVueResolver } from 'vunor/vite'   // unplugin-vue-components resol
 <button class="c8-filled | c8-flat | c8-outlined | c8-light | c8-chrome">…</button>
 <!-- c8-chrome stays neutral inside any scope (use for Cancel / Select all / None
      buttons sitting next to a scoped primary CTA) -->
-<!-- c8-flat-selected fires on data-selected | aria-selected | aria-pressed | data-on -->
+<!-- c8-flat-selected fires on data-selected | aria-selected | aria-pressed | data-on,
+     or stacked as a class: class="c8-flat c8-flat-selected" -->
 
 <!-- input styles -->
 <div class="i8 i8-filled | i8-flat | i8-round">…</div>

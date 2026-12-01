@@ -17,6 +17,21 @@ import { whenHoverIdle } from '../utils/hover'
 // Hover is also gated on `@media (hover: hover)` (utils/hover.ts), so a tap on a
 // touch screen does not leave the wash stuck on. Press (`:active`) is not, so
 // touch still gets feedback.
+//
+// A state class that can be stacked on its base (`class="c8-flat
+// c8-flat-selected"`) is one more trigger of that state, listed with the
+// attributes: `whenStacked('c8-flat-selected')` compiles to
+// `.c8-flat.c8-flat-selected`, the specificity of `.c8-flat[aria-pressed=true]`,
+// so it behaves exactly like the attribute. Alone, the class is one class against
+// the base's one, and their order is not fixed: UnoCSS merges the rules that
+// share a body and emits each group where its first member sorts, so an app's
+// shortcuts can put the base's dark rule last.
+//
+// The hyphen is escaped (`.c8\-flat-selected` is the same class in CSS): UnoCSS
+// expands a shortcut under a variant by writing each of its classes back in
+// with `raw.replace(name, class)`, which would hit the name inside the bracket.
+const whenStacked = (stateClass: string) => `[&.${stateClass.replace('-', '\\-')}]:`
+
 export const c8 = defineShortcuts({
   // FILLED
   'c8-filled': {
@@ -50,6 +65,7 @@ export const c8 = defineShortcuts({
     'data-[on=true]:': 'c8-flat-selected',
     'aria-[selected=true]:': 'c8-flat-selected',
     'aria-[pressed=true]:': 'c8-flat-selected',
+    [whenStacked('c8-flat-selected')]: 'c8-flat-selected',
   },
   'c8-flat-hover': 'bg-current/10',
   'c8-flat-active': 'bg-current/15',
@@ -97,6 +113,7 @@ export const c8 = defineShortcuts({
     'data-[on=true]:': 'c8-chrome-selected',
     'aria-[selected=true]:': 'c8-chrome-selected',
     'aria-[pressed=true]:': 'c8-chrome-selected',
+    [whenStacked('c8-chrome-selected')]: 'c8-chrome-selected',
   },
   'c8-chrome-hover': {
     '': 'current-bg-layer-light-1 bg-current',

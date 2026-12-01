@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3
+
+### Fixed
+
+- **A stacked state class wins over its base regardless of CSS order.** `class="c8-flat c8-flat-selected"` (and `c8-chrome c8-chrome-selected`, also on a shortcut that composes the base) now looks exactly like `class="c8-flat" aria-pressed="true"`, pressed and disabled included. Base and state class were one class each, so the order of their rules decided, and with an app's own shortcuts composing `c8-flat` the base's dark rule could come last: a selected item lost its scope colour in dark mode (white text and icon instead of `scope-color-400`). The attribute-driven states do not change. Each shortcut that composes `c8-flat` or `c8-chrome` adds two selectors to the CSS.
+
 ## 0.5.2
 
 ### Fixed

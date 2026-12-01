@@ -1,4 +1,5 @@
 import { color } from '@prostojs/palitra'
+import { Window } from 'happy-dom'
 import { createGenerator, toEscapedSelector } from 'unocss'
 import { beforeAll, describe, expect, it } from 'vitest'
 
@@ -469,8 +470,13 @@ describe('disabled-soft as a literal class', () => {
   })
 })
 
-async function generateCss(classes: string[], opts?: TOpts, preflights = true): Promise<string> {
-  const uno = await generator(opts)
+async function generateCss(
+  classes: string[],
+  opts?: TOpts,
+  preflights = true,
+  custom?: Record<string, string>
+): Promise<string> {
+  const uno = await generator(opts, custom)
   const result = await uno.generate(classes, { preflights })
   return result.css
 }
@@ -782,6 +788,107 @@ describe('press', () => {
     expect(util?.[3]).toBeUndefined()
     expect(parseBody(util?.[2] || '')).toEqual({ scale: 'var(--press-scale,0.97)' })
     expect(selectorsSetting(utils, 'scale')).toEqual([`.press:active${WHEN_ENABLED}`])
+  })
+})
+
+// `class="c8-flat c8-flat-selected"` must look exactly like `class="c8-flat"
+// aria-pressed="true"`, at rest, pressed and disabled (shortcuts/c8.ts says why
+// that takes a compound). `app-icon-btn` has a dark paint of its own and sorts
+// before `c8-*`, so its `[aria-pressed=true]` rule pulls the merged selected
+// rule ahead, while `tool-btn` joins the base's merged rule: without the
+// compound the base's dark rule came last and a selected item lost its scope
+// colour in dark mode. In light mode the base's rule comes first whatever the
+// names (its utilities have the lower rule index), so those cases only guard.
+
+// A browser applies a rule through the most specific of its selectors that
+// match; happy-dom takes the first one that matches. In the merged selected
+// rule that is `.c8-flat-selected`, ahead of `.c8-flat.c8\-flat-selected`, so
+// each selector gets a rule of its own, in the same place. UnoCSS writes each
+// selector of a merged rule on its own line.
+const oneSelectorPerRule = (css: string) =>
+  css.replace(/([^{}]+)\{([^{}]*)\}/g, (_, selectors: string, body: string) =>
+    selectors
+      .split(',\n')
+      .map(selector => `${selector}{${body}}`)
+      .join('\n')
+  )
+
+describe('a stacked state class looks like its attribute', () => {
+  const APP = {
+    'app-icon-btn': 'c8-flat dark:opacity-90',
+    'app-chip': 'c8-chrome dark:opacity-90',
+    'tool-btn': 'c8-flat btn',
+    'tool-chip': 'c8-chrome btn',
+  }
+  const PROPS = [
+    '--current-bg',
+    '--current-text',
+    '--current-icon',
+    '--un-bg-opacity',
+    '--un-text-opacity',
+    '--un-icon-opacity',
+  ]
+  const CONTEXTS = { 'at rest': '', 'pressed': 'data-active', 'disabled': 'aria-disabled="true"' }
+
+  /** What a browser resolves for PROPS on the stacked class, the attribute and the bare base. */
+  async function look(base: string, state: string, attrs: string, dark: boolean) {
+    const classes = ['scope-primary', base, state, ...Object.keys(APP)]
+    const css = await generateCss(classes, undefined, false, APP)
+    const window = new Window()
+    const { document } = window
+    document.head.innerHTML = `<style>${oneSelectorPerRule(css)}</style>`
+    document.body.innerHTML = `<div class="scope-primary${dark ? ' dark' : ''}">
+      <button class="${base} ${state}" ${attrs}></button>
+      <button class="${base}" aria-pressed="true" ${attrs}></button>
+      <button class="${base}" ${attrs}></button>
+    </div>`
+    const [stacked, attribute, bare] = [...document.querySelectorAll('button')].map(button => {
+      const style = window.getComputedStyle(button)
+      return Object.fromEntries(PROPS.map(prop => [prop, style.getPropertyValue(prop)]))
+    })
+    await window.happyDOM.close()
+    return { stacked, attribute, bare }
+  }
+
+  const cases = [
+    ['c8-flat', 'c8-flat-selected'],
+    ['tool-btn', 'c8-flat-selected'],
+    ['c8-chrome', 'c8-chrome-selected'],
+    ['tool-chip', 'c8-chrome-selected'],
+  ].flatMap(([base, state]) =>
+    Object.entries(CONTEXTS).flatMap(([context, attrs]) =>
+      ['light', 'dark'].map(mode => ({ base, state, context, attrs, mode }))
+    )
+  )
+
+  it.each(cases)(
+    '$base $state, $context, $mode mode',
+    async ({ base, state, context, attrs, mode }) => {
+      const { stacked, attribute, bare } = await look(base, state, attrs, mode === 'dark')
+      // the selected look shows, also on a disabled element; a press still paints the background
+      expect(attribute).not.toEqual(bare)
+      if (context === 'pressed') {
+        expect(attribute['--current-bg']).toBe(bare['--current-bg'])
+        expect(attribute['--un-bg-opacity']).toBe(bare['--un-bg-opacity'])
+      }
+      expect(stacked).toEqual(attribute)
+    }
+  )
+
+  // The compound names the state class, so an app's override of the class
+  // reaches the stacked element as it reaches the attribute.
+  it('carries an override of the state class to the stacked class', async () => {
+    const utils = await parse('c8-flat', undefined, {
+      'c8-flat-selected': 'dark:current-text-scope-color-300',
+    })
+    for (const selector of [
+      '.dark $$ .c8-flat[aria-pressed=true]',
+      '.dark $$ .c8-flat.c8\\-flat-selected',
+    ]) {
+      expect(declarations(utils, selector)['--current-text'], selector).toBe(
+        'var(--scope-color-300)'
+      )
+    }
   })
 })
 
@@ -1194,10 +1301,11 @@ describe('surfaces and c8-chrome follow the layer orientation', () => {
   })
 
   const STATES = {
-    base: (s: string) => !s.includes(':') && !s.includes('['),
+    base: (s: string) => !s.includes(':') && !s.includes('[') && !s.includes('-selected'),
     hover: (s: string) => s.includes(':hover'),
     press: (s: string) => s.includes(':active') && !s.includes(':hover'),
-    selected: (s: string) => s.includes('[aria-selected=true]'),
+    // the attributes and the stacked class (`.c8-chrome.c8\-chrome-selected`) must agree
+    selected: (s: string) => s.includes('-selected'),
   }
 
   /** The `--current-bg` of each c8-chrome state, `light` and `dark`. */
