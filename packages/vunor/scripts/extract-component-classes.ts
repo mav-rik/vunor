@@ -7,16 +7,14 @@ import { createGenerator } from 'unocss'
 
 import { presetVunor } from '../src/theme/preset-vunor'
 import { rawVunorShortcuts } from '../src/theme/shortcuts/raw'
-import { mergeVunorShortcuts, toUnoShortcut } from '../src/theme/utils/shortcut-obj'
-
-import type { TVunorShortcut } from '../src/theme/utils/define-sc'
+import { mergeVunorShortcuts, toClassString } from '../src/theme/utils/shortcut-obj'
 
 // Inlined to avoid importing src/theme.ts, which re-exports the generated
 // component-classes file this script produces.
 function vunorShortcuts() {
   const merged = mergeVunorShortcuts(rawVunorShortcuts)
   for (const [key, val] of Object.entries(merged)) {
-    merged[key] = typeof val === 'string' ? val : toUnoShortcut(val as TVunorShortcut)
+    merged[key] = toClassString(val)
   }
   return merged as Record<string, string>
 }

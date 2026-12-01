@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.2
+
+### Fixed
+
+- **One variant of a shortcut can be cleared or replaced.** In `mergeVunorShortcuts` (and with it `vunorShortcuts()`) a later entry reaches each variant of an earlier shortcut of the same name, nested keys included:
+  - `''` or `[]` at a key drops every earlier class under that key path: `vunorShortcuts(defineShortcuts({ 'c8-filled': { 'dark:': '' } }))` drops the dark-mode rim and keeps every other variant (it dropped nothing);
+  - `replaceShortcut(value)` works on a variant key too: it drops the earlier classes under the key and adds its own, `{ 'c8-filled': { [whenEnabled]: { 'active:': replaceShortcut('current-bg-scope-color-900') } } }` (it had no effect there);
+  - classes are appended after the earlier ones, as before; the generated shortcuts of an app that only appends do not change.
+
+  A key path covers nested variants too (`'dark:': ''` also drops `dark:hover:…`), and a map composed with `mergeVunorShortcuts` keeps the clear or replacement: see [Clearing or Replacing One Variant](./README.md#clearing-or-replacing-one-variant).
+
+- `toUnoShortcut` splits a value on any whitespace and skips empty values: a newline between classes no longer leaves the next class without its variant prefix, and an empty value or a double space no longer emits the bare prefix. An `undefined` value adds nothing (it threw in `toUnoShortcut` and removed the key in a merge).
+
 ## 0.5.1
 
 ### Changed (visual)

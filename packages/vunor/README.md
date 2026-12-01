@@ -268,7 +268,7 @@ export default defineConfig({
 
 Your `'c8-filled'.'':` classes are added to the base classes of `c8-filled`, while all its `hover:`, `dark:`, `active:` variants remain intact from the defaults. Everything flows through a single merge pipeline, producing consistent CSS passed to UnoCSS.
 
-Appending is not always overriding. UnoCSS writes the utilities of a shortcut in the order of its own rules, not in the order of the class string. An appended class wins over an earlier class of the same utility (`rounded-full` over `rounded-base`, one `bg-*` over another). Between different utilities the UnoCSS rule order decides: `px-4` wins over `p-2` and `flex` over `block`, whichever is written last. When an appended class has no effect, append the utility that wins (`px-2` to change a `px-4`), mark your class important (`!p-2`), or [replace the shortcut](#replacing-a-built-in-shortcut).
+Appending is not always overriding. UnoCSS writes the utilities of a shortcut in the order of its own rules, not in the order of the class string. An appended class wins over an earlier class of the same utility (`rounded-full` over `rounded-base`, one `bg-*` over another). Between different utilities the UnoCSS rule order decides: `px-4` wins over `p-2` and `flex` over `block`, whichever is written last. When an appended class has no effect, append the utility that wins (`px-2` to change a `px-4`), mark your class important (`!p-2`), or replace [the variant](#clearing-or-replacing-one-variant) or [the whole shortcut](#replacing-a-built-in-shortcut).
 
 `vunorShortcuts()` returns the merged default shortcuts for all built-in styles (c8, i8, card, dialog, etc.). Pass your overrides as the first argument -- they take priority.
 
@@ -292,11 +292,40 @@ export default defineConfig({
 })
 ```
 
-`replaceShortcut` takes any form a normal entry takes (a string, an array or a shortcut object). Put it on the shortcut name, not on a variant key inside a shortcut (there it has no effect). In `mergeVunorShortcuts([a, b, c])` a marked entry drops the definitions of its name from the earlier lists, and entries in later lists merge on top of it as usual. The mark survives the merge, so `vunorShortcuts(mergeVunorShortcuts([x, y]))` still replaces the built-in shortcut when `y` marks it.
+`replaceShortcut` takes any form a normal entry takes (a string, an array or a shortcut object). On a shortcut name it replaces the whole shortcut; on a variant key, only that variant ([below](#clearing-or-replacing-one-variant)). In `mergeVunorShortcuts([a, b, c])` a marked entry drops the definitions of its name from the earlier lists, and entries in later lists merge on top of it as usual. The mark survives the merge, so `vunorShortcuts(mergeVunorShortcuts([x, y]))` still replaces the built-in shortcut when `y` marks it.
 
 Without vunor's merge, plain UnoCSS does the same: a shortcut in a later map of the `shortcuts` array replaces an earlier one of the same name, so `shortcuts: [vunorShortcuts(), { press: 'active:scale-95' }]` also drops vunor's `press`.
 
 An app shortcut with the same name as a built-in one is merged with it unless it is marked: when a vunor release adds a shortcut whose name your app already uses, mark your app's one with `replaceShortcut` (or rename it).
+
+### Clearing or Replacing One Variant
+
+Since 0.5.2. A later entry can clear or replace one variant of a shortcut and keep the rest:
+
+| Value at a key                    | Effect                                      |
+| --------------------------------- | ------------------------------------------- |
+| classes (string, array or object) | appended after the earlier classes          |
+| `''` or `[]`                      | drops every earlier class under the key     |
+| `replaceShortcut(value)`          | drops them, then adds `value` under the key |
+
+```ts
+import { defineShortcuts, replaceShortcut, vunorShortcuts, whenEnabled } from 'vunor/theme'
+
+vunorShortcuts(
+  defineShortcuts({
+    'c8-filled': {
+      // no dark-mode rim; every other variant of c8-filled stays
+      'dark:': '',
+      // pressed: only this fill, vunor's `c8-filled-active` is dropped
+      [whenEnabled]: { 'active:': replaceShortcut('current-bg-scope-color-900') },
+    },
+  })
+)
+```
+
+- A key path covers every class whose variants start with it: `'dark:': ''` also drops `dark:hover:…` classes. It matches the earlier classes however they are written, under nested keys or as `dark:…` in a string.
+- The shortcut name is a key too: `{ press: '' }` leaves `press` with no classes.
+- Entries in later lists append after a cleared or replaced key, and the clear or replacement survives a merge: `vunorShortcuts(mergeVunorShortcuts([x, y]))` gives the same result as merging `x` and `y` onto the built-ins one after the other.
 
 ---
 
@@ -379,7 +408,7 @@ vunorShortcuts(
 )
 ```
 
-Add `'dark:': 'ring-0'` to the `c8-filled` entry to drop the dark-mode rim too. With the default palette, white text on these fills measures 3.4–4.1:1 at rest and 2.1–3.0:1 on the dark-mode hover and press fills, below WCAG AA.
+Add `'dark:': ''` to the `c8-filled` entry to drop the dark-mode rim too. With the default palette, white text on these fills measures 3.4–4.1:1 at rest and 2.1–3.0:1 on the dark-mode hover and press fills, below WCAG AA.
 
 To change a c8 hover colour, override the same key vunor uses, so your class merges into vunor's rule and wins:
 

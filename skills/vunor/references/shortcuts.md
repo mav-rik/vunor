@@ -10,7 +10,7 @@ Vunor wraps UnoCSS shortcuts in a structured nested object so:
 
 - Each variant has its own key.
 - Two shortcut objects with the same name are **merged**: the later one's classes are appended.
-- You can **surgically override** a single variant — say the `:hover` of `c8-filled` — without having to copy and re-write the whole shortcut.
+- You can **surgically override** a single variant — say the `:hover` of `c8-filled` — without having to copy and re-write the whole shortcut: append to it, clear it with `''`, or replace it with `replaceShortcut` (0.5.2+).
 
 ```ts
 import { defineShortcuts } from 'vunor/theme'
@@ -51,7 +51,7 @@ import {
   defineShortcuts,        // type-safe object builder (no-op at runtime)
   toUnoShortcut,          // flatten one shortcut object to a UnoCSS string
   mergeVunorShortcuts,    // merge an array of shortcut maps (later classes appended)
-  replaceShortcut,        // mark a top-level entry: replaces its name instead of merging (0.4.4+)
+  replaceShortcut,        // mark a value: replaces its key instead of merging (name 0.4.4+, variant key 0.5.2+)
   vunorShortcuts,         // produce the final Record<string,string> for unocss config
   rawVunorShortcuts,      // [i8, c8, ...componentShortcuts] — pre-merge
   mergedVunorShortcuts,   // result of mergeVunorShortcuts(rawVunorShortcuts)
@@ -85,7 +85,16 @@ The merge appends: the override `'c8-filled': { '': 'rounded-full' }` adds `roun
 
 ### `mergeVunorShortcuts([a, b, c])`
 
-Merges an array of shortcut objects: for a name defined more than once, the later entry's classes are appended (`target + " " + source`); a [`replaceShortcut`](#replaceshortcutvalue) entry drops the earlier ones instead. Use this when composing multiple custom shortcut maps before passing to `vunorShortcuts`.
+Merges an array of shortcut objects: for a name defined more than once, the later entry's classes are appended after all earlier ones. Use this when composing multiple custom shortcut maps before passing to `vunorShortcuts`.
+
+| Later value at a key (name or variant) | Effect on the earlier classes under that key |
+|---|---|
+| classes (string, array or object) | kept; the new classes are appended after them |
+| `''` or `[]` (0.5.2+) | dropped — the variant (on a name: the whole shortcut) is cleared |
+| [`replaceShortcut(value)`](#replaceshortcutvalue) | dropped; `value`'s classes are appended under the key |
+
+- A key path (nested keys joined, e.g. `` `${whenEnabled}active:` ``) covers every earlier class whose variants start with it: `'dark:': ''` also drops `dark:hover:…`, written under nested keys or as flat `dark:…` classes in a string.
+- Later lists append after a cleared or replaced key, and the clear/replacement survives a merge: `vunorShortcuts(mergeVunorShortcuts([x, y]))` still clears/replaces the built-in key when `x` or `y` does.
 
 ```ts
 const all = mergeVunorShortcuts([baseTokens, themeOverrides, brandOverrides])
@@ -94,23 +103,22 @@ shortcuts: [vunorShortcuts(all)]
 
 ### `replaceShortcut(value)`
 
-Marks a top-level entry so it **replaces** the earlier definitions of its name instead of merging into them (0.4.4+). Takes any entry form: string, array or shortcut object.
+Marks a value so it **replaces** the earlier classes of its key instead of merging into them: on a shortcut name (0.4.4+) the whole shortcut, on a variant key (0.5.2+) only that variant. Takes any entry form: string, array or shortcut object.
 
 ```ts
-import { defineShortcuts, replaceShortcut, vunorShortcuts } from 'vunor/theme'
+import { defineShortcuts, replaceShortcut, vunorShortcuts, whenEnabled } from 'vunor/theme'
 
 vunorShortcuts(defineShortcuts({
   'press': replaceShortcut({ 'active:': 'scale-95' }),  // vunor's press dropped; only this remains
-  'c8-filled': { '': 'rounded-full' },                  // unmarked: still merges into vunor's
+  'c8-filled': {
+    '': 'rounded-full',                                 // unmarked: still merges into vunor's
+    'dark:': '',                                        // dark-mode rim cleared (0.5.2+)
+    [whenEnabled]: { 'active:': replaceShortcut('current-bg-scope-color-900') }, // press paint swapped (0.5.2+)
+  },
 }))
 ```
 
-| # | Rule |
-|---|------|
-| 1 | Shortcut-name level only — on a variant key inside a shortcut it has no effect. |
-| 2 | In `mergeVunorShortcuts([a, b, c])` a marked entry drops its name from every earlier list; later lists append on top of it (unless marked themselves). |
-| 3 | The mark survives a merge: `vunorShortcuts(mergeVunorShortcuts([x, y]))` still replaces the built-in when `y` marks it. |
-| 4 | An unmarked app shortcut with a built-in name is **merged** into the built-in. When a vunor release adds a name the app already uses (`press` in 0.4.2), mark the app's entry or rename it. |
+An unmarked app shortcut with a built-in name is **merged** into the built-in. When a vunor release adds a name the app already uses (`press` in 0.4.2), mark the app's entry or rename it. Key paths and merge order: see the table under [`mergeVunorShortcuts`](#mergevunorshortcutsa-b-c).
 
 ### `toUnoShortcut(obj)`
 
@@ -209,7 +217,7 @@ vunorShortcuts(defineShortcuts({
 }))
 ```
 
-Add `'dark:': 'ring-0'` to the `c8-filled` entry to drop the dark-mode rim too. With the default palette white text on these fills is below WCAG AA (3.4–4.1:1 at rest, 2.1–3.0:1 on the dark-mode hover/press fills).
+Add `'dark:': ''` to the `c8-filled` entry to drop the dark-mode rim too. With the default palette white text on these fills is below WCAG AA (3.4–4.1:1 at rest, 2.1–3.0:1 on the dark-mode hover/press fills).
 
 `[data-highlighted]` and `[data-active]` are populated by **reka-ui primitives** (menu items, listbox/select items, combobox items) so c8 transitions react to keyboard navigation as well as mouse hover. On a plain `<button>`, only the `:hover` / `:focus-visible` / `:active` portions trigger; the `[data-…]` rules sit dormant. `c8-flat-selected` similarly needs a primitive that toggles `data-selected` (e.g. `<MenuItem>`); plain buttons can opt in manually with `aria-pressed="true"`.
 
