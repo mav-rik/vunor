@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4
+
+### Fixed
+
+- **The published package declares its licence.** `package.json` now carries `"license": "MIT"` (plus `author`, `repository` and `homepage`) and the package ships a `LICENSE` file; npm showed 0.5.3 and earlier as unlicensed.
+
 ## 0.5.3
 
 ### Fixed

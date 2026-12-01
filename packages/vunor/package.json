@@ -1,6 +1,14 @@
 {
   "name": "vunor",
   "version": "0.5.3",
+  "license": "MIT",
+  "author": "Artem Maltsev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mav-rik/vunor.git",
+    "directory": "packages/vunor"
+  },
+  "homepage": "https://github.com/mav-rik/vunor#readme",
   "files": [
     "dist",
     "CHANGELOG.md"
