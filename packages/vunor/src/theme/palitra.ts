@@ -227,7 +227,7 @@ export interface TVunorLayerPaletteAdvanced {
   /**
    * Saturation added at the dark/light ends of the layer ramp (`dark-0`,
    * `dark-4`, `light-0`, `light-4`), after `desaturate`. `0` keeps the palette's
-   * tint on every layer; `-0.2` (the default before 0.5.0) turns the ends grey
+   * tint on every layer; `-0.2` turns the ends grey
    * whatever the palette.
    */
   saturate?: {
