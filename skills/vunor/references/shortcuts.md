@@ -10,7 +10,7 @@ Vunor wraps UnoCSS shortcuts in a structured nested object so:
 
 - Each variant has its own key.
 - Two shortcut objects with the same name are **merged**: the later one's classes are appended.
-- You can **surgically override** a single variant — say the `:hover` of `c8-filled` — without having to copy and re-write the whole shortcut: append to it, clear it with `''`, or replace it with `replaceShortcut` (0.5.2+).
+- You can **surgically override** a single variant — say the `:hover` of `c8-filled` — without having to copy and re-write the whole shortcut: append to it, clear it with `''`, or replace it with `replaceShortcut`.
 
 ```ts
 import { defineShortcuts } from 'vunor/theme'
@@ -51,7 +51,7 @@ import {
   defineShortcuts,        // type-safe object builder (no-op at runtime)
   toUnoShortcut,          // flatten one shortcut object to a UnoCSS string
   mergeVunorShortcuts,    // merge an array of shortcut maps (later classes appended)
-  replaceShortcut,        // mark a value: replaces its key instead of merging (name 0.4.4+, variant key 0.5.2+)
+  replaceShortcut,        // mark a value: replaces its key (name or variant) instead of merging
   vunorShortcuts,         // produce the final Record<string,string> for unocss config
   rawVunorShortcuts,      // [i8, c8, ...componentShortcuts] — pre-merge
   mergedVunorShortcuts,   // result of mergeVunorShortcuts(rawVunorShortcuts)
@@ -90,7 +90,7 @@ Merges an array of shortcut objects: for a name defined more than once, the late
 | Later value at a key (name or variant) | Effect on the earlier classes under that key |
 |---|---|
 | classes (string, array or object) | kept; the new classes are appended after them |
-| `''` or `[]` (0.5.2+) | dropped — the variant (on a name: the whole shortcut) is cleared |
+| `''` or `[]` | dropped — the variant (on a name: the whole shortcut) is cleared |
 | [`replaceShortcut(value)`](#replaceshortcutvalue) | dropped; `value`'s classes are appended under the key |
 
 - A key path (nested keys joined, e.g. `` `${whenEnabled}active:` ``) covers every earlier class whose variants start with it: `'dark:': ''` also drops `dark:hover:…`, written under nested keys or as flat `dark:…` classes in a string.
@@ -103,7 +103,7 @@ shortcuts: [vunorShortcuts(all)]
 
 ### `replaceShortcut(value)`
 
-Marks a value so it **replaces** the earlier classes of its key instead of merging into them: on a shortcut name (0.4.4+) the whole shortcut, on a variant key (0.5.2+) only that variant. Takes any entry form: string, array or shortcut object.
+Marks a value so it **replaces** the earlier classes of its key instead of merging into them: on a shortcut name the whole shortcut, on a variant key only that variant. Takes any entry form: string, array or shortcut object.
 
 ```ts
 import { defineShortcuts, replaceShortcut, vunorShortcuts, whenEnabled } from 'vunor/theme'
@@ -112,13 +112,13 @@ vunorShortcuts(defineShortcuts({
   'press': replaceShortcut({ 'active:': 'scale-95' }),  // vunor's press dropped; only this remains
   'c8-filled': {
     '': 'rounded-full',                                 // unmarked: still merges into vunor's
-    'dark:': '',                                        // dark-mode rim cleared (0.5.2+)
-    [whenEnabled]: { 'active:': replaceShortcut('current-bg-scope-color-900') }, // press paint swapped (0.5.2+)
+    'dark:': '',                                        // dark-mode rim cleared
+    [whenEnabled]: { 'active:': replaceShortcut('current-bg-scope-color-900') }, // press paint swapped
   },
 }))
 ```
 
-An unmarked app shortcut with a built-in name is **merged** into the built-in. When a vunor release adds a name the app already uses (`press` in 0.4.2), mark the app's entry or rename it. Key paths and merge order: see the table under [`mergeVunorShortcuts`](#mergevunorshortcutsa-b-c).
+An unmarked app shortcut with a built-in name is **merged** into the built-in. When a vunor release adds a name the app already uses, mark the app's entry or rename it. Key paths and merge order: see the table under [`mergeVunorShortcuts`](#mergevunorshortcutsa-b-c).
 
 ### `toUnoShortcut(obj)`
 
@@ -159,7 +159,7 @@ There is no `{ base, md }` spelling: `''` is the base, `'md:'` the breakpoint. A
 | 1 | Every hover rule in vunor's shortcuts sits in `@media (hover: hover)` (the *primary* input can hover; `any-hover` is deliberately not used, it brings sticky hover back on hybrid devices): on a touch screen a tap does not leave a hover wash stuck on. Press (`:active`, `[data-active]`), `:focus-visible` and `[data-highlighted]` are not gated. |
 | 2 | In your own shortcuts use `[whenHover]` instead of `'hover:'` to get the same gating. In a literal class, write `[@media(hover:hover)]:hover:bg-x`. |
 | 3 | When the same shortcut also paints `active:`, use `[whenHoverIdle]`. The gated block is emitted after the plain rules, so a gated `hover:` would beat the `active:` paint while the mouse presses; `whenHoverIdle` stops matching while pressed. |
-| 4 | To override a c8 hover colour, write vunor's own key path: `'c8-filled': { [whenEnabled]: { [whenHoverIdle]: '…' } }`. It merges into vunor's rule and wins. Any other shape compiles to a separate, less specific rule and **loses**, including the vunor 0.4.1 shape `{ [whenEnabled]: { 'hover:': '…' } }` and a bare `[whenHoverIdle]` key. |
+| 4 | To override a c8 hover colour, write vunor's own key path: `'c8-filled': { [whenEnabled]: { [whenHoverIdle]: '…' } }`. It merges into vunor's rule and wins. Any other shape compiles to a separate, less specific rule and **loses**, including `{ [whenEnabled]: { 'hover:': '…' } }` and a bare `[whenHoverIdle]` key. |
 
 ```ts
 import { defineShortcuts, whenHover, whenHoverIdle } from 'vunor/theme'
@@ -204,10 +204,9 @@ Each variant additionally pre-wires:
 | 2 | Selected states (`data-selected`, `aria-selected`, `aria-pressed`, `data-on`) are **not** gated: a selected item that is also disabled keeps looking selected. |
 | 3 | `c8-*-hover` / `c8-*-active` are plain paint with no gate of their own. Composing one yourself (`'x': 'hover:c8-flat-hover'`) gets no disabled exclusion — compose the whole `c8-*` family instead. |
 | 4 | Don't pin `--current-bg` or `bg-current/*` under `aria-disabled:hover:` to cancel the wash. The gate already covers `aria-disabled`, so the pin is dead weight. |
-| 5 | Up to vunor 0.3.0 the gate compiled to a selector that matched everything, so even native `disabled` c8 elements tinted on hover. |
-| 6 | The dark-mode rim is a `ring-inset` box-shadow, so it composes with `shadow-*`. With a palette you tuned yourself, check white against your colours' 600–800 (e.g. `preserveInputColor: true` + `good: '#22c55e'` → `good-600` 4.18:1). Up to vunor 0.4.1 `c8-filled` rested on 500 and lightened on dark-mode hover/press. |
+| 5 | The dark-mode rim is a `ring-inset` box-shadow, so it composes with `shadow-*`. With a palette you tuned yourself, check white against your colours' 600–800 (e.g. `preserveInputColor: true` + `good: '#22c55e'` → `good-600` 4.18:1). |
 
-**Pre-0.4.2 `c8-filled` fills.** The 600 / 700 / 800 ladder is the default since 0.4.2. To bring back the 0.4.1 fills (500 at rest; 600 hover and 700 press, 400 and 300 in dark mode), append three entries. Each appended class is a `current-bg-*` like vunor's own, and a later class of the same utility wins, so no `replaceShortcut`:
+**Lighter `c8-filled` fills.** For a ladder that rests on 500 instead of the default 600 / 700 / 800 (500 at rest; 600 hover and 700 press, 400 and 300 in dark mode), append three entries. Each appended class is a `current-bg-*` like vunor's own, and a later class of the same utility wins, so no `replaceShortcut`:
 
 ```ts
 vunorShortcuts(defineShortcuts({
@@ -227,7 +226,7 @@ Add `'dark:': ''` to the `c8-filled` entry to drop the dark-mode rim too. With t
 
 ### Minimum working button
 
-`btn`, `btn-round`, `btn-square`, `btn-icon`, `btn-label` are **public layout primitives** as of vunor 0.2 — compose them on any hand-rolled clickable. Pair with one `c8-*` for color/state and a `scope-*` for theming.
+`btn`, `btn-round`, `btn-square`, `btn-icon`, `btn-label` are **public layout primitives** — compose them on any hand-rolled clickable. Pair with one `c8-*` for color/state and a `scope-*` for theming.
 
 ```html
 <!-- Text button -->
@@ -248,7 +247,7 @@ Add `'dark:': ''` to the `c8-filled` entry to drop the dark-mode rim too. With t
 <a href="#" class="c8-flat btn">Link</a>
 ```
 
-`btn-label` keeps its text on one line. In a button with a bounded width (`w-full` in a narrow column, `max-w-*`) a longer label shrinks and ends in an ellipsis instead of running out of the button (since 0.5.0).
+`btn-label` keeps its text on one line. In a button with a bounded width (`w-full` in a narrow column, `max-w-*`) a longer label shrinks and ends in an ellipsis instead of running out of the button.
 
 `<VuButton>` is a thin wrapper that bundles these classes for you so you only have to pick the c8 variant:
 
@@ -281,10 +280,6 @@ What a modifier has to say to the label and icon *children* travels as an inheri
 <!-- a square button that keeps its label anyway -->
 <button class="btn btn-square [--btn-label-display:block] w-auto px-$m">…</button>
 ```
-
-> **Upgrading.** Both halves of this composition used to be keyed on literal class names, so neither survived an alias, and the label/icon half additionally required `group/btn` on the button — which the hand-rolled examples on this page never had, so outside `<VuButton>` the label never hid and the icon never enlarged. 0.2.2 moved the geometry into the modifier bodies; 0.3.0 moved the label/icon rules onto the variables above. If you overrode `btn-label`'s or `btn-icon`'s `group-[.btn-*]/btn:` variant keys through `mergeVunorShortcuts`, move those overrides to the variables.
->
-> Before 0.2, `btn` was not public and the same button needed the inline layout glue `inline-flex items-center justify-center h-fingertip-m px-$m gap-$xs font-500 cursor-pointer`. Replace with `btn`.
 
 ## i8 — input styles
 
@@ -429,7 +424,7 @@ These are the named shortcuts every `vunorShortcuts()` call ships:
 | `popup-card` | Surface chrome for hand-rolled popovers / listboxes — partner of `dialog-card`. |
 | `i8-bare` | Standalone `<input>` styling without the `i8` wrapper `<div>`. |
 | `press` | Press feedback for any clickable (list rows, tiles, cards, buttons): an enabled element shrinks to `scale: var(--press-scale, 0.97)` while `:active`, on touch and mouse. Ignores `data-active` on purpose: Reka UI and vunor use it for "current" (selected tab, pressed toggle, checked radio, open popover trigger), so a scale there would stick. Uses the `scale` property, so it stacks with translate/rotate utilities. Sets no transition (add `[transition-property:scale] duration-150`; `transition-[scale]` generates no CSS) and clears the iOS tap highlight. |
-| `disabled-soft` | Visually disabled treatment (opacity-40 + not-allowed) on the [shared disabled definition](#c8--clickable-styles). Works as a literal class and inside a shortcut body. It replaces `btn`'s opacity-80 whether both are literal classes on the element or composed in one alias shortcut (`'x': 'btn disabled-soft'`, either order): `btn`'s disabled opacity is a zero-specificity default, so `disabled-soft` or a `disabled:opacity-*` utility always wins (vunor ≤ 0.3.1: inside an alias `btn`'s 0.8 won in either order). Requires `vunorShortcuts()` in `shortcuts` (vunor ≤ 0.3.0: the literal class emitted no CSS; only composing it in a shortcut worked). |
+| `disabled-soft` | Visually disabled treatment (opacity-40 + not-allowed) on the [shared disabled definition](#c8--clickable-styles). Works as a literal class and inside a shortcut body. It replaces `btn`'s opacity-80 whether both are literal classes on the element or composed in one alias shortcut (`'x': 'btn disabled-soft'`, either order): `btn`'s disabled opacity is a zero-specificity default, so `disabled-soft` or a `disabled:opacity-*` utility always wins. Requires `vunorShortcuts()` in `shortcuts`. |
 
 ## Override patterns
 
@@ -564,7 +559,7 @@ Either wrap it in `<div class="i8 i8-filled group/i8">…</div>`, or paint color
 **"My input doesn't show the focus highlight or error state."**
 The `i8` wrapper must also carry `group/i8`. The focus / error / `data-has-value` styles are written as `group-[…]/i8:` selectors keyed on *data attributes* and need a named group ancestor. `<VuInput>` adds it automatically; if you compose i8 by hand, add `class="i8 i8-filled group/i8"`.
 
-Padding and underline visibility no longer need it: since 0.3.0 the wrapper signals those to its children through inherited custom properties, which cross the DOM without a named group.
+Padding and underline visibility don't need it: the wrapper signals those to its children through inherited custom properties, which cross the DOM without a named group.
 
 | variable | fallback | set by |
 |----------|----------|--------|

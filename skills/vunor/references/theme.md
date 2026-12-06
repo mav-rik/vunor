@@ -80,7 +80,7 @@ primary: {
   color: '#6B4EFF',
   preserveInputColor: true,   // emit `primary` (no suffix) === input color
   saturate: { dark: -0.2, light: -0.2 },  // desaturate at palette ends
-  vivid: { dark: 0.1, light: 0.2 },       // hue/chroma shift at ends
+  vivid: { dark: 0.1, light: 0.2 },       // hue rotation at ends
   flatness: 0.7,              // override per-color flatness (see below)
 }
 ```
@@ -106,10 +106,10 @@ Bound the brightness of the palette extremes. Both are luminance values in `[0, 
 
 | Option | Default | Effect |
 |--------|---------|--------|
-| `lightest` | `0.97` | Luminance of `*-50` and `light-4`. Lower → less bright at the top. |
-| `darkest` | `0.24` | Luminance of `*-900` and `dark-0`. Higher → less dark at the bottom. |
+| `lightest` | `0.97` | Luminance of the main scale's top (`*-50`). Lower → less bright at the top. The light layers end at pure white (`light-0`) whatever it is. |
+| `darkest` | `0.24` | Luminance of the darkest layer (`dark-0`); the main scale's `*-900` sits at `darkest + layersDepth + 0.02`. Higher → less dark at the bottom. |
 
-Use `lightest = 1` for pure-white tops, `darkest = 0.18` for inkier blacks.
+Use `lightest = 1` for a pure-white `*-50`, `darkest = 0.18` for inkier dark layers and a darker `*-900`.
 
 ### `palette.layersDepth`
 
@@ -150,13 +150,13 @@ mainPalette: {
   },
 
   saturate: { dark: -0.25, light: -0.25 },  // desaturate at ends
-  vivid:    { dark: 0.1,   light: 0.2   },  // chroma boost at ends
+  vivid:    { dark: 0.1,   light: 0.2   },  // hue rotation at ends
 }
 ```
 
 - `luminance.dark` / `luminance.light` set the brightness window of the 10-step scale.
 - `useMiddle: true` (the default) pins shade-500 to `middle` brightness, which prevents the middle of the scale from drifting when `dark`/`light` move.
-- `saturate` and `vivid` shape how shades evolve from the middle outward. Negative `saturate.dark/light` desaturates the extremes (a common trick to keep the 50 and 900 shades from looking gaudy). `vivid` adds chromatic punch at the ends.
+- `saturate` and `vivid` shape how shades evolve from the middle outward. Negative `saturate.dark/light` desaturates the extremes (a common trick to keep the 50 and 900 shades from looking gaudy). `vivid` rotates the hue at the ends: the dark end turns toward the nearest of red / green / blue, the light end toward the nearest of yellow / cyan / magenta, by up to 30° × the factor.
 
 ### `palette.layerPalette` — fine-tune layers 0–4
 
@@ -181,11 +181,19 @@ The layer scale dark-0 → dark-4 (and light-4 → light-0 in light mode) spans 
 
 `saturate` is added at both ends of each layer ramp, on top of `desaturate`, and fades out toward the middle step. It defaults to `0`, so the ends keep the palette's tint like the middle steps (`light-0` is white either way).
 
-> Changed in 0.5.0: the default was `{ dark: -0.2, light: -0.2 }`, which took all colour out of the ends, so dark-mode `layer-0` (and every `surface-0` panel and popup on it) was neutral grey whatever the palette. To bring back those grey ends:
->
-> ```ts
-> palette: { layerPalette: { saturate: { dark: -0.2, light: -0.2 } } }
-> ```
+A negative `saturate` turns the ends grey. `{ dark: -0.2, light: -0.2 }` takes all colour out of them, so dark-mode `layer-0` (and every `surface-0` panel and popup on it) is neutral grey whatever the palette:
+
+```ts
+palette: { layerPalette: { saturate: { dark: -0.2, light: -0.2 } } }
+```
+
+**Layer colours come from the palette config only.** Each scope's ramp (`--scope-light-0..4`, `--scope-dark-0..4`) is computed from its seed colour in `palette.colors`, shaped by `layersDepth`, `darkest` and `layerPalette`. For a warm "paper" ladder, give the page scope a warm seed:
+
+```ts
+palette: { colors: { neutral: '#a0815a' }, layerPalette: { desaturate: 0.4 } }
+```
+
+Overriding the `--scope-*` variables in app CSS is not a supported way to theme layers. A shortcut that sets a scope (yours, such as `'my-panel': 'scope-neutral layer-1 p-4'`, or one of vunor's) compiles that scope's computed values onto its own rule (`.my-panel { --scope-dark-0: 28 32 34; … }`), so an override such as `html .scope-neutral { --scope-dark-0: 33 30 25 }` never reaches the elements inside it.
 
 ### `palette.surfaces` — declare colored-block presets
 
@@ -300,9 +308,7 @@ Opacity of the default border colour, from `0` to `1`. Default `0.25`. It is the
 presetVunor({ borderOpacity: 0.4 })   // stronger default borders
 ```
 
-The colour of that line is the palette's `grey-500` (`--un-default-border-color` on `:root`), the same grey `layer-*` sets as the current border. With the default grey it looks as before; a tinted `palette.colors.grey` tints every colourless border too.
-
-> Added in 0.4.5. Before, `0.25` was fixed; an app changed it by overriding `--un-border-opacity` on `:root` in its own CSS. Before 0.5.0 the colour was a fixed `rgb(150 150 150)`; to keep it, add `html:root { --un-default-border-color: rgb(150 150 150 / var(--un-border-opacity)) }` to your CSS (`html:root` outranks vunor's `:root`, whatever order the stylesheets load in).
+The colour of that line is the palette's `grey-500` (`--un-default-border-color` on `:root`), the same grey `layer-*` sets as the current border, so a tinted `palette.colors.grey` tints every colourless border too. For a fixed colour that ignores the palette, set the variable in your CSS: `html:root { --un-default-border-color: rgb(150 150 150 / var(--un-border-opacity)) }` (`html:root` outranks vunor's `:root`, whatever order the stylesheets load in).
 
 ### `fingertip`
 
@@ -348,8 +354,6 @@ So one CSS rule gives every control 44 px tap targets on a touch screen, with no
 ```
 
 `html:root` outranks vunor's own `:root`, which declares the same variables, whatever order the stylesheets load in. Use `max(3em, 44px)` instead of `44px` to never go below the em size on a large font (a non-literal `fingertip.m` in the preset is fine too: its half becomes `calc(… / 2)`). Leave `--v-fingertip-xs` alone unless its controls are tap targets too: it is the visible size of small icon buttons (a chip's remove button), so raising it makes them large.
-
-> Added in 0.5.0. Before, `h-fingertip-s` and the other sized utilities compiled to the literal size (`height: 2.358em`), so an app had to override each class that used them.
 
 ### `cardSpacingFactor`
 
@@ -404,8 +408,6 @@ Each entry generates a `text-{name}` UnoCSS utility plus a spacing token of the 
 
 A level's `font` also reaches `text-card-header` when that level is selected with `card-{level}` — it travels as `--card-heading-font`. Arbitrary `css` does **not**: the `card-*` rule projects the level's declarations into `--card-heading-*` variables field by field, so only the properties it names can cross.
 
-> Before 0.2.2 `font` and `css` were silently dropped. Before 0.3.0 `font` reached `text-{level}` but not `text-card-header`.
-
 ## Layers (per-mode reverse)
 
 ```ts
@@ -418,8 +420,6 @@ layers: {
 Switching either to `true` flips the order. Common pattern: the *outer* surface should always be the most extreme (lightest in light mode, darkest in dark mode), so the defaults are usually correct.
 
 `surface-0..4` and `c8-chrome` follow the same order: `surface-N` has the background of `layer-N`, and `c8-chrome` (a `surface-0` button) steps to the `layer-1` background on hover and selection and `layer-2` on press. With `reverseDark: true`, dark mode counts from `dark-4`: a chrome button in a `layer-0` dialog has the dialog's colour and hovers one step darker.
-
-> Before 0.5.0 surfaces and `c8-chrome` named fixed steps (`scope-dark-0`, hover `scope-dark-1`), so with `reverseDark: true` a chrome button was darker than the dialog it sat in.
 
 ## Base styles (`baseStyles`)
 
@@ -443,10 +443,8 @@ With `false`, those element rules are not emitted. Every shortcut, semantic clas
 What changes is what the element rules did:
 
 - `body`, headings, `figcaption` and scrollbars take the app's (or the browser's) styles, and text without a `text-*` class (also inside components) inherits the app's body font.
-- Typography you set through the preset only reaches elements through classes: with `typography: { body: { font: 'Inter' } }`, the page no longer uses Inter unless the app sets it (or an element has `text-body`). The same goes for a level's `css`.
+- Typography you set through the preset only reaches elements through classes: with `typography: { body: { font: 'Inter' } }`, the page does not use Inter unless the app sets it (or an element has `text-body`). The same goes for a level's `css`.
 - A bare `<h1>` … `<h6>` or `<figcaption>` gets the body level's variables and the app's line-height, so `text-mt-*` / `text-mb-*` and `font-$bold` on it use body metrics. Where exact spacing matters, add the class (`text-body`, `text-h2`, …).
-
-> Added in 0.4.1.
 
 ## Animation
 

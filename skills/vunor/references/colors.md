@@ -31,7 +31,7 @@ A preflight installs `scope-neutral` variables on `:root` so the system has sane
 </div>
 ```
 
-Names: `primary` · `secondary` · `good` · `warn` · `error` · `grey` · `neutral`. Any other `scope-…` (a shade such as `scope-primary-500`, `scope-white`, a Wind colour such as `scope-red`) compiles to nothing; before 0.4.5 such a string anywhere in a scanned file, comments included, failed the UnoCSS build with `Not supported color`.
+Names: `primary` · `secondary` · `good` · `warn` · `error` · `grey` · `neutral`. Any other `scope-…` (a shade such as `scope-primary-500`, `scope-white`, a Wind colour such as `scope-red`) compiles to nothing, wherever it appears in a scanned file (comments included).
 
 You can nest scopes freely. Inner scope wins:
 
@@ -153,9 +153,9 @@ If you want layer-0 to be the deepest instead of lightest in either mode:
 presetVunor({ layers: { reverseLight: true, reverseDark: true } })
 ```
 
-`surface-0..4` and `c8-chrome` follow the same orientation (since 0.5.0), so a chrome button or a `surface-0` panel inside a `layer-0` block has that block's background either way.
+`surface-0..4` and `c8-chrome` follow the same orientation, so a chrome button or a `surface-0` panel inside a `layer-0` block has that block's background either way.
 
-The layers carry a hint of the scope's colour, ends included (since 0.5.0; before, `layer-0` in dark mode was neutral grey whatever the palette). How strong that tint is depends on `palette.layerPalette`, not on the colour's own options: see [theme.md](theme.md#palettelayerpalette--fine-tune-layers-04).
+The layers carry a hint of the scope's colour, ends included (dark-mode `layer-0` too). Their colours come from the palette config only: the scope's seed colour, shaped by `palette.layerPalette` (not by the colour's own options). Overriding `--scope-*` variables in app CSS is not supported (see [Gotchas](#gotchas)). Details: [theme.md](theme.md#palettelayerpalette--fine-tune-layers-04).
 
 ### Per-target layer utilities
 
@@ -165,7 +165,7 @@ In addition to the bundle `layer-{0-4}`, you can apply just one target:
 <div class="bg-layer-2 text-layer-1 border-layer-3">  <!-- mix and match -->
 ```
 
-Pattern: `(bg|text|border|outline|current-text|current-bg|current-icon|current-border|current-outline|current-caret|current-hl|i8-bg|i8-border|i8-outline)-layer-{0-4}`, plus the tone slots (`current-text-muted`, `current-bg-hover`, …). Like `layer-N`, each follows `layers.reverseLight` / `reverseDark`. (`border-layer-N` and `outline-layer-N` compile since 0.5.0.)
+Pattern: `(bg|text|border|outline|current-text|current-bg|current-icon|current-border|current-outline|current-caret|current-hl|i8-bg|i8-border|i8-outline)-layer-{0-4}`, plus the tone slots (`current-text-muted`, `current-bg-hover`, …). Like `layer-N`, each follows `layers.reverseLight` / `reverseDark`.
 
 ## Surfaces — colored blocks
 
@@ -276,8 +276,8 @@ Every scope (and `layer-X` inside it) publishes a small set of tone slots so you
 
 | Slot | Purpose | Example utility |
 |------|---------|----------------|
-| `--current-text` | Primary text weight (was `scope-dark-2` pre-0.2 — now `scope-dark-0`). | `text-current` |
-| `--current-text-muted` | Secondary / placeholder text — what `text-current` used to paint. | `text-current-muted` |
+| `--current-text` | Primary text weight (in `layer-X`: `scope-dark-0`, `scope-light-0` in dark mode). | `text-current` |
+| `--current-text-muted` | Secondary / placeholder text (in `layer-X`: `scope-dark-2`, `scope-light-2` in dark mode). | `text-current-muted` |
 | `--current-text-hover` | Hover-step text. | `hover:text-current-hover` |
 | `--current-hl` | Accent / brand-color shade — `--scope-color-500`. | `border-current-hl`, `bg-current-hl`, `icon-current-hl` |
 | `--current-bg` | Layer / surface background. | `bg-current` |
@@ -294,8 +294,6 @@ Every scope (and `layer-X` inside it) publishes a small set of tone slots so you
 </div>
 ```
 
-> **Breaking change in vunor 0.2:** `--current-text` inside `layer-X` now defaults to **primary** weight (`scope-dark-0`), not muted (`scope-dark-2`). If you relied on the old muted default, switch the affected sites to `text-current-muted`.
-
 Focus borders and rings on inputs (`current-border-hl`, `current-outline-hl`), the input underline and focused input icons use `--current-hl`.
 
 ### Accent text: `text-current-hl`
@@ -304,9 +302,7 @@ Text needs more contrast than a border or an icon (WCAG AA: 4.5:1 for text, 3:1 
 
 The shade travels in a variable, `--current-hl-text`: each `scope-*` sets its 700, and its 300 under a `.dark` ancestor (or on a `.dark` element); a `.dark` element with no scope of its own takes the 300 of the scope it is in. So `text-current-hl` is one rule and works under any variant, `group-hover:text-current-hl` included.
 
-An accent set explicitly with `current-hl-*` (`current-hl-error-500`, `current-hl-layer-2`) is painted as given in both modes, as before, also on an element whose shortcut sets a scope (`'my-input': 'scope-primary i8-bare'` with `class="my-input current-hl-error-500"`); a `scope-*` below it sets its own again. A `.dark` element below the accent (a dark island) also goes back to the 300 of the scope it is in, so repeat the `current-hl-*` class inside it to keep the accent there. For the 0.4.x shade on one element, paint it directly: `text-scope-color-500`.
-
-> Changed in 0.5.0. Before, `text-current-hl` painted `--current-hl` (500) in both modes: 3.4–4.1:1 on white with the default palette.
+An accent set explicitly with `current-hl-*` (`current-hl-error-500`, `current-hl-layer-2`) is painted as given in both modes, also on an element whose shortcut sets a scope (`'my-input': 'scope-primary i8-bare'` with `class="my-input current-hl-error-500"`); a `scope-*` below it sets its own again. A `.dark` element below the accent (a dark island) also goes back to the 300 of the scope it is in, so repeat the `current-hl-*` class inside it to keep the accent there. For shade 500 in both modes on one element, paint it directly: `text-scope-color-500` (3.4–4.1:1 on white with the default palette, below AA for text).
 
 ## Common patterns
 
@@ -382,4 +378,5 @@ If you genuinely need different page chrome and portal scopes (rare), set the pa
 - Layers don't equate to z-index. They express *visual depth*, not stacking order.
 - The scope on a deeper element wins over a higher one — by tree depth, not specificity. Both `:root` and `.scope-primary` have specificity (0,1,0) but the deeper one wins because it's later in the cascade.
 - `current-bg-scope-color-500` references whatever scope is active. `current-bg-primary-500` is hard-bound to primary regardless of scope.
+- Don't set layer colours by overriding `--scope-*` variables in app CSS (`html .scope-neutral { --scope-dark-0: 33 30 25 }`). A shortcut that sets a scope (`'my-panel': 'scope-neutral layer-1 p-4'`, or one of vunor's) compiles that scope's computed values onto its own rule, so the override never reaches the elements inside it. Set them through the palette: the seed colour plus `palette.layerPalette` ([theme.md](theme.md#palettelayerpalette--fine-tune-layers-04)).
 - `icon-current` sets icon opacity, not color. The actual color comes from `icon-color`, which `<VuIcon>` already includes. Standalone SVGs may need both classes.

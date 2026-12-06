@@ -89,7 +89,9 @@ palette: {
 }
 ```
 
-To tint surfaces, tune `layerPalette`, not only `colors`: the layers (`layer-*`, `surface-0..4`, `c8-chrome`, popups) come from each seed colour through `layerPalette` alone, while a colour's own `saturate` / `vivid` shape its 50–900 scale. Raise `desaturate` (e.g. `0.5`) for a stronger tint, lower it toward `0` for grey layers. Since 0.5.0 the ends of the layer ramp keep the palette's tint; `layerPalette: { saturate: { dark: -0.2, light: -0.2 } }` brings back the grey ends of 0.4.x (dark-mode `layer-0` neutral grey whatever the palette).
+To tint surfaces, tune `layerPalette`, not only `colors`: the layers (`layer-*`, `surface-0..4`, `c8-chrome`, popups) come from each seed colour through `layerPalette` alone, while a colour's own `saturate` / `vivid` shape its 50–900 scale. Raise `desaturate` (e.g. `0.5`) for a stronger tint, lower it toward `0` for grey layers. The ends of the layer ramp keep the palette's tint like the middle steps; `layerPalette: { saturate: { dark: -0.2, light: -0.2 } }` turns the ends grey (dark-mode `layer-0` neutral grey whatever the palette).
+
+Layer colours come from this config only: each scope's layer ramp is computed from its seed colour and shaped by `layersDepth`, `darkest` and `layerPalette`. For a warm "paper" ladder, give the page scope (`neutral`) a warm seed: `palette: { colors: { neutral: '#a0815a' }, layerPalette: { desaturate: 0.4 } }`. Overriding the `--scope-light-*` / `--scope-dark-*` variables in your CSS is not a supported way to theme layers: a shortcut that sets a scope (yours, such as `'my-panel': 'scope-neutral layer-1 p-4'`, or one of vunor's) compiles that scope's computed values onto its own rule (`.my-panel { --scope-dark-0: 28 32 34; … }`), so an override like `html .scope-neutral { --scope-dark-0: … }` never reaches the elements inside it.
 
 ---
 
@@ -300,7 +302,7 @@ An app shortcut with the same name as a built-in one is merged with it unless it
 
 ### Clearing or Replacing One Variant
 
-Since 0.5.2. A later entry can clear or replace one variant of a shortcut and keep the rest:
+A later entry can clear or replace one variant of a shortcut and keep the rest:
 
 | Value at a key                    | Effect                                      |
 | --------------------------------- | ------------------------------------------- |
@@ -372,7 +374,7 @@ Fine-grained color control via CSS custom properties:
 - `scope-{color}` sets `--scope-color-*` vars for a palette
 - `current-bg-{color}-{step}` sets `--current-bg`
 - `bg-current` / `text-current` / `icon-current` apply the current-scoped colors
-- `text-current-hl` is accent text (links, a focused input's label): the scope's shade 700 on light and 300 in dark mode, which reaches WCAG AA (4.5:1) on every layer with the default palette and with strong brand colours. An accent set with `current-hl-*` is painted as given. Before 0.5.0 it was shade 500 in both modes; `text-scope-color-500` paints that on one element.
+- `text-current-hl` is accent text (links, a focused input's label): the scope's shade 700 on light and 300 in dark mode, which reaches WCAG AA (4.5:1) on every layer with the default palette and with strong brand colours. An accent set with `current-hl-*` is painted as given. For shade 500 in both modes on one element, use `text-scope-color-500`.
 
 ### Clickable Styles (`c8`)
 
@@ -394,7 +396,7 @@ Each includes hover, active, and focus states. Hover paints only on devices whos
 
 `c8-filled` rests on shade 600 and goes to 700 on hover and 800 on press, in light and dark mode. With the default palette white text reaches WCAG AA (4.5:1) on all three fills for every palette colour. In dark mode a 1px inset rim in shade 500 keeps the button's edge at 3:1 or more against every dark layer. If you tune the palette, check your colours' 600 shades: with `mainPalette.preserveInputColor: true` and `good: '#22c55e'`, for example, `good-600` gives white text only 4.18:1.
 
-These fills are the default since 0.4.2. To bring back the fills of 0.4.1 and earlier (500 at rest; 600 on hover and 700 on press, 400 and 300 in dark mode), append three entries. Each class you append is a `current-bg-*` like vunor's own, and an appended class wins over an earlier class of the same utility, so no `replaceShortcut` is needed:
+For a lighter fill ladder (500 at rest; 600 on hover and 700 on press, 400 and 300 in dark mode), append three entries. Each class you append is a `current-bg-*` like vunor's own, and an appended class wins over an earlier class of the same utility, so no `replaceShortcut` is needed:
 
 ```ts
 import { defineShortcuts, vunorShortcuts } from 'vunor/theme'
@@ -426,7 +428,7 @@ vunorShortcuts(
 
 For press feedback on any clickable, add `press`: it shrinks an enabled element slightly while it is `:active` (`[--press-scale:0.9]` changes the amount; add `[transition-property:scale] duration-150` to ease it). It ignores `data-active`, which Reka UI and vunor use for "current" (selected tab, pressed toggle, open popover trigger).
 
-The `btn` layout primitive fades a disabled element to opacity 0.8. That is a default: `disabled-soft` (0.4) or a `disabled:opacity-*` utility replaces it, whether written on the element or composed with `btn` in your own shortcut (`'my-btn': 'btn disabled-soft'`).
+The `btn` layout primitive fades a disabled element to opacity 0.8. That is a default: `disabled-soft` (opacity 0.4) or a `disabled:opacity-*` utility replaces it, whether written on the element or composed with `btn` in your own shortcut (`'my-btn': 'btn disabled-soft'`).
 
 ### Inputable Styles (`i8`)
 

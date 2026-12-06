@@ -142,16 +142,16 @@ Cards don't have borders by default — the visual hierarchy comes from the laye
 <VuCard level="h3" class="surface-100">…</VuCard>       <!-- surface includes its own border -->
 ```
 
-UnoCSS's default border-color uses `--un-default-border-color`, set by the Vunor preflight to a translucent grey:
+UnoCSS's default border-color uses `--un-default-border-color`, set by the Vunor preflight to a translucent grey (the palette's `grey-500`):
 
 ```css
 :root {
   --un-border-opacity: 0.25;
-  --un-default-border-color: rgb(150 150 150 / var(--un-border-opacity));
+  --un-default-border-color: rgb(<grey-500> / var(--un-border-opacity));
 }
 ```
 
-So `class="border"` always renders a visible-but-subtle 1px line in both light and dark mode without further work. `presetVunor({ borderOpacity })` sets this opacity (default `0.25`; since 0.4.5, see [theme.md](theme.md#borderopacity)).
+So `class="border"` always renders a visible-but-subtle 1px line in both light and dark mode without further work. `presetVunor({ borderOpacity })` sets this opacity (default `0.25`, see [theme.md](theme.md#borderopacity)).
 
 For brand-colored borders, use the current-system or `border-scope-*`:
 
