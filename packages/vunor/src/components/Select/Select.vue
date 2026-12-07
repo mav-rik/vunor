@@ -3,7 +3,7 @@ import { SelectRoot, SelectTrigger, SelectValue } from 'reka-ui'
 import { computed } from 'vue'
 import { useInputBaseProps, useInputProps } from 'vunor'
 
-import { useForwardToRoot } from '../forward-root'
+import { unsetBoolean, useForwardToRoot } from '../forward-root'
 import VuInput from '../Input/Input.vue'
 import VuInputBase from '../Input/InputBase.vue'
 import VuSelectBase from './SelectBase.vue'
@@ -36,7 +36,7 @@ const forwardProps = computed(() => {
 })
 
 const modelValue = defineModel<TSelectModel<M>>()
-const open = defineModel<boolean>('open', { default: undefined })
+const open = defineModel<boolean>('open', { default: unsetBoolean })
 
 // SelectRoot props declared on this component (name, by, dir, multiple, ...), for VuSelectBase
 const rootProps = useForwardToRoot(SelectRoot, props, undefined, [

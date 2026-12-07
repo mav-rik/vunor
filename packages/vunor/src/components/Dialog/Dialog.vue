@@ -26,7 +26,7 @@ import { mergeCssClasses, type TVueCssClass } from 'vunor/utils'
 import VuButton from '../Button/Button.vue'
 import VuCard from '../Card/Card.vue'
 import VuCardHeader from '../Card/CardHeader.vue'
-import { useForwardToRoot, useModelState } from '../forward-root'
+import { unsetBoolean, useForwardToRoot, useModelState } from '../forward-root'
 import VuIcon from '../Icon/Icon.vue'
 
 interface TFooterButton {
@@ -39,7 +39,7 @@ interface TFooterButton {
 // DialogRoot renders no element of its own: fallthrough attrs go to the dialog card.
 defineOptions({ inheritAttrs: false })
 
-const open = defineModel<boolean>('open', { default: undefined })
+const open = defineModel<boolean>('open', { default: unsetBoolean })
 const internalOpen = ref(false)
 const props = withDefaults(
   defineProps<{

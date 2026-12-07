@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { DatePickerRoot } from 'reka-ui'
 
-import { useForwardToRoot, useModelState } from '../forward-root'
+import { unsetBoolean, useForwardToRoot, useModelState } from '../forward-root'
 import VuInput from '../Input/Input.vue'
 import { type TInputProps, useInputBaseProps, useInputProps } from '../Input/utils'
 import VuDatePickerBase from './DatePickerBase.vue'
@@ -33,7 +33,7 @@ const props = withDefaults(
     closeOnSelect: undefined,
   }
 )
-const open = defineModel<boolean>('open', { default: undefined })
+const open = defineModel<boolean>('open', { default: unsetBoolean })
 const modelValue = defineModel<DateValue>()
 const emit = defineEmits<{
   (e: 'update:placeholder', date: DateValue): void

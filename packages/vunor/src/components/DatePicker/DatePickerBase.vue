@@ -2,7 +2,13 @@
 import { DatePickerRoot, type DatePickerRootProps, DatePickerTrigger } from 'reka-ui'
 import { type ComponentPublicInstance, computed, ref, watch, nextTick } from 'vue'
 
-import { claimToggle, useForwardToRoot, useModelState, useRootBinding } from '../forward-root'
+import {
+  claimToggle,
+  unsetBoolean,
+  useForwardToRoot,
+  useModelState,
+  useRootBinding,
+} from '../forward-root'
 import VuIcon from '../Icon/Icon.vue'
 import VuInputBase from '../Input/InputBase.vue'
 import { type TInputProps, useInputProps } from '../Input/utils'
@@ -38,7 +44,7 @@ const props = withDefaults(
 // DatePickerRoot renders no element of its own: fallthrough attrs go to the input shell.
 defineOptions({ inheritAttrs: false })
 
-const open = defineModel<boolean>('open', { default: undefined })
+const open = defineModel<boolean>('open', { default: unsetBoolean })
 const modelValue = defineModel<DateValue>()
 const emit = defineEmits<{
   (e: 'keydown-enter'): void

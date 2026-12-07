@@ -98,6 +98,14 @@ function rekaDefault(root: unknown, key: string, props: Record<string, unknown>)
 }
 
 /**
+ * `default` for a boolean model bound to a Reka root:
+ * `defineModel<boolean>('open', { default: unsetBoolean })`. An unbound model stays
+ * `undefined` (the root is uncontrolled) instead of Vue's cast of an absent boolean to
+ * `false`. Typed `boolean` so the model's prop and `update:` emit stay `boolean`.
+ */
+export const unsetBoolean = undefined as unknown as boolean
+
+/**
  * The one source of truth for what a wrapper exposes about a root model `X` (slot props,
  * data attributes, toggles), where it reads it outside the root. It mirrors how the Reka
  * root resolves `X` (VueUse `useVModel` in its setup):

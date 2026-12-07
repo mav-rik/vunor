@@ -20,7 +20,13 @@ import { watch, ref, computed, nextTick } from 'vue'
 import { useInputBaseProps, useInputProps } from 'vunor'
 
 import VuCheckbox from '../Checkbox/Checkbox.vue'
-import { claimToggle, useForwardToRoot, useModelState, useRootBinding } from '../forward-root'
+import {
+  claimToggle,
+  unsetBoolean,
+  useForwardToRoot,
+  useModelState,
+  useRootBinding,
+} from '../forward-root'
 import VuIcon from '../Icon/Icon.vue'
 import VuInput from '../Input/Input.vue'
 import VuInputBase from '../Input/InputBase.vue'
@@ -97,7 +103,7 @@ const forwardProps = computed(() => {
 
 // `open`: the popup the user opens. With `multiple` that is the popover around the list
 // (the list itself is always open inside it), otherwise ComboboxRoot's own popup.
-const modelOpen = defineModel<boolean>('open', { default: undefined })
+const modelOpen = defineModel<boolean>('open', { default: unsetBoolean })
 const modelValue = defineModel<string | string[]>()
 const searchTerm = defineModel<string>('searchTerm')
 // what the shell, the labels and openPopup() see: equals the open state of the popup root

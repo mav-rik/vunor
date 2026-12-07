@@ -3,7 +3,7 @@ import { PopoverRoot, PopoverTrigger, PopoverPortal, PopoverContent } from 'reka
 import { computed, getCurrentInstance } from 'vue'
 
 import VuButton from '../Button/Button.vue'
-import { useForwardToRoot, useModelState, useRootBinding } from '../forward-root'
+import { unsetBoolean, useForwardToRoot, useModelState, useRootBinding } from '../forward-root'
 
 import type { PopoverContentEmits, PopoverContentProps, PopoverRootProps } from 'reka-ui'
 
@@ -41,8 +41,8 @@ const props = withDefaults(
 const emit = defineEmits<PopoverContentEmits>()
 
 // `v-model` (modelValue) and `v-model:open` both control the open state
-const modelValue = defineModel<boolean>({ default: undefined })
-const openModel = defineModel<boolean>('open', { default: undefined })
+const modelValue = defineModel<boolean>({ default: unsetBoolean })
+const openModel = defineModel<boolean>('open', { default: unsetBoolean })
 const vm = getCurrentInstance()
 // the model bound to PopoverRoot (undefined = uncontrolled: Reka applies default-open)
 const rawOpen = computed({

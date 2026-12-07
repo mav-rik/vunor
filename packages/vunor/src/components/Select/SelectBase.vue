@@ -16,7 +16,13 @@ import {
 } from 'reka-ui'
 import { computed } from 'vue'
 
-import { claimToggle, useForwardToRoot, useModelState, useRootBinding } from '../forward-root'
+import {
+  claimToggle,
+  unsetBoolean,
+  useForwardToRoot,
+  useModelState,
+  useRootBinding,
+} from '../forward-root'
 import VuIcon from '../Icon/Icon.vue'
 
 import type { TSelectBaseProps, TSelectItem, TSelectModel } from './types'
@@ -33,7 +39,7 @@ const props = withDefaults(defineProps<TSelectBaseProps<T, M>>(), {
   required: undefined,
 })
 
-const open = defineModel<boolean>('open', { default: undefined })
+const open = defineModel<boolean>('open', { default: unsetBoolean })
 const modelValue = defineModel<TSelectModel<M>>()
 
 // SelectRoot props (name, by, dir, multiple, ...) declared on this component

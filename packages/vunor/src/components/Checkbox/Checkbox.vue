@@ -7,9 +7,15 @@ import VuIcon from '../Icon/Icon.vue'
 import type { CheckboxRootProps } from 'reka-ui'
 
 const modelValue = defineModel<boolean | undefined | 'indeterminate'>({ default: undefined })
+// CheckboxRoot takes any checked / unchecked value (its generic `T`): `unknown` keeps
+// `trueValue` / `falseValue` / `defaultValue` untyped at runtime, so an absent one is not
+// cast to `false` and a non-boolean one passes Vue's prop check
 const props = withDefaults(
   defineProps<
-    Pick<CheckboxRootProps, 'defaultValue' | 'value' | 'trueValue' | 'falseValue' | 'name'> & {
+    Pick<
+      CheckboxRootProps<unknown>,
+      'defaultValue' | 'value' | 'trueValue' | 'falseValue' | 'name'
+    > & {
       /** Id of the checkbox control (the focusable element), for `<label for>` */
       id?: string
       label?: string
