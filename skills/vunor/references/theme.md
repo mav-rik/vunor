@@ -106,7 +106,7 @@ Bound the brightness of the palette extremes. Both are luminance values in `[0, 
 
 | Option | Default | Effect |
 |--------|---------|--------|
-| `lightest` | `0.97` | Luminance of the main scale's top (`*-50`). Lower → less bright at the top. The light layers end at pure white (`light-0`) whatever it is. |
+| `lightest` | `0.97` | Luminance of the main scale's top (`*-50`). Lower → less bright at the top. It does not move the light layers: `light-0` sits at [`layerPalette.lightEnd`](#off-white-page-layerpalettelightend) (white by default). |
 | `darkest` | `0.24` | Luminance of the darkest layer (`dark-0`); the main scale's `*-900` sits at `darkest + layersDepth + 0.02`. Higher → less dark at the bottom. |
 
 Use `lightest = 1` for a pure-white `*-50`, `darkest = 0.18` for inkier dark layers and a darker `*-900`.
@@ -121,7 +121,7 @@ layersDepth: 0.12   // more contrast between layer-0 and layer-4
 layersDepth: 0.04   // almost flat layers
 ```
 
-Layers go from `darkest` to `darkest + layersDepth` in dark mode, and from `1 - layersDepth` to `1` in light mode.
+Layers go from `darkest` to `darkest + layersDepth` in dark mode, and from `lightEnd - layersDepth` to `lightEnd` in light mode (`layerPalette.lightEnd`, default `1`).
 
 ### `palette.flatness`
 
@@ -164,10 +164,11 @@ mainPalette: {
 layerPalette: {
   desaturate: 0.2,        // 0.2 → reduce saturation to 20% before generating layers
   flatness: undefined,
-  luminance: {
+  luminance: {             // the dark-mode layers, dark-0 … dark-4
     dark:  undefined,     // default: palette.darkest
     light: undefined,     // default: palette.darkest + palette.layersDepth
   },
+  lightEnd: 1,            // luminance of light-0 (the light-mode page), 0.975–1
   saturate: { dark: 0, light: 0 },   // added at the ends: dark-0, dark-4, light-0, light-4
   vivid:    { dark: 0, light: 0 },
 }
@@ -175,11 +176,11 @@ layerPalette: {
 
 Layers should look like *paper shaded with a hint of the seed color*, not full-strength brand colors. `desaturate` controls that. With `desaturate: 0.2`, the seed becomes 20% as saturated before palitra computes the layer ramp — perfect for subtle backgrounds.
 
-The layer scale dark-0 → dark-4 (and light-4 → light-0 in light mode) spans a luminance range of `layersDepth`. Each layer is one fifth of that range darker than the next.
+The layer scale dark-0 → dark-4 (and light-4 → light-0 in light mode) spans a luminance range of `layersDepth` (exactly: `luminance.light - luminance.dark`). Each layer is one fifth of that range darker than the next. The dark ramp starts at `luminance.dark`; the light ramp ends at `lightEnd`.
 
 **To tint surfaces, tune `layerPalette`, not only `colors`.** Everything painted from the layer ramp (`layer-*`, `surface-0..4`, `c8-chrome`, `popup-card`) comes from the seed colour through `layerPalette` alone: a colour's own `saturate`, `vivid` and `flatness` shape its 50–900 scale, not its layers. A violet `neutral` (the page scope by default) gives violet-tinted layers; raise `desaturate` (e.g. `0.5`) for a stronger tint, lower it toward `0` for grey layers.
 
-`saturate` is added at both ends of each layer ramp, on top of `desaturate`, and fades out toward the middle step. It defaults to `0`, so the ends keep the palette's tint like the middle steps (`light-0` is white either way).
+`saturate` is added at both ends of each layer ramp, on top of `desaturate`, and fades out toward the middle step. It defaults to `0`, so the ends keep the palette's tint like the middle steps (at the default `lightEnd: 1`, `light-0` is white either way).
 
 A negative `saturate` turns the ends grey. `{ dark: -0.2, light: -0.2 }` takes all colour out of them, so dark-mode `layer-0` (and every `surface-0` panel and popup on it) is neutral grey whatever the palette:
 
@@ -187,11 +188,27 @@ A negative `saturate` turns the ends grey. `{ dark: -0.2, light: -0.2 }` takes a
 palette: { layerPalette: { saturate: { dark: -0.2, light: -0.2 } } }
 ```
 
-**Layer colours come from the palette config only.** Each scope's ramp (`--scope-light-0..4`, `--scope-dark-0..4`) is computed from its seed colour in `palette.colors`, shaped by `layersDepth`, `darkest` and `layerPalette`. For a warm "paper" ladder, give the page scope a warm seed:
+#### Off-white page: `layerPalette.lightEnd`
+
+`lightEnd` is the luminance of `light-0`, the light-mode page; the light ramp runs down from it by the layer depth. `1` (default) is white. Below `1`, `light-0` is an off-white with the tint every layer gets from its seed (`desaturate`, `saturate.light`, `vivid.light`). For a warm "paper" page, give the page scope (`neutral`) a warm seed:
 
 ```ts
-palette: { colors: { neutral: '#a0815a' }, layerPalette: { desaturate: 0.4 } }
+palette: {
+  colors: { neutral: '#c8a060' },
+  layerPalette: { desaturate: 0.7, lightEnd: 0.985 }, // light-0 #fbfaf7 … light-4 #e7decf
+}
 ```
+
+| # | Rule |
+|---|------|
+| 1 | `lightEnd` must be from `0.975` to `1`; anything else (including `NaN`) makes `presetVunor()` throw. Lower, accent text (each colour's 700, `text-current-hl`) on `light-4` drops below WCAG AA 4.5:1 with the default palette. |
+| 2 | Only the light ramp moves: the dark layers and every 50–900 shade stay as they are. Dark-mode text and icons are painted from the light ramp (`light-0`, muted `light-2`), so they take the off-white too; they stay above 10:1 on every dark layer. |
+| 3 | Near white the tint is faint: the page shows a seed's hue only with enough saturation left after `desaturate` (`0.7` for `#c8a060` above). `desaturate: 0` gives a neutral grey off-white. |
+| 4 | The `neutral` seed is also the default page scope's 50–900 scale, so a warm `neutral` warms the accents of unscoped elements too. |
+| 5 | `*-50` stays at `lightest` (`0.97`), so near `lightEnd: 0.975` a `surface-50` block barely differs from the page; lower `lightest` to keep it apart. |
+| 6 | Rule 1's bound assumes the default `layersDepth` (`0.08`). A deeper ramp darkens `light-4` further: at `0.12` the 700s reach only about 4:1 on `light-4` even with a white page, so check accent text when you combine it with a low `lightEnd`. |
+
+**Layer colours come from the palette config only.** Each scope's ramp (`--scope-light-0..4`, `--scope-dark-0..4`) is computed from its seed colour in `palette.colors`, shaped by `layersDepth`, `darkest` and `layerPalette` (`lightEnd` included). There is no option for an exact colour per layer.
 
 Overriding the `--scope-*` variables in app CSS is not a supported way to theme layers. A shortcut that sets a scope (yours, such as `'my-panel': 'scope-neutral layer-1 p-4'`, or one of vunor's) compiles that scope's computed values onto its own rule (`.my-panel { --scope-dark-0: 28 32 34; … }`), so an override such as `html .scope-neutral { --scope-dark-0: 33 30 25 }` never reaches the elements inside it.
 

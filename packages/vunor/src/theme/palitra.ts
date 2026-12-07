@@ -206,7 +206,8 @@ export interface TVunorLayerPaletteAdvanced {
   flatness?: number
 
   /**
-   * Luminance options
+   * Luminance range of the dark-mode layers (`dark-0` to `dark-4`). The
+   * light-mode layers span the same width, ending at {@link lightEnd}.
    */
   luminance?: {
     /**
@@ -223,6 +224,19 @@ export interface TVunorLayerPaletteAdvanced {
      */
     light?: number
   }
+
+  /**
+   * Luminance of `light-0`, the lightest layer (the light-mode page). `1` makes
+   * it pure white; below `1` it is an off-white tinted like the other layers
+   * (a warm `neutral` gives a warm "paper" page).
+   *
+   * Between `0.975` and `1`, or the preset throws: lower, accent text (each
+   * colour's 700, `text-current-hl`) on `light-4` drops below WCAG AA (4.5:1)
+   * with the default palette.
+   *
+   * @default 1
+   */
+  lightEnd?: number
 
   /**
    * Saturation added at the dark/light ends of the layer ramp (`dark-0`,
@@ -409,6 +423,9 @@ const defaultOpts: Required<TVunorPaletteOptions & { colors: TVunorPaletteColor 
   },
 }
 
+/** Lowest `layerPalette.lightEnd` (at 0.97 a warm `neutral`'s 700s already miss AA on `light-4`). */
+export const MIN_LIGHT_END = 0.975
+
 export function generatePalette(_opts?: TVunorPaletteOptions) {
   // transform _opts.colors to TPaletteColor (in case if it is strings)
   const _colors = _opts?.colors || ({} as Record<string, TVunorPaletteColor>)
@@ -419,18 +436,25 @@ export function generatePalette(_opts?: TVunorPaletteOptions) {
     }
   }
   const opts = defu({ ..._opts, colors: _colors }, defaultOpts) as typeof defaultOpts
+  // The default lives here, not in `defaultOpts`: the resolved options are
+  // serialized into the generated CSS, and an unset `lightEnd` adds nothing to it.
+  const lightEnd = opts.layerPalette.lightEnd ?? 1
+  if (!(lightEnd >= MIN_LIGHT_END && lightEnd <= 1)) {
+    throw new Error(
+      `[vunor] palette.layerPalette.lightEnd must be from ${MIN_LIGHT_END} to 1 (got ${lightEnd}): ` +
+        `below ${MIN_LIGHT_END}, accent text on the light layers falls under WCAG AA (4.5:1)`
+    )
+  }
 
   // dark bg
   const layerFlatness = opts.layerPalette.flatness ?? opts.flatness
+  const lumDark = opts.layerPalette.luminance?.dark ?? opts.darkest
+  const lumLight = opts.layerPalette.luminance?.light ?? opts.darkest + opts.layersDepth
   const bgOptions: TScaleOptionsInput & TPalitraOptions = {
     count: 5,
     preserveInputColor: false,
     flatness: layerFlatness,
-    luminance: {
-      dark: opts.layerPalette.luminance?.dark ?? opts.darkest,
-      light: opts.layerPalette.luminance?.light ?? opts.darkest + opts.layersDepth,
-      useMiddle: false,
-    },
+    luminance: { dark: lumDark, light: lumLight, useMiddle: false },
     saturate: opts.layerPalette.saturate,
     vivid: opts.layerPalette.vivid,
     suffixes: ['dark-0', 'dark-1', 'dark-2', 'dark-3', 'dark-4'],
@@ -442,10 +466,8 @@ export function generatePalette(_opts?: TVunorPaletteOptions) {
 
   // light bg
   bgOptions.suffixes = ['light-0', 'light-1', 'light-2', 'light-3', 'light-4'].toReversed()
-  const lumDark = bgOptions.luminance?.dark ?? opts.darkest
-  const lumLight = bgOptions.luminance?.light ?? opts.darkest + opts.layersDepth
   const depth = lumLight - lumDark
-  bgOptions.luminance = { dark: 1 - depth, light: 1, useMiddle: false }
+  bgOptions.luminance = { dark: lightEnd - depth, light: lightEnd, useMiddle: false }
   const lights = palitra(
     multiplySaturation(opts.colors, opts.layerPalette.desaturate),
     bgOptions

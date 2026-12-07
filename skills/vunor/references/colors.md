@@ -155,7 +155,7 @@ presetVunor({ layers: { reverseLight: true, reverseDark: true } })
 
 `surface-0..4` and `c8-chrome` follow the same orientation, so a chrome button or a `surface-0` panel inside a `layer-0` block has that block's background either way.
 
-The layers carry a hint of the scope's colour, ends included (dark-mode `layer-0` too). Their colours come from the palette config only: the scope's seed colour, shaped by `palette.layerPalette` (not by the colour's own options). Overriding `--scope-*` variables in app CSS is not supported (see [Gotchas](#gotchas)). Details: [theme.md](theme.md#palettelayerpalette--fine-tune-layers-04).
+The layers carry a hint of the scope's colour, ends included (dark-mode `layer-0` too). Light-mode `layer-0` is white unless `palette.layerPalette.lightEnd` is below `1`, which makes the page an off-white tinted the same way ([theme.md](theme.md#off-white-page-layerpalettelightend)). Their colours come from the palette config only: the scope's seed colour, shaped by `palette.layerPalette` (not by the colour's own options). Overriding `--scope-*` variables in app CSS is not supported (see [Gotchas](#gotchas)). Details: [theme.md](theme.md#palettelayerpalette--fine-tune-layers-04).
 
 ### Per-target layer utilities
 
@@ -378,5 +378,5 @@ If you genuinely need different page chrome and portal scopes (rare), set the pa
 - Layers don't equate to z-index. They express *visual depth*, not stacking order.
 - The scope on a deeper element wins over a higher one — by tree depth, not specificity. Both `:root` and `.scope-primary` have specificity (0,1,0) but the deeper one wins because it's later in the cascade.
 - `current-bg-scope-color-500` references whatever scope is active. `current-bg-primary-500` is hard-bound to primary regardless of scope.
-- Don't set layer colours by overriding `--scope-*` variables in app CSS (`html .scope-neutral { --scope-dark-0: 33 30 25 }`). A shortcut that sets a scope (`'my-panel': 'scope-neutral layer-1 p-4'`, or one of vunor's) compiles that scope's computed values onto its own rule, so the override never reaches the elements inside it. Set them through the palette: the seed colour plus `palette.layerPalette` ([theme.md](theme.md#palettelayerpalette--fine-tune-layers-04)).
+- Don't set layer colours by overriding `--scope-*` variables in app CSS (`html .scope-neutral { --scope-dark-0: 33 30 25 }`). A shortcut that sets a scope (`'my-panel': 'scope-neutral layer-1 p-4'`, or one of vunor's) compiles that scope's computed values onto its own rule, so the override never reaches the elements inside it. Set them through the palette: the seed colour plus `palette.layerPalette`, with `lightEnd` for an off-white page ([theme.md](theme.md#palettelayerpalette--fine-tune-layers-04)).
 - `icon-current` sets icon opacity, not color. The actual color comes from `icon-color`, which `<VuIcon>` already includes. Standalone SVGs may need both classes.

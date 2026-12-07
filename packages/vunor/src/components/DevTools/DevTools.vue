@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, watch } from 'vue'
 
-import { generatePalette } from '../../theme/palitra'
+import { generatePalette, MIN_LIGHT_END } from '../../theme/palitra'
 import { colorToRgbWithOpacity } from '../../theme/rules/palette'
 import { VuButton } from '../Button'
 import { VuCard, VuCardHeader, VuCardInner } from '../Card'
@@ -68,6 +68,7 @@ interface TLayerState {
   flatness: [number]
   lumDark: [number]
   lumLight: [number]
+  lightEnd: [number]
   saturateDark: [number]
   saturateLight: [number]
   vividDark: [number]
@@ -123,6 +124,7 @@ function buildOpts(): TVunorPaletteOptions {
       desaturate: l.desaturate[0],
       flatness: l.flatness[0],
       luminance: { dark: l.lumDark[0], light: l.lumLight[0] },
+      lightEnd: l.lightEnd[0],
       saturate: { dark: l.saturateDark[0], light: l.saturateLight[0] },
       vivid: { dark: l.vividDark[0], light: l.vividLight[0] },
     },
@@ -235,6 +237,7 @@ function buildLayer(p: TPalette): TLayerState {
     flatness: [l.flatness ?? p.flatness ?? 1],
     lumDark: [l.luminance?.dark ?? p.darkest],
     lumLight: [l.luminance?.light ?? p.darkest + p.layersDepth],
+    lightEnd: [l.lightEnd ?? 1],
     saturateDark: [l.saturate?.dark ?? 0],
     saturateLight: [l.saturate?.light ?? 0],
     vividDark: [l.vivid?.dark ?? 0],
@@ -351,8 +354,8 @@ function onMouseMove(event: MouseEvent) {
   offset.y = prevPos.y + event.screenY - grabbedAt.y
 }
 
-function fmt(v?: number) {
-  return v === undefined ? '' : Number(v).toFixed(2)
+function fmt(v?: number, digits = 2) {
+  return v === undefined ? '' : Number(v).toFixed(digits)
 }
 </script>
 
@@ -624,6 +627,14 @@ function fmt(v?: number) {
             :max="1"
             :step="0.05"
             v-model="layer.vividLight"
+            @update:model-value="apply"
+          />
+          <VuSlider
+            :label="`lightEnd ${fmt(layer.lightEnd[0], 3)}`"
+            :min="MIN_LIGHT_END"
+            :max="1"
+            :step="0.005"
+            v-model="layer.lightEnd"
             @update:model-value="apply"
           />
         </div>

@@ -83,7 +83,8 @@ palette: {
   },
   layerPalette: {
     desaturate: 0.2,     // pre-desaturate before generating layers
-    luminance: { dark: 0.24, light: 0.32 },
+    luminance: { dark: 0.24, light: 0.32 },  // dark-mode layers: dark-0 .. dark-4
+    lightEnd: 1,         // luminance of light-0, the light-mode page (0.975-1)
     saturate: { dark: 0, light: 0 },        // added at the ends of the layer ramp
   },
 }
@@ -91,7 +92,16 @@ palette: {
 
 To tint surfaces, tune `layerPalette`, not only `colors`: the layers (`layer-*`, `surface-0..4`, `c8-chrome`, popups) come from each seed colour through `layerPalette` alone, while a colour's own `saturate` / `vivid` shape its 50–900 scale. Raise `desaturate` (e.g. `0.5`) for a stronger tint, lower it toward `0` for grey layers. The ends of the layer ramp keep the palette's tint like the middle steps; `layerPalette: { saturate: { dark: -0.2, light: -0.2 } }` turns the ends grey (dark-mode `layer-0` neutral grey whatever the palette).
 
-Layer colours come from this config only: each scope's layer ramp is computed from its seed colour and shaped by `layersDepth`, `darkest` and `layerPalette`. For a warm "paper" ladder, give the page scope (`neutral`) a warm seed: `palette: { colors: { neutral: '#a0815a' }, layerPalette: { desaturate: 0.4 } }`. Overriding the `--scope-light-*` / `--scope-dark-*` variables in your CSS is not a supported way to theme layers: a shortcut that sets a scope (yours, such as `'my-panel': 'scope-neutral layer-1 p-4'`, or one of vunor's) compiles that scope's computed values onto its own rule (`.my-panel { --scope-dark-0: 28 32 34; … }`), so an override like `html .scope-neutral { --scope-dark-0: … }` never reaches the elements inside it.
+Layer colours come from this config only: each scope's layer ramp is computed from its seed colour and shaped by `layersDepth`, `darkest` and `layerPalette`. In dark mode the ramp climbs from `darkest` by `layersDepth`; in light mode it descends by the same depth from `layerPalette.lightEnd`, the luminance of `light-0` (default `1`: a white page). For an off-white "paper" page, give the page scope (`neutral`) a warm seed and end the light ramp below white:
+
+```ts
+palette: {
+  colors: { neutral: '#c8a060' },
+  layerPalette: { desaturate: 0.7, lightEnd: 0.985 }, // light-0 #fbfaf7 … light-4 #e7decf
+}
+```
+
+The page gets the tint every layer gets (`desaturate`, `saturate.light`, `vivid.light`). Dark-mode text is painted from the light ramp, so it takes the same off-white. `lightEnd` takes `0.975` to `1`, and the preset throws outside that range: lower, accent text (each colour's 700, `text-current-hl`) on `light-4` falls below WCAG AA (4.5:1). There is no option for an exact colour per layer. Overriding the `--scope-light-*` / `--scope-dark-*` variables in your CSS is not a supported way to theme layers: a shortcut that sets a scope (yours, such as `'my-panel': 'scope-neutral layer-1 p-4'`, or one of vunor's) compiles that scope's computed values onto its own rule (`.my-panel { --scope-dark-0: 28 32 34; … }`), so an override like `html .scope-neutral { --scope-dark-0: … }` never reaches the elements inside it.
 
 ---
 

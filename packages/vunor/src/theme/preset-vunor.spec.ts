@@ -4,7 +4,7 @@ import { createGenerator, toEscapedSelector } from 'unocss'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { vunorShortcuts } from '../theme'
-import { LAYER_TARGETS } from './palitra'
+import { generatePalette, LAYER_TARGETS } from './palitra'
 import { presetVunor } from './preset-vunor'
 import { colorToRgbWithOpacity } from './rules/palette'
 import { defineShortcuts } from './utils/define-sc'
@@ -591,6 +591,19 @@ describe('baseStyles option', () => {
 // CSS, so a shade change in c8.ts is checked automatically.
 const PALETTE = ['primary', 'secondary', 'grey', 'neutral', 'good', 'warn', 'error']
 const LAYERS = [0, 1, 2, 3, 4]
+/** The warm page-scope seed of the documented "paper" example. */
+const PAPER_SEED = '#c8a060'
+/** The documented warm off-white "paper" page; `layerPalette` overrides its settings. */
+const paper = (layerPalette?: TVunorPaletteOptions['layerPalette']): TOpts => ({
+  palette: {
+    colors: { neutral: PAPER_SEED },
+    layerPalette: { desaturate: 0.7, lightEnd: 0.985, ...layerPalette },
+  },
+})
+/** Only `layerPalette.lightEnd` set. */
+const endAt = (lightEnd: number): TOpts => ({ palette: { layerPalette: { lightEnd } } })
+/** OKLab chroma: 0 for a grey. */
+const chroma = (c: string) => Math.hypot(...color(c).oklab().slice(1, 3))
 /** `layers` orientations: `layer-N` (and what follows it) counts from the other end when reversed. */
 const ORIENTATIONS: Array<[string, TOpts]> = [
   ['default', {}],
@@ -1181,9 +1194,12 @@ describe('text-current-hl', () => {
     })
   })
 
+  // `layerPalette.lightEnd` stops at 0.975 so this holds at its lowest value too
   it.each([
     ['the default palette', undefined],
     ['a strong brand colour (#471aec)', BRAND],
+    ['the lowest lightEnd (0.975)', endAt(0.975)],
+    ['a warm paper page at the lowest lightEnd', paper({ lightEnd: 0.975 })],
   ])('reaches 4.5:1 on every layer in both modes with %s', async (_, opts) => {
     const colors = await themeColors(opts)
     for (const name of PALETTE) {
@@ -1248,9 +1264,8 @@ describe('default border colour', () => {
 describe('layer palette ends', () => {
   const OLD_ENDS = { layerPalette: { saturate: { dark: -0.2, light: -0.2 } } }
   const VIOLET = { colors: { neutral: '#7c3aed' } }
-  // light-0 is white whatever the tint
+  // at the default `lightEnd` light-0 is white whatever the tint ('layerPalette.lightEnd' covers it)
   const ENDS = ['dark-0', 'dark-4', 'light-4']
-  const chroma = (c: string) => Math.hypot(...color(c).oklab().slice(1, 3))
   const colorsOf = (palette?: TVunorPaletteOptions) => themeColors({ palette })
 
   it('keeps a tinted palette tinted at the ends', async () => {
@@ -1279,6 +1294,98 @@ describe('layer palette ends', () => {
         expect(Math.abs(a[i] - b[i]), `grey-${end}`).toBeLessThanOrEqual(2)
       }
     }
+  })
+})
+
+// `layerPalette.lightEnd`: the luminance of `light-0`, where the light ramp ends.
+describe('layerPalette.lightEnd', () => {
+  // the default light ramp (a white page), pinned value for value
+  const WHITE_PAGE_RAMP: Record<string, string[]> = {
+    primary: ['#ffffff', '#f7f8fa', '#f0f2f5', '#e8ecf0', '#e0e5eb'],
+    secondary: ['#ffffff', '#f9f9f6', '#f3f2ee', '#ecebe4', '#e6e5dc'],
+    grey: ['#ffffff', '#f8f8f8', '#f1f1f2', '#ebebeb', '#e4e4e5'],
+    neutral: ['#ffffff', '#f8f9f9', '#f0f2f3', '#e9ebec', '#e2e5e7'],
+    good: ['#ffffff', '#f7f8f7', '#f0f2f0', '#e9ece8', '#e2e6e1'],
+    warn: ['#ffffff', '#f9f8f6', '#f4f1ef', '#eeeae6', '#e8e4de'],
+    error: ['#ffffff', '#f9f8f8', '#f3f1f1', '#eeeaea', '#e8e3e4'],
+  }
+  const lightness = (c: string) => color(c).oklab()[0]
+  const hue = (c: string) => {
+    const [, a, b] = color(c).oklab()
+    return (Math.atan2(b, a) * 180) / Math.PI
+  }
+  async function pageOf(opts: TOpts) {
+    const colors = await themeColors(opts)
+    return colors['neutral-light-0']
+  }
+
+  it('by default keeps a white page and the pinned light ramp', async () => {
+    const colors = await themeColors()
+    for (const [name, ramp] of Object.entries(WHITE_PAGE_RAMP)) {
+      expect(
+        LAYERS.map(n => colors[`${name}-light-${n}`]),
+        name
+      ).toEqual(ramp)
+    }
+    // `lightEnd: 1` is that same palette; left unset, it adds nothing to the
+    // options the preset writes into the CSS
+    expect(await themeColors(endAt(1))).toEqual(colors)
+    expect(generatePalette().opts.layerPalette).not.toHaveProperty('lightEnd')
+  })
+
+  it('puts every light-0 at that luminance, the ramp keeping its depth', async () => {
+    const colors = await themeColors(endAt(0.985))
+    for (const name of PALETTE) {
+      // the palette hits a luminance within 0.002, plus 8-bit rounding
+      const [top, bottom] = [colors[`${name}-light-0`], colors[`${name}-light-4`]]
+      expect(Math.abs(lightness(top) - 0.985), `${name}-light-0`).toBeLessThan(0.003)
+      expect(Math.abs(lightness(bottom) - (0.985 - 0.08)), `${name}-light-4`).toBeLessThan(0.003)
+    }
+  })
+
+  it('tints the page from the palette, through desaturate, saturate and vivid', async () => {
+    // the documented example's ramp ends
+    const colors = await themeColors(paper())
+    expect([colors['neutral-light-0'], colors['neutral-light-4']]).toEqual(['#fbfaf7', '#e7decf'])
+    // an off-white in the seed's hue, not a grey
+    const warm = colors['neutral-light-0']
+    expect(chroma(warm)).toBeGreaterThan(0.003)
+    expect(Math.abs(hue(warm) - hue(PAPER_SEED))).toBeLessThan(20)
+    // the layer knobs shape it as they shape the other layers
+    expect(chroma(await pageOf(paper({ desaturate: 0 })))).toBeLessThan(0.0005)
+    const lessTint = await pageOf(paper({ saturate: { light: -0.2 } }))
+    expect(chroma(lessTint)).toBeLessThan(chroma(warm) / 2)
+    const turned = await pageOf(paper({ vivid: { light: 1 } }))
+    expect(Math.abs(hue(turned) - hue(warm))).toBeGreaterThan(5)
+  })
+
+  it('moves only the light ramp: the dark ramp and the 50–900 shades stay as they are', () => {
+    const before = generatePalette().colors as Record<string, string>
+    const after = generatePalette(endAt(0.985).palette).colors as Record<string, string>
+    expect(Object.keys(after).toSorted()).toEqual(Object.keys(before).toSorted())
+    const moved = Object.keys(before).filter(key => before[key] !== after[key])
+    expect(moved.toSorted()).toEqual(
+      PALETTE.flatMap(name => LAYERS.map(n => `${name}-light-${n}`)).toSorted()
+    )
+  })
+
+  it('reaches the scope variables, layer-N and app shortcuts with no CSS override', async () => {
+    const opts = paper()
+    const page = colorToRgbWithOpacity(await pageOf(opts))
+    expect(page).not.toBe('255 255 255')
+    // the page scope on :root, and `scope-neutral` wherever it is compiled
+    expect(declarationsOf(await generateCss([], opts), ':root')['--scope-light-0']).toBe(page)
+    const scope = declarations(await parse('scope-neutral', opts), '.scope-neutral')
+    expect(scope['--scope-light-0']).toBe(page)
+    // an app shortcut that sets the scope carries the computed page on its own rule
+    const custom = { 'my-page': 'scope-neutral layer-0 p-4' }
+    const own = declarations(await parse('my-page', opts, custom), '.my-page')
+    expect(own['--scope-light-0']).toBe(page)
+    expect(own['--current-bg']).toBe('var(--scope-light-0)')
+  })
+
+  it.each([0.97, 1.01, Number.NaN])('rejects %s', end => {
+    expect(() => presetVunor(endAt(end))).toThrow(/lightEnd must be from 0\.975 to 1/)
   })
 })
 
