@@ -20,14 +20,14 @@ pnpm workspace:
 
 ## Commands
 
-**`packages/vue` needs a built `vunor`.** Its dev server, tests, type-check and build import `vunor/theme` and `vunor/palette` from `packages/vunor/dist`. Run `pnpm -F vunor build` after a fresh clone and after each theme change.
+**`packages/vue` needs a built `vunor`.** Its dev server, tests, type-check and build import `vunor/theme` and `vunor/palette` from `packages/vunor/dist`. Run `pnpm -F vunor build` after a fresh clone and after each theme change (`pnpm test` in `packages/vue` does it itself).
 
 From the repository root:
 
 ```bash
 pnpm dev      # Build vunor, then watch it and start the component preview app (packages/vue)
 pnpm build    # Build all packages, vunor first
-pnpm test     # Build vunor, then run the tests of all packages
+pnpm test     # Run the tests of all packages
 ```
 
 In either package:

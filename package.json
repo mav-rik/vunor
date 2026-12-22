@@ -7,7 +7,7 @@
   "main": "index.js",
   "scripts": {
     "build": "pnpm -r build",
-    "test": "pnpm -F vunor build && pnpm -r test",
+    "test": "pnpm -r test",
     "pub": "pnpm -F @vunor/vue pub && pnpm -F vunor pub",
     "dev": "pnpm -F vunor build && pnpm --parallel -F vunor -F @vunor/vue dev",
     "release": "node ./scripts/release.js patch",
