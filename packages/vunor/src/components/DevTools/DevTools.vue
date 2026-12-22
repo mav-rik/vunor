@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, watch } from 'vue'
+import { colorToRgbWithOpacity, generatePalette, MIN_LIGHT_END } from 'vunor/palette'
 
-import { generatePalette, MIN_LIGHT_END } from '../../theme/palitra'
-import { colorToRgbWithOpacity } from '../../theme/rules/palette'
 import { VuButton } from '../Button'
 import { VuCard, VuCardHeader, VuCardInner } from '../Card'
 import VuCheckbox from '../Checkbox/Checkbox.vue'
 import VuSlider from '../Slider/Slider.vue'
 import VuTabs from '../Tabs/Tabs.vue'
 
-import type { TVunorPaletteColor, TVunorPaletteOptions } from '../../theme'
+import type { TVunorPaletteColor, TVunorPaletteOptions } from 'vunor/theme'
 
 function debounce<T extends (...args: unknown[]) => unknown>(
   func: T,

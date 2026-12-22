@@ -7,6 +7,7 @@
     "src/vite.ts",
     "src/nuxt.ts",
     "src/theme.ts",
+    "src/palette.ts",
     "src/utils.ts",
     "src/vunor.ts",
     "src/theme/**/*.ts",
@@ -24,6 +25,7 @@
     "paths": {
       "@nuxt/kit": ["./node_modules/@nuxt/kit"],
       "vunor": ["./src/vunor"],
+      "vunor/palette": ["./src/palette"],
       "vunor/utils": ["./src/utils"]
     }
   }

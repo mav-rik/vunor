@@ -9,6 +9,8 @@
 
     "paths": {
       "vunor": ["./src/vunor"],
+      "vunor/palette": ["./src/palette"],
+      "vunor/theme": ["./src/theme"],
       "vunor/utils": ["./src/utils"]
     }
   }

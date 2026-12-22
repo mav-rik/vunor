@@ -24,6 +24,10 @@
       "types": "./dist/theme.d.mts",
       "import": "./dist/theme.mjs"
     },
+    "./palette": {
+      "types": "./dist/palette.d.mts",
+      "import": "./dist/palette.mjs"
+    },
     "./utils": {
       "types": "./dist/utils.d.mts",
       "import": "./dist/utils.mjs"

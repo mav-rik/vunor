@@ -26,7 +26,15 @@ const PKG_ROOT = path.resolve(__dirname, '..')
 const pkgJson = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8'))
 const componentEntries: Record<string, string> = {}
 
-const knownTsExports = new Set(['.', './package.json', './theme', './utils', './vite', './nuxt'])
+const knownTsExports = new Set([
+  '.',
+  './package.json',
+  './theme',
+  './palette',
+  './utils',
+  './vite',
+  './nuxt',
+])
 for (const exportPath of Object.keys(pkgJson.exports as Record<string, unknown>)) {
   if (knownTsExports.has(exportPath)) {
     continue
@@ -100,6 +108,7 @@ const cleanup = await scan({
   ],
   resolve: {
     alias: {
+      'vunor/palette': path.resolve(PKG_ROOT, 'src/palette'),
       'vunor/utils': path.resolve(PKG_ROOT, 'src/utils'),
       'vunor': path.resolve(PKG_ROOT, 'src/vunor'),
     },

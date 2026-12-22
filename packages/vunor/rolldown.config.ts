@@ -18,7 +18,15 @@ const componentsDir = path.join(__dirname, 'src', 'components')
 const pkgJson = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'))
 const vueEntries: Record<string, string> = {}
 
-const knownTsExports = new Set(['.', './package.json', './theme', './utils', './vite', './nuxt'])
+const knownTsExports = new Set([
+  '.',
+  './package.json',
+  './theme',
+  './palette',
+  './utils',
+  './vite',
+  './nuxt',
+])
 for (const exportPath of Object.keys(pkgJson.exports as Record<string, unknown>)) {
   if (knownTsExports.has(exportPath)) {
     continue
@@ -90,12 +98,14 @@ const sharedExternal = [
   '@nuxt/kit',
   '@nuxt/schema',
   'vunor',
+  'vunor/palette',
   'vunor/utils',
   /^@internationalized\//,
 ] satisfies Array<string | RegExp>
 
 const sharedResolve = {
   alias: {
+    'vunor/palette': path.resolve(__dirname, 'src/palette'),
     'vunor/utils': path.resolve(__dirname, 'src/utils'),
     'vunor': path.resolve(__dirname, 'src/vunor'),
   },
@@ -105,6 +115,7 @@ const sharedResolve = {
 const tsConfig = defineConfig({
   input: {
     theme: 'src/theme.ts',
+    palette: 'src/palette.ts',
     vite: 'src/vite.ts',
     nuxt: 'src/nuxt.ts',
     utils: 'src/utils.ts',
@@ -114,6 +125,8 @@ const tsConfig = defineConfig({
     dir: 'dist',
     format: 'esm',
     entryFileNames: '[name].mjs',
+    // .mjs, so a chunk's declarations are named .d.mts like those of the entries
+    chunkFileNames: '[name]-[hash].mjs',
   },
   // rolldown reads build-time constants from `transform.define` (a top-level `define` is
   // ignored and leaves the identifier unresolved in dist)

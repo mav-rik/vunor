@@ -32,7 +32,15 @@ try {
 
 // Step 2: Read package.json exports to find component entries
 const pkgJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
-const knownTsExports = new Set(['.', './package.json', './theme', './utils', './vite', './nuxt'])
+const knownTsExports = new Set([
+  '.',
+  './package.json',
+  './theme',
+  './palette',
+  './utils',
+  './vite',
+  './nuxt',
+])
 
 // Cache for resolved local .d.ts file contents (keyed by absolute path)
 const resolvedCache = new Map()
