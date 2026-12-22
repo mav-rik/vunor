@@ -1200,6 +1200,12 @@ describe('text-current-hl', () => {
     ['a strong brand colour (#471aec)', BRAND],
     ['the lowest lightEnd (0.975)', endAt(0.975)],
     ['a warm paper page at the lowest lightEnd', paper({ lightEnd: 0.975 })],
+    ['the deepest lightDepth', { palette: { layerPalette: { lightDepth: 0.105 } } }],
+    [
+      'the documented deeper dark layers',
+      { palette: { layerPalette: { luminance: { light: 0.36 }, lightDepth: 0.08 } } },
+    ],
+    ['a warm paper page at the deepest lightDepth', paper({ lightEnd: 1, lightDepth: 0.105 })],
   ])('reaches 4.5:1 on every layer in both modes with %s', async (_, opts) => {
     const colors = await themeColors(opts)
     for (const name of PALETTE) {
@@ -1387,6 +1393,55 @@ describe('layerPalette.lightEnd', () => {
   it.each([0.97, 1.01, Number.NaN])('rejects %s', end => {
     expect(() => presetVunor(endAt(end))).toThrow(/lightEnd must be from 0\.975 to 1/)
   })
+})
+
+/** Only these `layerPalette` settings. */
+const depths = (layerPalette: TVunorPaletteOptions['layerPalette']): TOpts => ({
+  palette: { layerPalette },
+})
+
+describe('layerPalette.lightDepth', () => {
+  const DEEP_DARK = { luminance: { light: 0.36 } }
+
+  it('changes the dark layers alone', () => {
+    const before = generatePalette().colors as Record<string, string>
+    const after = generatePalette({ layerPalette: { ...DEEP_DARK, lightDepth: 0.08 } })
+      .colors as Record<string, string>
+    const moved = Object.keys(before).filter(key => before[key] !== after[key])
+    expect(moved).toContain('neutral-dark-4')
+    expect(moved.filter(key => !/-dark-[1-4]$/.test(key))).toEqual([])
+  })
+
+  it('left unset, the light layers are as deep as the dark ones and the options hold nothing more', async () => {
+    const light4 = async (opts?: TOpts) => {
+      const colors = await themeColors(opts)
+      return colors['neutral-light-4']
+    }
+    const deep = await light4(depths({ luminance: { light: 0.34 } }))
+    expect(deep).toBe(await light4(depths({ lightDepth: 0.1 })))
+    expect(deep).not.toBe(await light4())
+    expect(generatePalette().opts.layerPalette).not.toHaveProperty('lightDepth')
+  })
+
+  it.each([
+    [1, 0.106],
+    [0.975, 0.081],
+    [1, -0.01],
+    [1, Number.NaN],
+  ])(
+    'rejects a depth that breaks accent text: lightEnd %s, lightDepth %s',
+    (lightEnd, lightDepth) => {
+      expect(() => presetVunor(depths({ lightEnd, lightDepth }))).toThrow(
+        /lightDepth must be from 0/
+      )
+    }
+  )
+})
+
+it('generatePalette leaves the options it is given as they are', () => {
+  const given = { colors: { primary: '#471aec' } }
+  generatePalette(given)
+  expect(given).toEqual({ colors: { primary: '#471aec' } })
 })
 
 // `layers.reverseDark` / `reverseLight` flip `layer-N`; `surface-0..4` and

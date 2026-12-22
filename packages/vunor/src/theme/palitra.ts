@@ -207,7 +207,8 @@ export interface TVunorLayerPaletteAdvanced {
 
   /**
    * Luminance range of the dark-mode layers (`dark-0` to `dark-4`). The
-   * light-mode layers span the same width, ending at {@link lightEnd}.
+   * light-mode layers span the same width, ending at {@link lightEnd}, unless
+   * {@link lightDepth} sets theirs.
    */
   luminance?: {
     /**
@@ -237,6 +238,17 @@ export interface TVunorLayerPaletteAdvanced {
    * @default 1
    */
   lightEnd?: number
+
+  /**
+   * Luminance range of the light-mode layers, `light-0` down to `light-4`: set
+   * it to change the depth of the dark-mode layers alone.
+   *
+   * From `0` to `lightEnd - 0.895`, or the preset throws: deeper, accent text on
+   * `light-4` drops below WCAG AA (see {@link lightEnd}).
+   *
+   * @default the dark-mode layers' range (`luminance.light - luminance.dark`)
+   */
+  lightDepth?: number
 
   /**
    * Saturation added at the dark/light ends of the layer ramp (`dark-0`,
@@ -426,23 +438,33 @@ const defaultOpts: Required<TVunorPaletteOptions & { colors: TVunorPaletteColor 
 /** Lowest `layerPalette.lightEnd` (at 0.97 a warm `neutral`'s 700s already miss AA on `light-4`). */
 export const MIN_LIGHT_END = 0.975
 
+/** Lowest luminance of `light-4` an explicit `layerPalette.lightDepth` may reach. */
+const MIN_LIGHT_4 = 0.895
+
 export function generatePalette(_opts?: TVunorPaletteOptions) {
   // transform _opts.colors to TPaletteColor (in case if it is strings)
-  const _colors = _opts?.colors || ({} as Record<string, TVunorPaletteColor>)
-  for (const key of Object.keys(_colors)) {
-    const col = _opts?.colors?.[key as 'primary']
-    if (typeof col === 'string') {
-      _colors[key as 'primary'] = { color: col }
-    }
-  }
+  const _colors = Object.fromEntries(
+    Object.entries(_opts?.colors ?? {}).map(([key, col]) => [
+      key,
+      typeof col === 'string' ? { color: col } : col,
+    ])
+  )
   const opts = defu({ ..._opts, colors: _colors }, defaultOpts) as typeof defaultOpts
-  // The default lives here, not in `defaultOpts`: the resolved options are
-  // serialized into the generated CSS, and an unset `lightEnd` adds nothing to it.
+  // The defaults of `lightEnd` and `lightDepth` live here, not in `defaultOpts`: the resolved
+  // options are serialized into the generated CSS, and an unset one adds nothing to it.
   const lightEnd = opts.layerPalette.lightEnd ?? 1
   if (!(lightEnd >= MIN_LIGHT_END && lightEnd <= 1)) {
     throw new Error(
       `[vunor] palette.layerPalette.lightEnd must be from ${MIN_LIGHT_END} to 1 (got ${lightEnd}): ` +
         `below ${MIN_LIGHT_END}, accent text on the light layers falls under WCAG AA (4.5:1)`
+    )
+  }
+  const { lightDepth } = opts.layerPalette
+  const maxLightDepth = Number((lightEnd - MIN_LIGHT_4).toFixed(6))
+  if (lightDepth !== undefined && !(lightDepth >= 0 && lightDepth <= maxLightDepth)) {
+    throw new Error(
+      `[vunor] palette.layerPalette.lightDepth must be from 0 to ${maxLightDepth} with lightEnd ` +
+        `${lightEnd} (got ${lightDepth}): deeper, accent text on light-4 falls under WCAG AA (4.5:1)`
     )
   }
 
@@ -466,8 +488,11 @@ export function generatePalette(_opts?: TVunorPaletteOptions) {
 
   // light bg
   bgOptions.suffixes = ['light-0', 'light-1', 'light-2', 'light-3', 'light-4'].toReversed()
-  const depth = lumLight - lumDark
-  bgOptions.luminance = { dark: lightEnd - depth, light: lightEnd, useMiddle: false }
+  bgOptions.luminance = {
+    dark: lightEnd - (lightDepth ?? lumLight - lumDark),
+    light: lightEnd,
+    useMiddle: false,
+  }
   const lights = palitra(
     multiplySaturation(opts.colors, opts.layerPalette.desaturate),
     bgOptions

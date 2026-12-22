@@ -85,6 +85,7 @@ palette: {
     desaturate: 0.2,     // pre-desaturate before generating layers
     luminance: { dark: 0.24, light: 0.32 },  // dark-mode layers: dark-0 .. dark-4
     lightEnd: 1,         // luminance of light-0, the light-mode page (0.975-1)
+    lightDepth: 0.08,    // depth of the light-mode layers; unset: as deep as the dark ones
     saturate: { dark: 0, light: 0 },        // added at the ends of the layer ramp
   },
 }
@@ -92,7 +93,7 @@ palette: {
 
 To tint surfaces, tune `layerPalette`, not only `colors`: the layers (`layer-*`, `surface-0..4`, `c8-chrome`, popups) come from each seed colour through `layerPalette` alone, while a colour's own `saturate` / `vivid` shape its 50–900 scale. Raise `desaturate` (e.g. `0.5`) for a stronger tint, lower it toward `0` for grey layers. The ends of the layer ramp keep the palette's tint like the middle steps; `layerPalette: { saturate: { dark: -0.2, light: -0.2 } }` turns the ends grey (dark-mode `layer-0` neutral grey whatever the palette).
 
-Layer colours come from this config only: each scope's layer ramp is computed from its seed colour and shaped by `layersDepth`, `darkest` and `layerPalette`. In dark mode the ramp climbs from `darkest` by `layersDepth`; in light mode it descends by the same depth from `layerPalette.lightEnd`, the luminance of `light-0` (default `1`: a white page). For an off-white "paper" page, give the page scope (`neutral`) a warm seed and end the light ramp below white:
+Layer colours come from this config only: each scope's layer ramp is computed from its seed colour and shaped by `layersDepth`, `darkest` and `layerPalette`. In dark mode the ramp climbs from `darkest` by `layersDepth`; in light mode it descends by the same depth from `layerPalette.lightEnd`, the luminance of `light-0` (default `1`: a white page). `layerPalette.lightDepth` gives the light layers a depth of their own, so `layerPalette: { luminance: { light: 0.36 }, lightDepth: 0.08 }` deepens the dark layers alone. For an off-white "paper" page, give the page scope (`neutral`) a warm seed and end the light ramp below white:
 
 ```ts
 palette: {

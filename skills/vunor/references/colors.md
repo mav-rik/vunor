@@ -145,7 +145,7 @@ Use them to express **depth**, not z-index. `layer-0` is the outermost surface (
 </body>
 ```
 
-Adjust the brightness step between consecutive layers via `palette.layersDepth` (default `0.08` — 8% of luminance per layer; bumping to `0.12` gives more contrast). See [theme.md](theme.md).
+Adjust the brightness step between consecutive layers via `palette.layersDepth` (default `0.08` — 8% of luminance per layer; bumping to `0.12` gives more contrast). `palette.layerPalette.lightDepth` sets the light-mode layers apart from the dark ones. See [theme.md](theme.md).
 
 If you want layer-0 to be the deepest instead of lightest in either mode:
 
