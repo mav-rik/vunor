@@ -1,7 +1,6 @@
 import { defu } from 'defu'
 import { presetWind, toArray } from 'unocss'
 
-import { componentClasses } from './generated/component-classes'
 import { getPaletteShortcuts } from './palitra'
 import { vunorPreflights } from './preflights'
 import { rules } from './rules'
@@ -12,47 +11,8 @@ import { round } from './utils/round'
 import type { TVunorPaletteOptions } from './palitra'
 import type { TVunorTheme } from './theme'
 import type { TVunorUnoPresetOpts } from './types'
-import type {
-  Extractor,
-  Postprocessor,
-  Preset,
-  PresetFactory,
-  StaticShortcut,
-  Variant,
-} from 'unocss'
+import type { Postprocessor, Preset, PresetFactory, StaticShortcut, Variant } from 'unocss'
 import type { Theme } from 'unocss/preset-mini'
-
-function createVunorExtractor(): Extractor {
-  return {
-    name: 'vunor-component-classes',
-    order: -1,
-    extract({ code }) {
-      const matched = new Set<string>()
-
-      // Match direct imports: import X from 'vunor/Button'
-      for (const [, name] of code.matchAll(/['"]vunor\/(\w+)['"]/g)) {
-        if (componentClasses[name]) {
-          for (const cls of componentClasses[name]) {
-            matched.add(cls)
-          }
-        }
-      }
-
-      // Match template tags: <VuButton, <VuInput, etc.
-      for (const [, name] of code.matchAll(/<Vu(\w+)/g)) {
-        if (componentClasses[name]) {
-          for (const cls of componentClasses[name]) {
-            matched.add(cls)
-          }
-        }
-      }
-
-      if (matched.size > 0) {
-        return matched
-      }
-    },
-  }
-}
 
 function k(n: number, base = 1) {
   return base * Math.sqrt(1.618) ** n
@@ -218,7 +178,6 @@ export const presetVunor: PresetFactory<
     variants: [disabledSoftLiteral, ...(wind.variants ?? [])],
     postprocess: [...toArray(wind.postprocess), singleImportant],
     shortcuts: [...paletteShortcuts, [DISABLED_SOFT_LITERAL, DISABLED_SOFT]],
-    extractors: [createVunorExtractor()],
     layers: {
       preflights: 0,
       shortcuts: 1,

@@ -44,5 +44,3 @@ export function vunorShortcuts(
   }
   return result
 }
-
-export { componentClasses, getComponentClasses } from './theme/generated/component-classes'

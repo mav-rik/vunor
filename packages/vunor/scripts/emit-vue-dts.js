@@ -40,6 +40,7 @@ const knownTsExports = new Set([
   './utils',
   './vite',
   './nuxt',
+  './preset',
 ])
 
 // Cache for resolved local .d.ts file contents (keyed by absolute path)

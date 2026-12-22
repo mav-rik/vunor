@@ -8,6 +8,8 @@
     "src/nuxt.ts",
     "src/theme.ts",
     "src/palette.ts",
+    "src/preset.ts",
+    "src/generated/**/*.ts",
     "src/utils.ts",
     "src/vunor.ts",
     "src/theme/**/*.ts",

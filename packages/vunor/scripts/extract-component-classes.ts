@@ -5,19 +5,7 @@ import vue from '@vitejs/plugin-vue'
 import { scan } from 'rolldown/experimental'
 import { createGenerator } from 'unocss'
 
-import { presetVunor } from '../src/theme/preset-vunor'
-import { rawVunorShortcuts } from '../src/theme/shortcuts/raw'
-import { mergeVunorShortcuts, toClassString } from '../src/theme/utils/shortcut-obj'
-
-// Inlined to avoid importing src/theme.ts, which re-exports the generated
-// component-classes file this script produces.
-function vunorShortcuts() {
-  const merged = mergeVunorShortcuts(rawVunorShortcuts)
-  for (const [key, val] of Object.entries(merged)) {
-    merged[key] = toClassString(val)
-  }
-  return merged as Record<string, string>
-}
+import { presetVunor, vunorShortcuts } from '../src/theme'
 
 const __dirname = import.meta.dirname
 const PKG_ROOT = path.resolve(__dirname, '..')
@@ -34,6 +22,7 @@ const knownTsExports = new Set([
   './utils',
   './vite',
   './nuxt',
+  './preset',
 ])
 for (const exportPath of Object.keys(pkgJson.exports as Record<string, unknown>)) {
   if (knownTsExports.has(exportPath)) {
@@ -200,7 +189,7 @@ for (const name of Object.keys(componentEntries)) {
 }
 
 // Step 5: Write generated file
-const outputDir = path.join(PKG_ROOT, 'src', 'theme', 'generated')
+const outputDir = path.join(PKG_ROOT, 'src', 'generated')
 fs.mkdirSync(outputDir, { recursive: true })
 
 const lines = [

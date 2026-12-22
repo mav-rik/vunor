@@ -40,6 +40,10 @@
       "types": "./dist/nuxt.d.mts",
       "import": "./dist/nuxt.mjs"
     },
+    "./preset": {
+      "types": "./dist/preset.d.mts",
+      "import": "./dist/preset.mjs"
+    },
     "./AppLayout": {
       "types": "./dist/AppLayout.d.mts",
       "import": "./dist/AppLayout.mjs"

@@ -26,6 +26,7 @@ const knownTsExports = new Set([
   './utils',
   './vite',
   './nuxt',
+  './preset',
 ])
 for (const exportPath of Object.keys(pkgJson.exports as Record<string, unknown>)) {
   if (knownTsExports.has(exportPath)) {
@@ -118,6 +119,7 @@ const tsConfig = defineConfig({
     palette: 'src/palette.ts',
     vite: 'src/vite.ts',
     nuxt: 'src/nuxt.ts',
+    preset: 'src/preset.ts',
     utils: 'src/utils.ts',
     vunor: 'src/vunor.ts',
   },

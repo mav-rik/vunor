@@ -1,7 +1,8 @@
 import { defineConfig } from 'unocss'
+import { presetVunorVue } from 'vunor/preset'
 import { presetVunor, vunorShortcuts } from 'vunor/theme'
 
 export default defineConfig({
-  presets: [presetVunor()],
+  presets: [presetVunor(), presetVunorVue()],
   shortcuts: [vunorShortcuts()],
 })
