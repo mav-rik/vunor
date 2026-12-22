@@ -1,6 +1,6 @@
-import { defineShortcuts } from '../../theme/utils/define-sc'
-import { whenEnabled } from '../../theme/utils/disabled'
-import { whenHover } from '../../theme/utils/hover'
+import { defineShortcuts } from '../../utils/define-sc'
+import { whenEnabled } from '../../utils/disabled'
+import { whenHover } from '../../utils/hover'
 
 export const sliderShortcuts = defineShortcuts({
   'slider': {

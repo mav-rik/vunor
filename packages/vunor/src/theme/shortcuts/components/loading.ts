@@ -1,4 +1,4 @@
-import { defineShortcuts } from '../../theme/utils/define-sc'
+import { defineShortcuts } from '../../utils/define-sc'
 
 export const loadingShortcuts = defineShortcuts({
   'loading-indicator': 'cursor-wait',

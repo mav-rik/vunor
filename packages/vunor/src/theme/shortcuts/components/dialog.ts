@@ -1,5 +1,5 @@
-import { defineShortcuts } from '../../theme/utils/define-sc'
-import { whenHover } from '../../theme/utils/hover'
+import { defineShortcuts } from '../../utils/define-sc'
+import { whenHover } from '../../utils/hover'
 
 export const dialogShortcuts = defineShortcuts({
   'dialog-overlay': {

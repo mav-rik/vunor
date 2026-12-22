@@ -1,6 +1,6 @@
-import { shortcuts as sc } from '../../components/shortcuts'
 import { btn } from './btn'
 import { c8 } from './c8'
+import { shortcuts as sc } from './components'
 import { disabledSoft, popupCard, press } from './extras'
 import { i8 } from './i8'
 import { menu } from './menu'

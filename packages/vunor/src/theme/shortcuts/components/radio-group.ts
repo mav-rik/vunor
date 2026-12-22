@@ -1,5 +1,5 @@
-import { defineShortcuts } from '../../theme/utils/define-sc'
-import { whenEnabled } from '../../theme/utils/disabled'
+import { defineShortcuts } from '../../utils/define-sc'
+import { whenEnabled } from '../../utils/disabled'
 
 export const radioShortcuts = defineShortcuts({
   'rb-container': {

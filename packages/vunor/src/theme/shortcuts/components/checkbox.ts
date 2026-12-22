@@ -1,5 +1,5 @@
-import { defineShortcuts } from '../../theme/utils/define-sc'
-import { whenDisabled, whenEnabled } from '../../theme/utils/disabled'
+import { defineShortcuts } from '../../utils/define-sc'
+import { whenDisabled, whenEnabled } from '../../utils/disabled'
 
 export const checkboxShortcuts = defineShortcuts({
   'checkbox-root': {

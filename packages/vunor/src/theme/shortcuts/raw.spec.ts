@@ -3,12 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { mergeVunorShortcuts } from '../utils/shortcut-obj'
 import { rawVunorShortcuts } from './raw'
 
-// scripts/extract-component-classes.ts and src/theme.ts both feed this list
-// into the same merge pipeline. The original bug — fixed by extracting raw.ts
-// — was that btn / menu / popupCard / disabledSoft were missing from the
-// script's local copy, so their classes never reached componentClasses. This
-// test guards the invariant directly: every documented public primitive must
-// be reachable from rawVunorShortcuts.
+// The one list behind vunorShortcuts() and the component class map: the public
+// primitives plus the component shortcuts (./components). A primitive missing
+// here (btn / menu / popupCard / disabledSoft once were, in a second copy of the
+// list) never reaches componentClasses. This test guards the invariant directly:
+// every documented public primitive must be reachable from rawVunorShortcuts.
 describe('rawVunorShortcuts', () => {
   const merged = mergeVunorShortcuts(rawVunorShortcuts)
 

@@ -1,6 +1,6 @@
-import { defineShortcuts } from '../../theme/utils/define-sc'
-import { whenEnabled } from '../../theme/utils/disabled'
-import { whenHoverIdle } from '../../theme/utils/hover'
+import { defineShortcuts } from '../../utils/define-sc'
+import { whenEnabled } from '../../utils/disabled'
+import { whenHoverIdle } from '../../utils/hover'
 
 export const calendarShortcuts = defineShortcuts({
   'calendar-root': 'inline-block',
