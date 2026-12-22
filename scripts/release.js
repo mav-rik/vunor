@@ -1,5 +1,5 @@
 import { execSync } from 'child_process'
-import { readFileSync } from 'fs'
+import { readdirSync, readFileSync } from 'fs'
 
 // Bump with --no-git-tag-version and commit/tag ourselves after sync, so the tag lands on the
 // commit that carries the new version in every package.json. The tag is annotated because
@@ -24,9 +24,12 @@ run(`pnpm version ${bump} --no-git-tag-version`)
 run('node ./scripts/sync')
 
 const version = versionOf('package.json')
-if (versionOf('packages/vunor/package.json') !== version) {
-  console.error(`packages/vunor/package.json was not synced to ${version}`)
-  process.exit(1)
+for (const dir of readdirSync('packages', { withFileTypes: true }).filter(d => d.isDirectory())) {
+  const file = `packages/${dir.name}/package.json`
+  if (versionOf(file) !== version) {
+    console.error(`${file} was not synced to ${version}`)
+    process.exit(1)
+  }
 }
 
 run('pnpm run build')

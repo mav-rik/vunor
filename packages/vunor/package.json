@@ -26,12 +26,13 @@
     }
   },
   "scripts": {
+    "dev": "rolldown -c -w",
     "lint": "oxlint",
     "fmt": "oxfmt .",
     "fmt:check": "oxfmt --check .",
     "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "pnpm clean && rolldown -c && pnpm test:dist",
-    "pub": "npm publish --access public",
+    "pub": "pnpm publish --access public --no-git-checks",
     "type-check": "tsc",
     "test": "vitest run",
     "test:dist": "vitest run --config vitest.dist.config.ts"

@@ -185,9 +185,9 @@
     "emit-vue-dts": "node scripts/emit-vue-dts.js",
     "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "pnpm clean && pnpm gen-exports && pnpm extract-classes && rolldown -c && pnpm emit-vue-dts && pnpm test:dist",
-    "pub": "npm publish --access public",
+    "pub": "pnpm publish --access public --no-git-checks",
     "type-check": "vue-tsc --build --force",
-    "test": "vitest run && playwright test",
+    "test": "pnpm extract-classes && vitest run && playwright test",
     "test:dist": "vitest run --config vitest.dist.config.ts",
     "test:e2e": "playwright test"
   },
