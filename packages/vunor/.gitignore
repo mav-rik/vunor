@@ -29,5 +29,3 @@ coverage
 
 *.tsbuildinfo
 
-# Auto-generated
-src/generated/

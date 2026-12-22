@@ -2,9 +2,9 @@
 import { ref } from 'vue'
 
 // Test direct imports
-import VuButton from 'vunor/Button'
-import VuInput from 'vunor/Input'
-import VuCard from 'vunor/Card'
+import VuButton from '@vunor/vue/Button'
+import VuInput from '@vunor/vue/Input'
+import VuCard from '@vunor/vue/Card'
 
 const name = ref('')
 </script>

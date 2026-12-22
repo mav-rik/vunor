@@ -7,6 +7,7 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@vunor/vue": "workspace:*",
     "reka-ui": "^2.9.6",
     "vue": "^3.5.47",
     "vunor": "workspace:*"

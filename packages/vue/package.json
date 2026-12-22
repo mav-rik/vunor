@@ -1,0 +1,242 @@
+{
+  "name": "@vunor/vue",
+  "version": "0.5.8",
+  "homepage": "https://github.com/mav-rik/vunor#readme",
+  "license": "MIT",
+  "author": "Artem Maltsev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mav-rik/vunor.git",
+    "directory": "packages/vue"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json",
+    "./utils": {
+      "types": "./dist/utils.d.mts",
+      "import": "./dist/utils.mjs"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.mts",
+      "import": "./dist/vite.mjs"
+    },
+    "./nuxt": {
+      "types": "./dist/nuxt.d.mts",
+      "import": "./dist/nuxt.mjs"
+    },
+    "./preset": {
+      "types": "./dist/preset.d.mts",
+      "import": "./dist/preset.mjs"
+    },
+    "./AppLayout": {
+      "types": "./dist/AppLayout.d.mts",
+      "import": "./dist/AppLayout.mjs"
+    },
+    "./AppToasts": {
+      "types": "./dist/AppToasts.d.mts",
+      "import": "./dist/AppToasts.mjs"
+    },
+    "./Button": {
+      "types": "./dist/Button.d.mts",
+      "import": "./dist/Button.mjs"
+    },
+    "./ButtonBase": {
+      "types": "./dist/ButtonBase.d.mts",
+      "import": "./dist/ButtonBase.mjs"
+    },
+    "./Calendar": {
+      "types": "./dist/Calendar.d.mts",
+      "import": "./dist/Calendar.mjs"
+    },
+    "./Card": {
+      "types": "./dist/Card.d.mts",
+      "import": "./dist/Card.mjs"
+    },
+    "./CardHeader": {
+      "types": "./dist/CardHeader.d.mts",
+      "import": "./dist/CardHeader.mjs"
+    },
+    "./CardInner": {
+      "types": "./dist/CardInner.d.mts",
+      "import": "./dist/CardInner.mjs"
+    },
+    "./Checkbox": {
+      "types": "./dist/Checkbox.d.mts",
+      "import": "./dist/Checkbox.mjs"
+    },
+    "./Combobox": {
+      "types": "./dist/Combobox.d.mts",
+      "import": "./dist/Combobox.mjs"
+    },
+    "./DatePicker": {
+      "types": "./dist/DatePicker.d.mts",
+      "import": "./dist/DatePicker.mjs"
+    },
+    "./DatePickerBase": {
+      "types": "./dist/DatePickerBase.d.mts",
+      "import": "./dist/DatePickerBase.mjs"
+    },
+    "./DatePickerInner": {
+      "types": "./dist/DatePickerInner.d.mts",
+      "import": "./dist/DatePickerInner.mjs"
+    },
+    "./DatePickerPopup": {
+      "types": "./dist/DatePickerPopup.d.mts",
+      "import": "./dist/DatePickerPopup.mjs"
+    },
+    "./DevTools": {
+      "types": "./dist/DevTools.d.mts",
+      "import": "./dist/DevTools.mjs"
+    },
+    "./DelayedSwitch": {
+      "types": "./dist/DelayedSwitch.d.mts",
+      "import": "./dist/DelayedSwitch.mjs"
+    },
+    "./Dialog": {
+      "types": "./dist/Dialog.d.mts",
+      "import": "./dist/Dialog.mjs"
+    },
+    "./Icon": {
+      "types": "./dist/Icon.d.mts",
+      "import": "./dist/Icon.mjs"
+    },
+    "./Input": {
+      "types": "./dist/Input.d.mts",
+      "import": "./dist/Input.mjs"
+    },
+    "./InputBase": {
+      "types": "./dist/InputBase.d.mts",
+      "import": "./dist/InputBase.mjs"
+    },
+    "./Label": {
+      "types": "./dist/Label.d.mts",
+      "import": "./dist/Label.mjs"
+    },
+    "./InnerLoading": {
+      "types": "./dist/InnerLoading.d.mts",
+      "import": "./dist/InnerLoading.mjs"
+    },
+    "./LoadingIndicator": {
+      "types": "./dist/LoadingIndicator.d.mts",
+      "import": "./dist/LoadingIndicator.mjs"
+    },
+    "./Menu": {
+      "types": "./dist/Menu.d.mts",
+      "import": "./dist/Menu.mjs"
+    },
+    "./MenuItem": {
+      "types": "./dist/MenuItem.d.mts",
+      "import": "./dist/MenuItem.mjs"
+    },
+    "./OverflowContainer": {
+      "types": "./dist/OverflowContainer.d.mts",
+      "import": "./dist/OverflowContainer.mjs"
+    },
+    "./Pagination": {
+      "types": "./dist/Pagination.d.mts",
+      "import": "./dist/Pagination.mjs"
+    },
+    "./Popover": {
+      "types": "./dist/Popover.d.mts",
+      "import": "./dist/Popover.mjs"
+    },
+    "./ProgressBar": {
+      "types": "./dist/ProgressBar.d.mts",
+      "import": "./dist/ProgressBar.mjs"
+    },
+    "./RadioGroup": {
+      "types": "./dist/RadioGroup.d.mts",
+      "import": "./dist/RadioGroup.mjs"
+    },
+    "./Select": {
+      "types": "./dist/Select.d.mts",
+      "import": "./dist/Select.mjs"
+    },
+    "./SelectBase": {
+      "types": "./dist/SelectBase.d.mts",
+      "import": "./dist/SelectBase.mjs"
+    },
+    "./Slider": {
+      "types": "./dist/Slider.d.mts",
+      "import": "./dist/Slider.mjs"
+    },
+    "./Tabs": {
+      "types": "./dist/Tabs.d.mts",
+      "import": "./dist/Tabs.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build-with-checks": "run-p type-check \"build {@}\" --",
+    "preview": "vite preview",
+    "lint": "oxlint",
+    "fmt": "oxfmt .",
+    "fmt:check": "oxfmt --check .",
+    "gen-exports": "node scripts/gen-exports.js",
+    "extract-classes": "tsx scripts/extract-component-classes.ts",
+    "emit-vue-dts": "node scripts/emit-vue-dts.js",
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "pnpm clean && pnpm gen-exports && pnpm extract-classes && rolldown -c && pnpm emit-vue-dts && pnpm test:dist",
+    "pub": "npm publish --access public",
+    "type-check": "vue-tsc --build --force",
+    "test": "vitest run && playwright test",
+    "test:dist": "vitest run --config vitest.dist.config.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@internationalized/date": "^3.12.1"
+  },
+  "devDependencies": {
+    "@iconify/utils": "^3.1.0",
+    "@nuxt/kit": "^4.7.1",
+    "@nuxt/schema": "^4.7.1",
+    "@playwright/test": "^1.59.1",
+    "@types/node": "^25.6.0",
+    "@unocss/preset-icons": "^66.6.8",
+    "@unocss/preset-wind": "^66.6.8",
+    "@unocss/reset": "^66.6.8",
+    "@vitejs/plugin-vue": "^6.0.6",
+    "@vue/tsconfig": "^0.9.1",
+    "@vueuse/core": "^14.2.1",
+    "happy-dom": "^21.0.4",
+    "reka-ui": "^2.9.6",
+    "rolldown": "1.0.0-rc.16",
+    "rolldown-plugin-dts": "^0.23.2",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "unocss": "^66.6.8",
+    "unocss-preset-scrollbar": "^4.0.0",
+    "unplugin-auto-import": "^21.0.0",
+    "unplugin-vue-components": "^32.0.0",
+    "vite": "^8.4.1",
+    "vitest": "^4.1.12",
+    "vue": "^3.5.47",
+    "vue-router": "^5.0.4",
+    "vue-tsc": "^3.2.6",
+    "vunor": "workspace:*"
+  },
+  "peerDependencies": {
+    "@nuxt/kit": ">=3.0.0",
+    "@nuxt/schema": ">=3.0.0",
+    "reka-ui": "^2.8.0",
+    "unocss": "^66.2.1",
+    "vue": "^3.5.0",
+    "vunor": "workspace:^"
+  },
+  "peerDependenciesMeta": {
+    "@nuxt/kit": {
+      "optional": true
+    },
+    "@nuxt/schema": {
+      "optional": true
+    }
+  }
+}
