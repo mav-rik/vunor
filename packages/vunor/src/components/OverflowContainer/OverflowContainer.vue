@@ -62,6 +62,10 @@ async function fit(i?: number) {
     hiddenCount.value =
       typeof i === 'number' ? i : Math.max(0, props.items.length - (props.maxVisible ?? 999))
     await nextTick()
+    if (!root.value) {
+      // unmounted meanwhile
+      return
+    }
 
     const rootWidth = root.value.$el.getBoundingClientRect().width
     if (rootWidth === 0) {
@@ -90,6 +94,9 @@ async function fit(i?: number) {
             additional = 2
           }
           await nextTick()
+          if (!root.value) {
+            return
+          }
           break
         }
       }

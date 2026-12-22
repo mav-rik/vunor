@@ -191,7 +191,10 @@ watch(isOpen, () => {
   } else {
     closing.value = true
     setTimeout(() => {
-      internalOpen.value = false
+      // not when opened again meanwhile
+      if (!isOpen.value) {
+        internalOpen.value = false
+      }
     }, 150)
   }
 })

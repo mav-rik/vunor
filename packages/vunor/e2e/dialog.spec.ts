@@ -34,6 +34,17 @@ test.describe('Dialog Component', () => {
     await expect(dialog).not.toBeVisible()
   })
 
+  test('reopened while it closes, it stays open', async ({ page }) => {
+    const open = page.locator('main button', { hasText: 'Open Basic Dialog' })
+    await open.click()
+    const dialog = page.getByRole('dialog')
+    await dialog.locator('.dialog-close').click()
+    // the closing dialog still covers the page
+    await open.evaluate((button: HTMLButtonElement) => button.click())
+    await page.waitForTimeout(400)
+    await expect(dialog).toBeVisible()
+  })
+
   test('footer buttons are rendered', async ({ page }) => {
     await page.locator('main button', { hasText: 'Open Basic Dialog' }).click()
     const dialog = page.getByRole('dialog')

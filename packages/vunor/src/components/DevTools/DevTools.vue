@@ -69,6 +69,8 @@ interface TLayerState {
   lumDark: [number]
   lumLight: [number]
   lightEnd: [number]
+  /** As configured: no slider of its own. */
+  lightDepth?: number
   saturateDark: [number]
   saturateLight: [number]
   vividDark: [number]
@@ -125,6 +127,7 @@ function buildOpts(): TVunorPaletteOptions {
       flatness: l.flatness[0],
       luminance: { dark: l.lumDark[0], light: l.lumLight[0] },
       lightEnd: l.lightEnd[0],
+      lightDepth: l.lightDepth,
       saturate: { dark: l.saturateDark[0], light: l.saturateLight[0] },
       vivid: { dark: l.vividDark[0], light: l.vividLight[0] },
     },
@@ -238,6 +241,7 @@ function buildLayer(p: TPalette): TLayerState {
     lumDark: [l.luminance?.dark ?? p.darkest],
     lumLight: [l.luminance?.light ?? p.darkest + p.layersDepth],
     lightEnd: [l.lightEnd ?? 1],
+    lightDepth: l.lightDepth,
     saturateDark: [l.saturate?.dark ?? 0],
     saturateLight: [l.saturate?.light ?? 0],
     vividDark: [l.vivid?.dark ?? 0],
