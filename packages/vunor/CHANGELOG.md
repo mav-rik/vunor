@@ -1,5 +1,53 @@
 # Changelog
 
+## 0.6.0
+
+### Breaking
+
+**The Vue components are now in the package [`@vunor/vue`](https://github.com/mav-rik/vunor/tree/main/packages/vue#readme).** `vunor` contains the UnoCSS theme only. The components themselves have not changed.
+
+**If your app uses the components**, make these three changes:
+
+1. Install the new package next to `vunor`, both at 0.6: `pnpm add @vunor/vue@^0.6.0 vunor@^0.6.0`.
+2. Add `presetVunorVue()` to `uno.config.ts`. **If you miss this step, nothing fails, but the components lose part of their CSS.**
+
+   ```ts
+   import { presetVunorVue } from '@vunor/vue/preset'
+   import { defineConfig } from 'unocss'
+   import { presetVunor, vunorShortcuts } from 'vunor/theme'
+
+   export default defineConfig({
+     presets: [presetVunor(), presetVunorVue()],
+     shortcuts: [vunorShortcuts()],
+   })
+   ```
+
+3. Change the imports. Tags in templates (`<VuButton>`) stay as they are.
+
+   | 0.5                                                           | 0.6                                     |
+   | ------------------------------------------------------------- | --------------------------------------- |
+   | `vunor` (`useAppToasts`, `useCardPI`, `useInputPi`, …)        | `@vunor/vue`                            |
+   | `vunor/Button` and every other component                      | `@vunor/vue/Button`, …                  |
+   | `vunor/utils`                                                 | `@vunor/vue/utils`                      |
+   | `vunor/vite`                                                  | `@vunor/vue/vite`                       |
+   | `vunor/nuxt` (the `vunor` options key in `nuxt.config` stays) | `@vunor/vue/nuxt`                       |
+   | `componentClasses`, `getComponentClasses` from `vunor/theme`  | the same names from `@vunor/vue/preset` |
+   | everything else from `vunor/theme`                            | `vunor/theme`, no change                |
+
+   If your Vite config names `vunor` (for example in `ssr.noExternal`), add `@vunor/vue` there.
+
+**If your app uses only the theme**, change the version range of `vunor` to `^0.6.0`. Nothing else changes.
+
+Also in `vunor`:
+
+- `componentClasses` and `getComponentClasses` are no longer exported from `vunor/theme`; they are in `@vunor/vue/preset`.
+- There is no root export: `import … from 'vunor'` does not resolve.
+- `vue`, `reka-ui`, `@nuxt/kit` and `@nuxt/schema` are no longer peer dependencies. The only one left is `unocss`.
+
+### Added
+
+- `vunor/palette`: `generatePalette`, `colorToRgbWithOpacity` and `MIN_LIGHT_END`, the palette calculation without UnoCSS. It also runs in the browser.
+
 ## 0.5.4
 
 ### Fixed

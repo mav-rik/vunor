@@ -4,38 +4,61 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Vunor is a Vue 3 UI component library built on UnoCSS. It provides a custom UnoCSS preset (`presetVunor`), typed shortcut objects, a palette generation engine, and reusable Vue 3 components. Supports Vue 3 + Vite and Nuxt 3.
+Vunor is a design system in two npm packages:
+
+- `vunor`: the UnoCSS theme. A preset (`presetVunor`), typed shortcut objects and a palette engine. Framework-neutral: its only peer is `unocss`, and nothing in it may import Vue, Reka UI or `@vunor/vue`.
+- `@vunor/vue`: Vue 3 components, composables, a Vite resolver, a Nuxt module and `presetVunorVue`. It has `vunor` as a peer.
 
 ## Repository Structure
 
-pnpm workspace monorepo with a single publishable package at `packages/vunor/`. All development happens there.
+pnpm workspace:
+
+- `packages/vunor/`: the theme. `src/theme.ts` and `src/palette.ts` are the entries. All shortcuts live here, those of the components too (`src/theme/shortcuts/components/`)
+- `packages/vue/`: the components (`src/components/`), the preview app (`src/App.vue`, `src/previews/`) and the e2e tests (`e2e/`)
+- `explorations/test-imports/`: a small app that uses both packages as a consumer would; `pnpm -r build` builds it
+- `skills/vunor/`: the agent skill for both packages
 
 ## Commands
 
-All commands run from `packages/vunor/`:
+**`packages/vue` needs a built `vunor`.** Its dev server, tests, type-check and build import `vunor/theme` and `vunor/palette` from `packages/vunor/dist`. Run `pnpm -F vunor build` after a fresh clone and after each theme change.
+
+From the repository root:
 
 ```bash
-pnpm dev              # Start dev server (component preview app, Vite)
-pnpm build            # Build library to dist/ (Rolldown + rolldown-plugin-dts)
-pnpm type-check       # vue-tsc --build --force
-pnpm lint             # oxlint
-pnpm fmt              # oxfmt (format all files)
-pnpm fmt:check        # oxfmt --check (CI check)
+pnpm dev      # Build vunor, then watch it and start the component preview app (packages/vue)
+pnpm build    # Build all packages, vunor first
+pnpm test     # Build vunor, then run the tests of all packages
 ```
 
-Tests (`pnpm test` runs vitest **and** playwright — run vitest directly for the unit half):
+In either package:
 
 ```bash
-pnpm exec vitest run                                    # Run all unit tests
-pnpm exec vitest run src/theme/utils/shortcut-obj.spec.ts  # Run a single test file
-pnpm exec vitest                                        # Watch mode
+pnpm build        # Build to dist/, then run test:dist
+pnpm type-check   # vunor: tsc, vue: vue-tsc --build --force
+pnpm test:dist    # Check the built package in dist/
+pnpm lint         # oxlint
+pnpm fmt          # oxfmt (format all files)
+pnpm fmt:check    # oxfmt --check
 ```
 
-Root-level release workflow:
+Tests: `pnpm test` runs vitest in `packages/vunor`, and vitest **and** playwright in `packages/vue`. To run the unit tests alone:
 
 ```bash
-pnpm release    # test → version bump → sync → build → release commit + tag → git push --follow-tags → publish
+pnpm exec vitest run                                       # All unit tests of the package
+pnpm exec vitest run src/theme/utils/shortcut-obj.spec.ts  # A single file (packages/vunor)
+pnpm exec vitest                                           # Watch mode
 ```
+
+In `packages/vue`, run `pnpm extract-classes` once before vitest: `src/preset.spec.ts` needs the generated class map (see below).
+
+Release, from the root. Both packages always get the same version:
+
+```bash
+pnpm release          # patch: test → version bump → sync → build → release commit + tag → git push --follow-tags → publish
+pnpm release:minor    # the same with a minor bump
+```
+
+The packages are published with `pnpm publish`: npm would leave the `workspace:` range of `@vunor/vue`'s `vunor` peer in the published package.
 
 ## Architecture
 
@@ -58,7 +81,7 @@ defineShortcuts({
 })
 ```
 
-`toUnoShortcut()` flattens these to UnoCSS strings. `mergeVunorShortcuts()` merges arrays with priority (later wins). Defined in `src/theme/utils/`.
+`toUnoShortcut()` flattens these to UnoCSS strings. `mergeVunorShortcuts()` merges arrays with priority (later wins). Defined in `packages/vunor/src/theme/utils/`.
 
 ### Color Scope System
 
@@ -70,9 +93,17 @@ Custom UnoCSS rules enable color scoping without hardcoded values:
 
 Semantic palette colors: `primary`, `secondary`, `good`, `warn`, `error`, `grey`, `neutral`.
 
+### Component Class Map
+
+UnoCSS does not scan compiled components in `node_modules`, so `@vunor/vue` ships a map from each component to its classes:
+
+- `packages/vue/scripts/extract-component-classes.ts` (`pnpm extract-classes`, part of `build` and `test`) writes it to `packages/vue/src/generated/component-classes.ts`. The file is git-ignored: do not edit it.
+- It runs `presetVunor()` with `vunorShortcuts()` over the `.vue` files of each component and the components it uses.
+- `presetVunorVue()` (`packages/vue/src/preset.ts`) is a UnoCSS preset with one extractor: a `<VuName` tag or a `'@vunor/vue/Name'` import adds the classes of that component. Consumers must add it next to `presetVunor()`.
+
 ### Provide/Inject (PI) Pattern
 
-Typed parent-child communication via `useProvideInject` helper (`src/components/utils/provide-inject.ts`):
+Typed parent-child communication via `useProvideInject` helper (`packages/vue/src/components/utils/provide-inject.ts`):
 
 ```typescript
 // Parent: useInputPi().provide()
@@ -85,8 +116,8 @@ Each component folder with a `pi.ts` file defines its own PI composable.
 
 - All components use `Vu` prefix in templates: `<VuButton>`, `<VuInput>`, `<VuCard>`
 - Source files omit prefix: `Button.vue`, `Input.vue`
-- `VunorVueResolver` (from `vunor/vite`) maps `VuButton` → `import from 'vunor/Button.vue'`
-- Nuxt module (`vunor/nuxt`) auto-registers all `Vu*` components
+- `VunorVueResolver` (from `@vunor/vue/vite`) maps `VuButton` → the default export of `@vunor/vue/Button`
+- Nuxt module (`@vunor/vue/nuxt`) auto-registers all `Vu*` components
 - Reka UI `<Primitive>` is used as the polymorphic base element in components
 
 ### Typography & Sizing
@@ -97,16 +128,23 @@ Each component folder with a `pi.ts` file defines its own PI composable.
 
 ### Package Exports
 
-Five JS entry points plus individual `.vue` component files:
-- `vunor` — PI composables
-- `vunor/theme` — UnoCSS preset, shortcuts, palette
-- `vunor/utils` — `mergeCssClasses`, `useProvideInject`
-- `vunor/vite` — `VunorVueResolver`
-- `vunor/nuxt` — Nuxt 3 module
+`vunor` (no root export):
+- `vunor/theme` — UnoCSS preset, shortcuts, variant keys, option types
+- `vunor/palette` — `generatePalette`, `colorToRgbWithOpacity`, `MIN_LIGHT_END`. Browser-safe: nothing in it may import `unocss` at runtime. `VuDevTools` uses it
+
+`@vunor/vue`:
+- `@vunor/vue` — `useAppToasts`, PI composables, input composables
+- `@vunor/vue/{Name}` — one entry per component
+- `@vunor/vue/preset` — `presetVunorVue`, `componentClasses`, `getComponentClasses`
+- `@vunor/vue/utils` — `mergeCssClasses`, `useProvideInject`
+- `@vunor/vue/vite` — `VunorVueResolver`
+- `@vunor/vue/nuxt` — Nuxt module
+
+`pnpm gen-exports` (part of `build`) adds an export for each new `.vue` file under `src/components/`. For a new export that is not a component, also add it to `knownTsExports` in `rolldown.config.ts`, `scripts/extract-component-classes.ts` and `scripts/emit-vue-dts.js`.
 
 ## E2E Testing (Playwright)
 
-E2E tests live in `packages/vunor/e2e/` and run against the dev preview app.
+E2E tests live in `packages/vue/e2e/` and run against the dev preview app. Run them from `packages/vue/`, with `vunor` built.
 
 ```bash
 pnpm test:e2e                              # Run all e2e tests
@@ -114,11 +152,11 @@ pnpm exec playwright test e2e/input.spec.ts  # Run a single file
 pnpm exec playwright test --ui              # Interactive debug mode
 ```
 
-Config: `packages/vunor/playwright.config.ts` — Chromium only, auto-starts dev server on port 5179.
+Config: `packages/vue/playwright.config.ts` — Chromium only, auto-starts dev server on port 5179.
 
 ### Dev App Navigation
 
-The preview app (`src/App.vue`) has **no URL routes**. Views are switched by clicking sidebar menu items (a `VuMenu` backed by Reka UI `ComboboxRoot`). The `navigateTo()` helper in `e2e/utils.ts` handles this:
+The preview app (`packages/vue/src/App.vue`) has **no URL routes**. Views are switched by clicking sidebar menu items (a `VuMenu` backed by Reka UI `ComboboxRoot`). The `navigateTo()` helper in `e2e/utils.ts` handles this:
 
 ```ts
 await navigateTo(page, 'Inputs') // clicks the sidebar menu item

@@ -543,10 +543,12 @@ export default defineConfig({
 
 ## Inspecting the live theme
 
-Vunor ships a built-in `<VuDevTools>` component that lets you tune the palette options interactively (saturation, vividness, flatness, layersDepth, lightest/darkest) and copy the resulting config. Drop it into a dev-only route:
+`@vunor/vue` has a `<VuDevTools>` panel to try palette options (seed colors, saturation, vividness, flatness, layersDepth, lightest/darkest) on the running page. It works with the Vite dev server only and does not export a config: copy the values you like into `presetVunor({ palette })`.
 
 ```vue
-<VuDevTools v-if="$dev" />
+<VuDevTools />
 ```
+
+To compute a palette in your own code, use `generatePalette()` from `vunor/palette`: it takes the same `palette` options and returns `{ colors }` with keys such as `primary-500`.
 
 The preset also embeds the active `paletteOpts` JSON into a sentinel preflight (`__vunor_palette_options { background-image: url("data:…base64,…") }`) so external tooling can read the resolved configuration.

@@ -4,6 +4,8 @@ Every custom UnoCSS rule registered by `presetVunor()`, with patterns, generated
 
 For semantic-class usage (which classes to combine for which result), see [colors.md](colors.md), [typography.md](typography.md), [cards.md](cards.md), [shortcuts.md](shortcuts.md).
 
+Everything here is in `vunor`. `<Vu…>` tags in examples need `@vunor/vue`.
+
 ## Categories
 
 1. **Palette rules** — color scoping, current-color system, scope-direct painting, icon utilities.

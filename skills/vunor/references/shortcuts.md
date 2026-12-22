@@ -2,6 +2,8 @@
 
 The shortcut object system that powers every Vunor component, the `c8-*` (clickable) and `i8-*` (input) systems, and how to extend or override either from your own code.
 
+All shortcuts are in `vunor`, also those of the `@vunor/vue` components (`btn`, `card`, `dialog-*`, `checkbox-*`, `toast-root`, …): use them on your own elements, or override them here to restyle the components. `<Vu…>` tags in examples need `@vunor/vue`.
+
 ## Why shortcut objects
 
 UnoCSS shortcuts are flat strings. That works for two-line cases but quickly becomes unreadable when a component needs base classes plus hover, focus-visible, dark, disabled, data-state, and parent-selector variants — which is everything a real component needs.

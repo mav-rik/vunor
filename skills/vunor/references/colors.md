@@ -2,6 +2,8 @@
 
 The semantic class system: `scope-*`, `layer-0..4`, `surface-0..900`, `current-*`, and how light/dark mode resolves automatically.
 
+Everything here is in `vunor` and works on plain elements. `<Vu…>` tags in examples need `@vunor/vue`.
+
 ## Concepts
 
 A scope is a palette context. When you set `scope-primary` on an element, every descendant has the primary palette available as CSS variables — `--scope-color-50` through `--scope-color-900`, `--scope-light-0..4`, `--scope-dark-0..4`, and `--current-hl`. Anything that paints with these variables (layers, surfaces, `bg-current`, `c8-filled`, `i8-filled`, etc.) automatically uses primary.

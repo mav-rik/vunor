@@ -1,5 +1,51 @@
 # Changelog
 
+## 0.6.0
+
+### Breaking
+
+**The Vue components are now in the package [`@vunor/vue`](https://github.com/mav-rik/vunor/tree/main/packages/vue#readme).** `vunor` contains the UnoCSS theme only. The components themselves have not changed.
+
+**If your app uses the components**, make these three changes:
+
+1. Install the new package next to `vunor`, both at 0.6: `pnpm add @vunor/vue@^0.6.0 vunor@^0.6.0`.
+2. Add `presetVunorVue()` to `uno.config.ts`. **If you miss this step, nothing fails, but the components lose part of their CSS.**
+
+   ```ts
+   import { presetVunorVue } from '@vunor/vue/preset'
+   import { defineConfig } from 'unocss'
+   import { presetVunor, vunorShortcuts } from 'vunor/theme'
+
+   export default defineConfig({
+     presets: [presetVunor(), presetVunorVue()],
+     shortcuts: [vunorShortcuts()],
+   })
+   ```
+
+3. Change the imports. Tags in templates (`<VuButton>`) stay as they are.
+
+   | 0.5                                                           | 0.6                                     |
+   | ------------------------------------------------------------- | --------------------------------------- |
+   | `vunor` (`useAppToasts`, `useCardPI`, `useInputPi`, …)        | `@vunor/vue`                            |
+   | `vunor/Button` and every other component                      | `@vunor/vue/Button`, …                  |
+   | `vunor/utils`                                                 | `@vunor/vue/utils`                      |
+   | `vunor/vite`                                                  | `@vunor/vue/vite`                       |
+   | `vunor/nuxt` (the `vunor` options key in `nuxt.config` stays) | `@vunor/vue/nuxt`                       |
+   | `componentClasses`, `getComponentClasses` from `vunor/theme`  | the same names from `@vunor/vue/preset` |
+   | everything else from `vunor/theme`                            | `vunor/theme`, no change                |
+
+   If your Vite config names `vunor` (for example in `ssr.noExternal`), add `@vunor/vue` there.
+
+**If your app uses only the theme**, change the version range of `vunor` to `^0.6.0`. Nothing else changes.
+
+### Added
+
+- `@vunor/vue/preset`: `presetVunorVue()`, the UnoCSS preset that adds the classes of the components you use, with `componentClasses` and `getComponentClasses` (they were in `vunor/theme`).
+
+---
+
+The entries below are from `vunor`, which contained the components before 0.6.0: their import paths are the old ones, and "the README" is the README of `vunor`.
+
 ## 0.5.4
 
 ### Fixed
@@ -21,7 +67,7 @@
   - `replaceShortcut(value)` works on a variant key too: it drops the earlier classes under the key and adds its own, `{ 'c8-filled': { [whenEnabled]: { 'active:': replaceShortcut('current-bg-scope-color-900') } } }` (it had no effect there);
   - classes are appended after the earlier ones, as before; the generated shortcuts of an app that only appends do not change.
 
-  A key path covers nested variants too (`'dark:': ''` also drops `dark:hover:…`), and a map composed with `mergeVunorShortcuts` keeps the clear or replacement: see [Clearing or Replacing One Variant](./README.md#clearing-or-replacing-one-variant).
+  A key path covers nested variants too (`'dark:': ''` also drops `dark:hover:…`), and a map composed with `mergeVunorShortcuts` keeps the clear or replacement: see [Clearing or Replacing One Variant](https://github.com/mav-rik/vunor/blob/main/packages/vunor/README.md#clearing-or-replacing-one-variant).
 
 - `toUnoShortcut` splits a value on any whitespace and skips empty values: a newline between classes no longer leaves the next class without its variant prefix, and an empty value or a double space no longer emits the bare prefix. An `undefined` value adds nothing (it threw in `toUnoShortcut` and removed the key in a merge).
 

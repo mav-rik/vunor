@@ -1,12 +1,12 @@
 # Components — Vunor
 
-Non-form components: layout, action, feedback, utility. For form components see [forms.md](forms.md). For card-specific guidance see [cards.md](cards.md). All components use the `Vu` prefix in templates.
+Non-form components of `@vunor/vue`: layout, action, feedback, utility. The app needs `@vunor/vue` and `presetVunorVue()`: see [setup.md](setup.md). For form components see [forms.md](forms.md). For card-specific guidance see [cards.md](cards.md). All components use the `Vu` prefix in templates.
 
 ## Conventions
 
 - All interactive components wrap **Reka UI** primitives — full keyboard navigation and ARIA out of the box.
 - Polymorphic via `as` / `asChild` props (Reka UI `<Primitive>`).
-- Auto-imported when `VunorVueResolver` (Vite) or `vunor/nuxt` module is configured. Manual import: `import VuButton from 'vunor/Button'`.
+- Auto-imported when `VunorVueResolver` (Vite) or the `@vunor/vue/nuxt` module is configured. Manual import: `import VuButton from '@vunor/vue/Button'`.
 - Styling is done through CSS classes. To restyle, override the underlying shortcut via `vunorShortcuts(overrides)` — see [shortcuts.md](shortcuts.md).
 - State uses `aria-disabled`, `aria-pressed`, `aria-selected`, `data-state="checked|unchecked|indeterminate"`, `data-active`, `data-highlighted`, **not** the HTML `disabled` attribute or `:checked` pseudo-class. Selectors and overrides must use the data/aria attributes.
 
@@ -14,18 +14,18 @@ Non-form components: layout, action, feedback, utility. For form components see 
 
 ### `<VuAppLayout>`
 
-App shell with header, sidebar (left/right), main, footer slots. Sets `--app-max-w`, `--app-header-h`, `--app-footer-h`, `--app-left-w`, `--app-right-w`.
+App shell with header, left/right side panels and main content. Sets `--app-max-w`, `--app-header-h`, `--app-footer-h`, `--app-left-w`, `--app-right-w`.
 
 | Prop | Default | Effect |
 |------|---------|--------|
 | `maxW` | `'90rem'` | Max width of the inner content rails |
-| `header` / `footer` / `left` / `right` | `false` | Mount the corresponding slot |
-| `headerH` / `footerH` | `'3rem'` | Heights when slot mounted |
+| `header` / `left` / `right` | `false` | Give the region its height / width (`header` also mounts it) |
+| `headerH` | `'3rem'` | Header height |
 | `leftW` / `rightW` | `'14rem'` | Side panel widths |
-| `headerClass` / `footerClass` / `leftClass` / `rightClass` / `mainClass` | — | Class on each region wrapper |
+| `headerClass` / `leftClass` / `rightClass` / `mainClass` | — | Class on each region wrapper |
 | `scrollTopOnChangeView` | `false` | Auto-scroll main to top when its child swaps |
 
-Slots: `header`, `footer`, `left`, `right`, `default` (main content).
+Slots: `header`, `left`, `right`, `default` (main content). There is no `footer` slot: do not set the `footer` prop, put a footer inside the main content.
 
 ```html
 <VuAppLayout header left>
@@ -49,12 +49,12 @@ Modal dialog built on Reka UI Dialog. Portals to `<body>`.
 |------|---------|--------|
 | `open` | — | v-model for open state |
 | `defaultOpen` | `false` | Initial open state |
-| `modal` | `true` | Modal behavior (blocks underneath, focus trap) |
+| `modal` | `false` | Show the backdrop (`dialog-overlay`). The dialog traps focus and blocks the page either way |
 | `title` | — | Header title |
 | `level` | `'h4'` | Typography level for the title (also drives card spacing) |
-| `rounded` | `true` | Apply rounded corners |
-| `closeButton` | `true` | Show the X button |
-| `footerButtons` | — | `Array<string \| { id, label, class? }>` for built-in footer |
+| `rounded` | `false` | Apply rounded corners |
+| `closeButton` | `false` | Show the X button (in the header) |
+| `footerButtons` | — | `Array<string \| { label, icon?, class?, closeDialog? }>`. The strings `'cancel'` / `'close'` and buttons with `closeDialog` close the dialog |
 | `focusFirstSelector` | `'input'` | CSS selector for initial focus |
 
 Emits: `footer-click` (label, event), `footer-click-<label>` (event; the label lower-cased with spaces removed, e.g. `Save Draft` → `footer-click-savedraft`), `update:open`.
@@ -62,7 +62,8 @@ Slots: `header`, `title`, `default`, `footer`.
 CSS classes: `dialog-overlay`, `dialog-card`, `dialog-header`, `dialog-title`, `dialog-close`, `dialog-footer`.
 
 ```html
-<VuDialog v-model:open="show" title="Confirm" :footer-buttons="['cancel', { id: 'ok', label: 'OK', class: 'scope-primary c8-filled' }]"
+<VuDialog v-model:open="show" title="Confirm" modal rounded close-button
+          :footer-buttons="['cancel', { label: 'OK', class: 'scope-primary c8-filled' }]"
           @footer-click-ok="confirm">
   <p>Are you sure?</p>
 </VuDialog>
@@ -79,7 +80,7 @@ Reka UI Tabs with Vunor styling.
 | `defaultValue` | — | Initial active tab |
 | `activationMode` | `'automatic'` | `automatic` activates on focus, `manual` only on click |
 | `orientation` | `'horizontal'` | or `'vertical'` |
-| `indicator` | `true` | Show animated active indicator |
+| `indicator` | `false` | Show animated active indicator |
 | `noContent` | `false` | Hide content panels (use externally) |
 | `tabGrow` | `false` | Tabs fill available width |
 | `tabClass` | `'c8-flat'` | Class for each tab trigger |
@@ -143,7 +144,7 @@ Searchable menu / command palette built on Reka UI Combobox. Always-open when us
 | `emptyText` | string | Text when no items match |
 | `modelValue` | any | v-model for selected value |
 
-Slots: `empty`, `item`.
+Slots: `empty`.
 
 ```html
 <VuMenu v-model="route" :items="[
@@ -161,7 +162,11 @@ The underlying `menu-item` (and `menu-root`) shortcuts are **public-composable**
 
 ### `<VuPagination>`
 
-Page navigation. Pass current page and total via props (see component types). Uses `c8-flat` for page links.
+Page navigation. `v-model` is the current page, `total` the number of items, `items-per-page` defaults to 10; `show-arrows`, `show-edges` and `sibling-count` change what is shown. Uses `c8-flat` for page links.
+
+```html
+<VuPagination v-model="page" :total="240" :items-per-page="20" show-arrows />
+```
 
 ## Feedback
 
@@ -176,14 +181,23 @@ Reka UI Toast viewport. Place once at the app root (typically inside `<VuAppLayo
 </VuAppLayout>
 ```
 
-Trigger toasts via the helper exposed in `vunor/AppToasts/app-toasts` (re-exported from `vunor`).
+Create toasts from anywhere with `useAppToasts()`:
+
+```ts
+import { useAppToasts } from '@vunor/vue'
+
+const { create } = useAppToasts()
+const close = create({ title: 'Saved', message: 'Your changes are saved.', duration: 5000 })
+```
+
+`create` returns a function that closes the toast. Optional: `icon`, `class`, and `actions: [{ text, action }]`, which replaces the default "Dismiss" button.
 
 ### `<VuProgressBar>`
 
-Progress indicator. Pass `value` (0–100). Class `progress-bar` is the bar; the wrapper takes layout classes.
+Progress indicator. Pass `model-value` from 0 to `max` (default `100`). Class `progress-bar` is the bar; the wrapper takes layout classes.
 
 ```html
-<VuProgressBar :value="percent" class="w-full" />
+<VuProgressBar :model-value="percent" class="w-full" />
 ```
 
 ### `<VuLoadingIndicator>`
@@ -228,7 +242,14 @@ Form label component. Used internally by `<VuInput>` for stack-label mode; reuse
 
 ### `<VuOverflowContainer>`
 
-Container that handles overflow with scroll indicators. Useful for horizontal toolbars / tab strips.
+Row that shows as many of its `items` as fit. Slots: `default` (`{ item }`, one visible item) and `overflow` (`{ count, items }`, the hidden rest). Useful for toolbars and chip lists.
+
+```html
+<VuOverflowContainer :items="tags">
+  <template #default="{ item }"><span class="px-$s">{{ item }}</span></template>
+  <template #overflow="{ count }">+{{ count }}</template>
+</VuOverflowContainer>
+```
 
 ### `<VuCalendar>`
 
@@ -238,11 +259,17 @@ CSS classes: `calendar-root`, `calendar-header`, `calendar-month-grid`, `calenda
 
 ### `<VuDevTools>`
 
-Floating panel that lets you tune the palette interactively (saturation, vividness, flatness, layersDepth, lightest/darkest, surfaces) and copy the resulting `presetVunor` config. Drop into a dev-only route.
+Floating panel to try palette settings (seed colors, saturation, vividness, flatness, layersDepth, lightest/darkest) on the running page. It reads the preset's palette from the Vite dev server's stylesheet, so it renders nothing in a production build. It does not export a config: copy the values you like into `presetVunor({ palette })`.
 
 ### `<VuDelayedSwitch>`
 
-Renders one of two slots after a configurable delay. Useful for "show loading after 200ms" patterns.
+Passes `value` (boolean) to its default slot as `on`, delayed by `delayOn` (default `0` ms) and `delayOff` (default `200` ms). Use it to keep a `v-if` dialog mounted until its closing animation ends:
+
+```html
+<VuDelayedSwitch :value="show" v-slot="{ on }">
+  <VuDialog v-if="on" v-model:open="show" title="Details" modal>…</VuDialog>
+</VuDelayedSwitch>
+```
 
 ## Common patterns
 
@@ -268,10 +295,10 @@ Renders one of two slots after a configurable delay. Useful for "show loading af
 ### Confirm dialog with footer buttons
 
 ```html
-<VuDialog v-model:open="show" title="Delete item?"
+<VuDialog v-model:open="show" title="Delete item?" modal rounded
           :footer-buttons="[
             'cancel',
-            { id: 'delete', label: 'Delete', class: 'scope-error c8-filled' },
+            { label: 'Delete', class: 'scope-error c8-filled' },
           ]"
           @footer-click-delete="onDelete">
   <p class="text-mb-0">This action cannot be undone.</p>

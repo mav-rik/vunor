@@ -1,23 +1,28 @@
 # Setup — Vunor
 
-Installation, project wiring for Vue 3 + Vite and Nuxt 3, package exports, and `presetVunor()` option summary.
+Installation of `vunor` (theme) and `@vunor/vue` (components), wiring for Vite and Nuxt, package exports, and `presetVunor()` option summary.
 
 ## Install
 
 ```bash
-pnpm add vunor vue unocss reka-ui
+# theme only, any framework
+pnpm add vunor unocss
+
+# with the Vue components
+pnpm add @vunor/vue vunor vue unocss reka-ui
 ```
 
-| Peer dependency             | Range     | Required                                   |
-| --------------------------- | --------- | ------------------------------------------ |
-| `vue`                       | `^3.5.0`  | yes                                        |
-| `unocss`                    | `^66.2.1` | yes                                        |
-| `reka-ui`                   | `^2.8.0`  | yes                                        |
-| `@nuxt/kit`, `@nuxt/schema` | `>=3`     | only for `vunor/nuxt` (Nuxt provides them) |
+| Peer dependency             | Range           | Of                      | Required                                        |
+| --------------------------- | --------------- | ----------------------- | ----------------------------------------------- |
+| `unocss`                    | `^66.2.1`       | `vunor`, `@vunor/vue`   | yes                                             |
+| `vunor`                     | the same version | `@vunor/vue`           | yes                                             |
+| `vue`                       | `^3.5.0`        | `@vunor/vue`            | yes                                             |
+| `reka-ui`                   | `^2.8.0`        | `@vunor/vue`            | yes                                             |
+| `@nuxt/kit`, `@nuxt/schema` | `>=3`           | `@vunor/vue`            | only for `@vunor/vue/nuxt` (Nuxt provides them) |
 
 The app provides the peers, so it has one copy of each (npm and pnpm install missing peers automatically). `vue-router` is not a dependency: `<VuButton :to>` renders through the `RouterLink` the app registers with `app.use(router)`.
 
-> **SSR: pin a single Vue version workspace-wide.** Vunor and `reka-ui` declare `vue` as a peer. pnpm is happy to satisfy a peer with a Vue minor different from the one your consumer app pins — and the two copies produce different VNode proxies. Under SSR (`createSSRApp`) the mismatch surfaces as a cryptic proxy crash like `'set' on proxy: trap returned falsish for property 'style'` — the message never names Vue, so the diagnosis is the slow part. Pin once in your root `package.json`:
+> **SSR: pin a single Vue version workspace-wide.** `@vunor/vue` and `reka-ui` declare `vue` as a peer. pnpm is happy to satisfy a peer with a Vue minor different from the one your consumer app pins — and the two copies produce different VNode proxies. Under SSR (`createSSRApp`) the mismatch surfaces as a cryptic proxy crash like `'set' on proxy: trap returned falsish for property 'style'` — the message never names Vue, so the diagnosis is the slow part. Pin once in your root `package.json`:
 >
 > ```json
 > {
@@ -34,13 +39,23 @@ The app provides the peers, so it has one copy of each (npm and pnpm install mis
 >
 > (`$vue` resolves to whatever the consumer pins in `dependencies`.) SPA builds often tolerate the dual-copy state because VNodes don't cross a serialization boundary, but reactivity can still break across instances — pin once regardless of SPA vs SSR.
 
+## Theme only
+
+`uno.config.ts` as below without `presetVunorVue()`, the `UnoCSS()` Vite plugin (or another UnoCSS integration), and `import 'virtual:uno.css'` in the entry file. Nothing else.
+
 ## Vue 3 + Vite
+
+```bash
+pnpm add @unocss/reset
+pnpm add -D unplugin-vue-components
+```
 
 Three files. Each does one job:
 
-### `uno.config.ts` — register the preset and shortcuts
+### `uno.config.ts` — register the presets and shortcuts
 
 ```ts
+import { presetVunorVue } from '@vunor/vue/preset'
 import { defineConfig } from 'unocss'
 import { presetVunor, vunorShortcuts } from 'vunor/theme'
 
@@ -50,6 +65,7 @@ export default defineConfig({
       // optional palette tuning — see references/theme.md
       palette: { colors: { primary: '#6B4EFF' } },
     }),
+    presetVunorVue(), // required with the components
   ],
   shortcuts: [vunorShortcuts()],   // register Vunor's component shortcuts
 })
@@ -57,15 +73,24 @@ export default defineConfig({
 
 `vunorShortcuts()` returns a flat `Record<string, string>` of every Vunor shortcut (c8, i8, btn, card, dialog, etc.) merged and stringified. Pass an override object to customize: `vunorShortcuts(myOverrides)` — see [shortcuts.md](shortcuts.md).
 
-No `safelist` needed. `presetVunor` ships an extractor that scans templates for `<VuButton>`, `<VuInput>`, etc. and adds the matching component classes automatically.
+`presetVunorVue()` adds the CSS classes of the components the app uses, because UnoCSS does not scan the compiled components.
+
+| # | Rule |
+|---|------|
+| 1 | Without `presetVunorVue()` there is no error: the components render with part of their CSS missing. Check it first when components look unstyled. |
+| 2 | It finds a component by its tag `<VuButton` or by its import path `'@vunor/vue/Button'` (any local name). The kebab-case tag `<vu-button>` is **not** found. |
+| 3 | It sees only files UnoCSS scans: `.vue`, `.jsx`, `.tsx`, `.html`, … by default, **not** `.ts` / `.js`. |
+| 4 | For a component used in another way (registered globally in `main.ts` under your own name, resolved from a string): `safelist: getComponentClasses('Button', 'Card')`, from `@vunor/vue/preset`. |
+| 5 | It does not add icons. See [Default icons](#default-icons). |
 
 ### `vite.config.ts` — auto-import `<VuFoo>` components
 
 ```ts
 import vue from '@vitejs/plugin-vue'
+import { defineConfig } from 'vite'
 import UnoCSS from 'unocss/vite'
 import Components from 'unplugin-vue-components/vite'
-import { VunorVueResolver } from 'vunor/vite'
+import { VunorVueResolver } from '@vunor/vue/vite'
 
 export default defineConfig({
   plugins: [
@@ -76,12 +101,12 @@ export default defineConfig({
 })
 ```
 
-`VunorVueResolver` maps `<VuButton>` in templates → `import { default as VuButton } from 'vunor/Button'`. Without it, components must be imported manually:
+`VunorVueResolver` maps `<VuButton>` in templates → `import VuButton from '@vunor/vue/Button'`. Without it, components must be imported manually:
 
 ```ts
-import VuButton from 'vunor/Button'
-import VuCard from 'vunor/Card'
-import VuInput from 'vunor/Input'
+import VuButton from '@vunor/vue/Button'
+import VuCard from '@vunor/vue/Card'
+import VuInput from '@vunor/vue/Input'
 ```
 
 ### `main.ts` — load reset and UnoCSS virtual stylesheet
@@ -95,13 +120,15 @@ import App from './App.vue'
 createApp(App).mount('#app')
 ```
 
-## Nuxt 3
+## Nuxt
+
+Install `@unocss/nuxt` too.
 
 ```ts
 // nuxt.config.ts
 export default defineNuxtConfig({
-  modules: ['vunor/nuxt', '@unocss/nuxt'],
-  // unocss preset/shortcut config still goes in uno.config.ts
+  modules: ['@vunor/vue/nuxt', '@unocss/nuxt'],
+  // uno.config.ts is the same as with Vite, presetVunorVue() included
 })
 
 // To restrict which Vu* components get registered:
@@ -110,18 +137,54 @@ export default defineNuxtConfig({
 //   vunor: { components: false }
 ```
 
-The Nuxt module auto-registers every `Vu*` component globally.
+The Nuxt module auto-registers every `Vu*` component.
+
+## Default icons
+
+Icon props (`icon`, `iconPrepend`, …) take any UnoCSS icon class; this needs `presetIcons()` from `unocss` and an icon set such as `@iconify-json/mdi`. Some components also render icons of their own under classes that start with `i--`. The package does not ship them: without a mapping those icons (dropdown arrows, the checkbox mark, the dialog X) are blank. Map them in `uno.config.ts`:
+
+```ts
+import { presetVunorVue } from '@vunor/vue/preset'
+import { defineConfig, presetIcons } from 'unocss'
+import { presetVunor, vunorShortcuts } from 'vunor/theme'
+
+const icons = {
+  'i--calendar': 'i-mdi-calendar',                      // DatePicker
+  'i--checkmark': 'i-mdi-check',                        // Checkbox
+  'i--dash': 'i-mdi-minus',                             // Checkbox, indeterminate
+  'i--chevron-down': 'i-mdi-chevron-down',              // Select, Combobox
+  'i--chevron-up': 'i-mdi-chevron-up',                  // Select
+  'i--chevron-left': 'i-mdi-chevron-left',              // Calendar, DatePicker, Pagination
+  'i--chevron-right': 'i-mdi-chevron-right',            // Calendar, DatePicker, Pagination
+  'i--chevron-left-2': 'i-mdi-chevron-double-left',     // Pagination
+  'i--chevron-right-2': 'i-mdi-chevron-double-right',   // Pagination
+  'i--clear': 'i-mdi-close',                            // Combobox
+  'i--close': 'i-mdi-close',                            // Dialog
+  'i--more-vert': 'i-mdi-dots-vertical',                // Popover, default trigger
+  'i--search': 'i-mdi-magnify',                         // Menu, Combobox
+}
+
+export default defineConfig({
+  presets: [presetVunor(), presetVunorVue(), presetIcons()],
+  shortcuts: [vunorShortcuts(), icons],
+  safelist: Object.keys(icons), // required: the names occur only in the compiled components
+})
+```
 
 ## Package exports
 
 | Path | Provides |
 |------|----------|
-| `vunor` | PI composables: `useInputPi`, `useInputProps`, `useInputBaseProps`, `useCardPI`, toast helpers |
-| `vunor/theme` | `presetVunor`, `vunorShortcuts`, `defineShortcuts`, `mergeVunorShortcuts`, `replaceShortcut`, `toUnoShortcut`, type exports (`TVunorPaletteOptions`, `TVunorPaletteColor`, `TVunorMainPaletteAdvanced`, `TVunorLayerPaletteAdvanced`, `TVunorSurfaceConfig`, `TVunorTheme`, `TVunorShortcut`), plus `componentClasses` / `getComponentClasses` |
-| `vunor/utils` | `useProvideInject` (build typed provide/inject pairs) |
-| `vunor/vite` | `VunorVueResolver` for `unplugin-vue-components` |
-| `vunor/nuxt` | Nuxt 3 module that registers all `Vu*` components |
-| `vunor/{Name}` | One per component: `vunor/Button`, `vunor/Card`, `vunor/CardHeader`, `vunor/CardInner`, `vunor/Input`, `vunor/InputBase`, `vunor/Select`, `vunor/SelectBase`, `vunor/Combobox`, `vunor/Checkbox`, `vunor/RadioGroup`, `vunor/Slider`, `vunor/DatePicker`, `vunor/DatePickerBase`, `vunor/DatePickerInner`, `vunor/DatePickerPopup`, `vunor/Calendar`, `vunor/Dialog`, `vunor/Tabs`, `vunor/Menu`, `vunor/MenuItem`, `vunor/Popover`, `vunor/Pagination`, `vunor/AppLayout`, `vunor/AppToasts`, `vunor/Icon`, `vunor/Label`, `vunor/Loading*`, `vunor/InnerLoading`, `vunor/OverflowContainer`, `vunor/ProgressBar`, `vunor/DevTools`, `vunor/DelayedSwitch`, `vunor/ButtonBase` |
+| `vunor/theme` | `presetVunor`, `vunorShortcuts`, `defineShortcuts`, `mergeVunorShortcuts`, `replaceShortcut`, `toUnoShortcut`, type exports (`TVunorPaletteOptions`, `TVunorPaletteColor`, `TVunorMainPaletteAdvanced`, `TVunorLayerPaletteAdvanced`, `TVunorSurfaceConfig`, `TVunorTheme`, `TVunorShortcut`), variant keys `whenHover`, `whenHoverIdle`, `whenCanHover`, `whenEnabled`, `whenDisabled` |
+| `vunor/palette` | `generatePalette(paletteOptions)`, `colorToRgbWithOpacity`, `MIN_LIGHT_END`: the palette calculation without UnoCSS, for example for a theme preview in the browser |
+| `@vunor/vue` | `useAppToasts`; composables for custom inputs and cards: `useInputPi`, `useInputProps`, `useInputBaseProps`, `useInputDataAttrs`, `useHtmlInputAttrs`, `useCardPI` |
+| `@vunor/vue/preset` | `presetVunorVue`, `getComponentClasses`, `componentClasses` |
+| `@vunor/vue/utils` | `useProvideInject` (build typed provide/inject pairs), `mergeCssClasses` |
+| `@vunor/vue/vite` | `VunorVueResolver` for `unplugin-vue-components` |
+| `@vunor/vue/nuxt` | Nuxt module that registers all `Vu*` components |
+| `@vunor/vue/{Name}` | One component as the default export. Names: `AppLayout`, `AppToasts`, `Button`, `ButtonBase`, `Calendar`, `Card`, `CardHeader`, `CardInner`, `Checkbox`, `Combobox`, `DatePicker`, `DatePickerBase`, `DatePickerInner`, `DatePickerPopup`, `DevTools`, `DelayedSwitch`, `Dialog`, `Icon`, `Input`, `InputBase`, `Label`, `InnerLoading`, `LoadingIndicator`, `Menu`, `MenuItem`, `OverflowContainer`, `Pagination`, `Popover`, `ProgressBar`, `RadioGroup`, `Select`, `SelectBase`, `Slider`, `Tabs` |
+
+`vunor` has no root export: import from `vunor/theme`.
 
 ## `presetVunor()` options
 
@@ -204,6 +267,6 @@ If colors are missing, the most likely cause is no scope on an ancestor; preflig
 ## Common pitfalls
 
 - **Not loading `virtual:uno.css`** — without it UnoCSS emits no styles. Confirm `import 'virtual:uno.css'` is in your entry file (Nuxt's UnoCSS module does this for you).
-- **Aliasing components past the `Vu` prefix** — the built-in extractor matches `<Vu…>` and `from 'vunor/…'`. Aliasing to `<MyButton>` skips the extractor; either keep the prefix or add the underlying classes to `safelist`.
-- **Mixing UnoCSS major versions** — `presetVunor` requires UnoCSS ^66 and Reka UI ^2. Older versions break the API surface.
-- **Tree-shaking single components** — `vunor/Button` only imports what it needs; the resolver pattern keeps the bundle small. Importing from the barrel `'vunor'` brings only PI composables, no components.
+- **Components with missing styles** — `presetVunorVue()` is not in `presets`, or it cannot see the component: see [the rules](#unoconfigts--register-the-presets-and-shortcuts).
+- **Mixing versions** — `vunor` and `@vunor/vue` must have the same version. Both need UnoCSS ^66; the components need Reka UI ^2.
+- **Importing components from the root** — `@vunor/vue` exports only composables. Components come from `@vunor/vue/{Name}`, one import each, which also keeps the bundle small.

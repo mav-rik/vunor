@@ -1,8 +1,57 @@
 # Vunor
 
-A **UnoCSS theme engine** that turns a handful of design decisions into a complete, perceptually consistent design system -- plus an optional set of 30+ Vue 3 components that use it.
+A **UnoCSS theme engine** that turns a handful of design decisions into a complete, perceptually consistent design system: a golden-ratio-based type and spacing scale, an Oklab-graded color palette where every hue looks equally bright at the same step, and a shortcut object system that merges your classes into any built-in style by name, so you customize a visual detail without rewriting the style.
 
-The core value is the theme: a golden-ratio-based type and spacing scale, an Oklab-graded color palette where every hue looks equally bright at the same step, and a shortcut object system that merges your classes into any built-in style by name, so you customize a visual detail without rewriting the style. The Vue components are a bonus -- you can use the theme engine on its own with any markup.
+It is plain UnoCSS, so it works with any framework and with plain HTML. For ready-made Vue 3 components in this theme, add [`@vunor/vue`](https://github.com/mav-rik/vunor/tree/main/packages/vue#readme).
+
+## Quick Start
+
+```bash
+pnpm add vunor unocss
+```
+
+**uno.config.ts**
+
+```ts
+import { defineConfig } from 'unocss'
+import { presetVunor, vunorShortcuts } from 'vunor/theme'
+
+export default defineConfig({
+  presets: [presetVunor()],
+  shortcuts: [vunorShortcuts()],
+})
+```
+
+**vite.config.ts** (for other build tools, see the [UnoCSS integrations](https://unocss.dev/integrations/))
+
+```ts
+import UnoCSS from 'unocss/vite'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [UnoCSS()],
+})
+```
+
+**The entry file of your app**
+
+```ts
+import 'virtual:uno.css'
+```
+
+A CSS reset is not included. If your app has none, install `@unocss/reset` and import `@unocss/reset/tailwind.css` before `virtual:uno.css`.
+
+Now use the classes in your markup:
+
+```html
+<main class="layer-0 p-$l">
+  <h1 class="text-h3 text-mb-$m">Profile</h1>
+  <input class="i8-bare h-fingertip px-$m rounded-base" placeholder="Your name" />
+  <button class="scope-primary c8-filled btn">Save</button>
+</main>
+```
+
+[Full Configuration Example](#full-configuration-example) lists the options of `presetVunor()`.
 
 ## Design Philosophy
 
@@ -262,7 +311,8 @@ defineShortcuts({
 For example, to make all filled buttons pill-shaped while keeping every other variant (hover, active, dark mode, disabled) intact:
 
 ```ts
-import { vunorShortcuts, defineShortcuts } from 'vunor/theme'
+import { defineConfig } from 'unocss'
+import { defineShortcuts, presetVunor, vunorShortcuts } from 'vunor/theme'
 
 const myOverrides = defineShortcuts({
   'c8-filled': {
@@ -283,14 +333,15 @@ Your `'c8-filled'.'':` classes are added to the base classes of `c8-filled`, whi
 
 Appending is not always overriding. UnoCSS writes the utilities of a shortcut in the order of its own rules, not in the order of the class string. An appended class wins over an earlier class of the same utility (`rounded-full` over `rounded-base`, one `bg-*` over another). Between different utilities the UnoCSS rule order decides: `px-4` wins over `p-2` and `flex` over `block`, whichever is written last. When an appended class has no effect, append the utility that wins (`px-2` to change a `px-4`), mark your class important (`!p-2`), or replace [the variant](#clearing-or-replacing-one-variant) or [the whole shortcut](#replacing-a-built-in-shortcut).
 
-`vunorShortcuts()` returns the merged default shortcuts for all built-in styles (c8, i8, card, dialog, etc.). Pass your overrides as the first argument -- they take priority.
+`vunorShortcuts()` returns the merged default shortcuts for all built-in styles: c8, i8, and those the [`@vunor/vue`](https://github.com/mav-rik/vunor/tree/main/packages/vue#readme) components use (card, dialog, checkbox, toast, etc.), so you restyle those components here too. Pass your overrides as the first argument -- they take priority.
 
 ### Replacing a Built-in Shortcut
 
 To drop a built-in shortcut and use only your own classes under its name, mark your entry with `replaceShortcut`:
 
 ```ts
-import { defineShortcuts, replaceShortcut, vunorShortcuts } from 'vunor/theme'
+import { defineConfig } from 'unocss'
+import { defineShortcuts, presetVunor, replaceShortcut, vunorShortcuts } from 'vunor/theme'
 
 const mine = defineShortcuts({
   // vunor's own `press` is dropped; only these classes remain
@@ -535,143 +586,25 @@ export default defineConfig({
 
 ---
 
-## Quick Start
-
-### Vue 3 + Vite
-
-```bash
-pnpm add vunor vue unocss reka-ui
-```
-
-`vue`, `unocss` and `reka-ui` are peer dependencies: your app provides them, so it has a
-single copy of each (two copies of Vue or Reka break reactivity and SSR). npm and pnpm
-install missing peers automatically, but listing them pins the versions you use.
-`vue-router` is optional: `<VuButton :to>` uses the `RouterLink` your app registers.
-
-**vite.config.ts**
-
-```ts
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import UnoCSS from 'unocss/vite'
-import Components from 'unplugin-vue-components/vite'
-import { VunorVueResolver } from 'vunor/vite'
-
-export default defineConfig({
-  plugins: [
-    vue(),
-    UnoCSS(),
-    Components({
-      resolvers: [VunorVueResolver],
-    }),
-  ],
-})
-```
-
-**uno.config.ts**
-
-```ts
-import { defineConfig } from 'unocss'
-import { presetVunor, vunorShortcuts } from 'vunor/theme'
-
-export default defineConfig({
-  presets: [presetVunor()],
-  shortcuts: [vunorShortcuts()],
-})
-```
-
-**main.ts**
-
-```ts
-import { createApp } from 'vue'
-import '@unocss/reset/tailwind.css'
-import 'virtual:uno.css'
-import App from './App.vue'
-
-createApp(App).mount('#app')
-```
-
-No `safelist` is needed. The UnoCSS preset includes a built-in extractor that detects `<VuButton>`, `<VuInput>`, etc. in your templates and automatically includes the required component CSS classes.
-
-### Nuxt 3
-
-```ts
-// nuxt.config.ts
-export default defineNuxtConfig({
-  modules: ['vunor/nuxt'],
-})
-```
-
-The Nuxt module auto-registers all `Vu*` components.
-
----
-
-## Vue Components (Optional)
-
-Vunor ships 30+ accessible Vue 3 components built on Reka UI. All use the `Vu` prefix in templates. Auto-import via `VunorVueResolver` or the Nuxt module.
-
-The components are consumers of the theme system described above -- they use `c8`, `i8`, layers, surfaces, and the typography scale. You can use the theme engine without any of these components, or use them as-is, or override their styles through the shortcut object system.
-
-### Layout
-
-| Component      | Description                                   |
-| -------------- | --------------------------------------------- |
-| `VuAppLayout`  | App shell with header, sidebar, footer slots  |
-| `VuCard`       | Card container with typography-driven spacing |
-| `VuCardHeader` | Card header with title and actions            |
-| `VuCardInner`  | Nested card section                           |
-| `VuTabs`       | Tabbed content panels                         |
-| `VuDialog`     | Modal dialog with overlay                     |
-| `VuPopover`    | Floating popover anchored to a trigger        |
-
-### Form Inputs
-
-| Component      | Description                               |
-| -------------- | ----------------------------------------- |
-| `VuInput`      | Text / textarea input with floating label |
-| `VuSelect`     | Dropdown select                           |
-| `VuCombobox`   | Searchable dropdown with filtering        |
-| `VuCheckbox`   | Checkbox with indeterminate state         |
-| `VuRadioGroup` | Radio button group                        |
-| `VuSlider`     | Range slider                              |
-| `VuDatePicker` | Date picker with calendar popup           |
-| `VuLabel`      | Form label                                |
-
-### Actions
-
-| Component      | Description                                 |
-| -------------- | ------------------------------------------- |
-| `VuButton`     | Button with icon, loading, and link support |
-| `VuMenu`       | Navigation / command menu                   |
-| `VuMenuItem`   | Menu item                                   |
-| `VuPagination` | Page navigation                             |
-
-### Feedback
-
-| Component            | Description                        |
-| -------------------- | ---------------------------------- |
-| `VuAppToasts`        | Toast notification container       |
-| `VuProgressBar`      | Progress bar                       |
-| `VuLoadingIndicator` | Circular loading spinner           |
-| `VuInnerLoading`     | Overlay loading within a container |
-
-### Utility
-
-| Component             | Description                                 |
-| --------------------- | ------------------------------------------- |
-| `VuIcon`              | Icon display (integrates with UnoCSS icons) |
-| `VuOverflowContainer` | Handles content overflow                    |
-| `VuCalendar`          | Standalone calendar grid                    |
-
 ## Package Exports
 
-```
-vunor            PI composables (provide/inject helpers)
-vunor/theme      UnoCSS preset, shortcuts, palette, component classes
-vunor/utils      mergeCssClasses, useProvideInject
-vunor/vite       VunorVueResolver for unplugin-vue-components
-vunor/nuxt       Nuxt 3 module
-vunor/{Name}     Individual Vue components (e.g. vunor/Button)
+| Import          | What you get                                                                                                                                                                                                                                                |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vunor/theme`   | The preset and the shortcuts: `presetVunor`, `vunorShortcuts`, `defineShortcuts`, `mergeVunorShortcuts`, `replaceShortcut`, `toUnoShortcut`; the variant keys `whenHover`, `whenHoverIdle`, `whenCanHover`, `whenEnabled`, `whenDisabled`; the option types |
+| `vunor/palette` | The palette calculation without UnoCSS; it also runs in the browser: `generatePalette`, `colorToRgbWithOpacity`, `MIN_LIGHT_END` (the lowest accepted `layerPalette.lightEnd`)                                                                              |
+
+There is no root export: import from `vunor/theme`.
+
+`vunor/palette` computes the same colors as the preset, for example for a theme preview or a chart:
+
+```ts
+import { colorToRgbWithOpacity, generatePalette } from 'vunor/palette'
+
+// takes the `palette` options of presetVunor()
+const { colors } = generatePalette({ colors: { primary: '#6B4EFF' } })
+
+colors['primary-500'] // '#876dfd'
+colorToRgbWithOpacity('#876dfd') // '135 109 253', the format of the CSS variables
 ```
 
 ## AI Agent Skill
@@ -682,7 +615,7 @@ Install the Vunor AI skill for context-aware assistance in AI coding agents (Cla
 npx skills add mav-rik/vunor
 ```
 
-The skill teaches your agent the design system, semantic classes (`scope-*`, `layer-*`, `surface-*`, `c8-*`, `i8-*`), shortcut-override patterns, palette tuning, and the component API — so it writes correct code without hallucinating.
+The skill teaches your agent the semantic classes (`scope-*`, `layer-*`, `surface-*`, `c8-*`, `i8-*`), shortcut overrides, palette tuning, and the API of the `@vunor/vue` components.
 
 Learn more about AI agent skills at [skills.sh](https://skills.sh).
 

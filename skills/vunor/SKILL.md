@@ -1,23 +1,27 @@
 ---
 name: vunor
 description: >-
-  Use when working with Vunor, the Vue 3 + UnoCSS design system and component
-  library. Covers presetVunor, vunorShortcuts/defineShortcuts/mergeVunorShortcuts/replaceShortcut,
+  Use when working with Vunor: the UnoCSS design system `vunor` (any framework) and its
+  Vue 3 component library `@vunor/vue`. Covers presetVunor, presetVunorVue,
+  vunorShortcuts/defineShortcuts/mergeVunorShortcuts/replaceShortcut,
   VunorVueResolver, Nuxt module, Vu-prefixed components, semantic UnoCSS classes
   (scope-*, layer-*, surface-*, current-*, c8-*, i8-*, card, fingertip, spacing,
   typography), public composition primitives (btn, menu-item, popup-card, i8-bare,
   disabled-soft, press), hover gating (whenHover), breakpoint keys, palette/theme tuning, and shortcut override patterns. Imports:
-  vunor, vunor/theme, vunor/utils, vunor/vite, vunor/nuxt.
+  vunor/theme, vunor/palette, @vunor/vue, @vunor/vue/preset, @vunor/vue/vite,
+  @vunor/vue/nuxt, @vunor/vue/utils, @vunor/vue/Button and other components.
 ---
 
 # Vunor
 
-Vunor is two things in one package:
+Vunor is two packages, released together with the same version number:
 
-1. **A UnoCSS design-system preset (`presetVunor`)** that derives a complete theme — perceptual color palette, golden-ratio typography/spacing, layered backgrounds, font-aware margin correction — from a few mathematical knobs.
-2. **A Vue 3 component library** of 30+ accessible components built on Reka UI, styled entirely through UnoCSS classes (zero CSS files, no scoped styles).
+| Package | What it is | Install when |
+|---------|------------|--------------|
+| `vunor` | The UnoCSS preset `presetVunor` and the shortcuts: palette, typography, spacing, layers, `c8-*` / `i8-*` / `card` classes. Works with any framework. | Always |
+| `@vunor/vue` | 30+ Vue 3 components (`<VuButton>`, …) built on Reka UI and styled only through `vunor` classes. | The app uses `<Vu…>` components |
 
-The two halves are independent: the preset works without the components, and the components are skinnable through the same shortcut system you'd use for your own code.
+Check the app's `package.json` first. Without `@vunor/vue`, do not write `<Vu…>` tags: put the same classes on plain elements (`<button class="scope-primary c8-filled btn">`). With `@vunor/vue`, `uno.config.ts` **must** have `presetVunorVue()`: without it nothing fails, but the components lose part of their CSS.
 
 ## Mental model
 
@@ -67,11 +71,15 @@ Valid names: `primary`, `secondary`, `good`, `warn`, `error`, `grey`, `neutral`.
 
 ```ts
 // uno.config.ts
+import { presetVunorVue } from '@vunor/vue/preset' // only with @vunor/vue
 import { defineConfig } from 'unocss'
 import { presetVunor, vunorShortcuts } from 'vunor/theme'
 
 export default defineConfig({
-  presets: [presetVunor({ palette: { colors: { primary: '#6B4EFF' } } })],
+  presets: [
+    presetVunor({ palette: { colors: { primary: '#6B4EFF' } } }),
+    presetVunorVue(), // only with @vunor/vue, and required there
+  ],
   shortcuts: [vunorShortcuts()],
 })
 ```
@@ -79,11 +87,11 @@ export default defineConfig({
 ```ts
 // vite.config.ts — add VunorVueResolver for auto-import of <VuFoo>
 import Components from 'unplugin-vue-components/vite'
-import { VunorVueResolver } from 'vunor/vite'
+import { VunorVueResolver } from '@vunor/vue/vite'
 plugins: [vue(), UnoCSS(), Components({ resolvers: [VunorVueResolver] })]
 
 // OR, for Nuxt 3
-modules: ['vunor/nuxt']
+modules: ['@vunor/vue/nuxt', '@unocss/nuxt']
 ```
 
 ```html
@@ -106,7 +114,7 @@ Load only the reference file you need. Each file is self-contained.
 
 | File | Load when... |
 |------|--------------|
-| [references/setup.md](references/setup.md) | Installing Vunor, configuring Vite or Nuxt, listing package exports |
+| [references/setup.md](references/setup.md) | Installing `vunor` or `@vunor/vue`, configuring Vite or Nuxt, looking up an import path, components rendering with missing styles or icons |
 | [references/colors.md](references/colors.md) | Using `scope-*`, `layer-*`, `surface-*`, `current-*`, `bg-current`; understanding light/dark behavior |
 | [references/theme.md](references/theme.md) | Tuning palette (vividness, saturation, flatness, layersDepth, lightest/darkest, an off-white / "paper" light-mode page via `layerPalette.lightEnd`), defining custom surfaces, configuring fingertip, baseRadius, default border opacity (`borderOpacity`), typography, animations; turning off page-level base styles (`baseStyles: false`) |
 | [references/typography.md](references/typography.md) | Choosing typography utilities, using golden-ratio spacing tokens, applying `text-mt-*` / `text-mb-*` margin correction, sizing touch targets with `fingertip-*` |
@@ -130,22 +138,29 @@ import type { TVunorPaletteOptions, TVunorPaletteColor,
               TVunorSurfaceConfig, TVunorTheme,
               TVunorShortcut } from 'vunor/theme'
 
-// PI composables (provide/inject)
-import { useInputPi, useInputProps, useInputBaseProps,
-         useCardPI } from 'vunor'
-import { useProvideInject } from 'vunor/utils'
+// Palette calculation without UnoCSS (also runs in the browser)
+import { generatePalette, colorToRgbWithOpacity } from 'vunor/palette'
+
+// ---- @vunor/vue ----
+// UnoCSS preset that adds the classes of the used components (required)
+import { presetVunorVue, getComponentClasses } from '@vunor/vue/preset'
+
+// Toasts, PI composables (provide/inject)
+import { useAppToasts, useInputPi, useInputProps, useInputBaseProps,
+         useCardPI } from '@vunor/vue'
+import { useProvideInject, mergeCssClasses } from '@vunor/vue/utils'
 
 // Vue / Nuxt integration
-import { VunorVueResolver } from 'vunor/vite'   // unplugin-vue-components resolver
-// nuxt.config: modules: ['vunor/nuxt']
+import { VunorVueResolver } from '@vunor/vue/vite'   // unplugin-vue-components resolver
+// nuxt.config: modules: ['@vunor/vue/nuxt', '@unocss/nuxt']
 
-// Components (auto-imported when resolver/module is set up)
+// Components: import VuButton from '@vunor/vue/Button', or auto-imported by the resolver / module
 // <VuButton>, <VuCard>, <VuCardHeader>, <VuCardInner>, <VuDialog>, <VuTabs>,
 // <VuMenu>, <VuMenuItem>, <VuPopover>, <VuAppLayout>, <VuAppToasts>,
 // <VuIcon>, <VuLoadingIndicator>, <VuInnerLoading>, <VuLabel>, <VuPagination>,
 // <VuProgressBar>, <VuOverflowContainer>, <VuCalendar>,
 // <VuInput>, <VuInputBase>, <VuSelect>, <VuCombobox>, <VuCheckbox>,
-// <VuRadioGroup>, <VuSlider>, <VuDatePicker>, <VuDevTools>
+// <VuRadioGroup>, <VuSlider>, <VuDatePicker>, <VuDelayedSwitch>, <VuDevTools>
 ```
 
 ### Cheatsheet of semantic classes

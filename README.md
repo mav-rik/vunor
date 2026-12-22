@@ -1,17 +1,40 @@
 # Vunor
 
-A Vue 3 UI component library built on UnoCSS. Ships a custom UnoCSS preset, a design-token-driven palette engine, golden-ratio typography and spacing, and 30+ ready-to-use components powered by Reka UI.
+A UnoCSS design system in two packages:
 
-Supports **Vue 3 + Vite** and **Nuxt 3**.
+| Package                       | What it is                                                                                                                      | Needs                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| [`vunor`](packages/vunor/)    | The theme: a UnoCSS preset with a perceptual color palette, golden-ratio typography and spacing, and semantic, mergeable styles | `unocss`; any framework, or none    |
+| [`@vunor/vue`](packages/vue/) | 30+ Vue 3 components styled with that theme and built on Reka UI, with a Vite resolver and a Nuxt module                        | `vunor`, `vue`, `reka-ui`, `unocss` |
 
-See [`packages/vunor/`](packages/vunor/) for full documentation. Release notes are in [`packages/vunor/CHANGELOG.md`](packages/vunor/CHANGELOG.md), which ships in the npm package.
+## Which one do I install?
+
+- **You write your own markup or components**, in any framework: install `vunor`.
+
+  ```bash
+  pnpm add vunor unocss
+  ```
+
+- **You want ready-made Vue components** (`<VuButton>`, `<VuInput>`, `<VuDialog>`, …): install both.
+
+  ```bash
+  pnpm add @vunor/vue vunor vue unocss reka-ui
+  ```
+
+Both packages are released together with the same version number. Use the same version of each.
+
+Set-up guides: [`vunor`](packages/vunor/README.md#quick-start), [`@vunor/vue`](packages/vue/README.md#set-up-with-vite). Release notes: [`vunor`](packages/vunor/CHANGELOG.md), [`@vunor/vue`](packages/vue/CHANGELOG.md).
 
 ## AI Agent Skill
 
-Install the Vunor AI skill for context-aware assistance in AI coding agents (Claude Code, Cursor, Windsurf, Codex, OpenCode):
+Install the Vunor AI skill for context-aware assistance in AI coding agents (Claude Code, Cursor, Windsurf, Codex, OpenCode). It covers both packages:
 
 ```bash
 npx skills add mav-rik/vunor
 ```
 
 Learn more at [skills.sh](https://skills.sh).
+
+## License
+
+MIT

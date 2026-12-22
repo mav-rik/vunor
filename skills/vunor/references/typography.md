@@ -4,6 +4,8 @@ Golden-ratio type scale, spacing tokens, font-aware text margins, fingertip touc
 
 For tuning knobs (font height correction, per-level overrides, spacing factor, baseRadius, fingertip sizes) see [theme.md](theme.md).
 
+Everything here is in `vunor` and works on plain elements. `<Vu…>` tags in examples need `@vunor/vue`.
+
 ## Mathematical foundation
 
 All sizes derive from the golden ratio `k = 1.618`. Type sizes are powers of `k`; spacing tokens are powers of `1.618` (the default `spacingFactor`). This produces a naturally harmonious rhythm.

@@ -1,6 +1,6 @@
 # Form components — Vunor
 
-`<VuInput>`, `<VuSelect>`, `<VuCombobox>`, `<VuCheckbox>`, `<VuRadioGroup>`, `<VuSlider>`, `<VuDatePicker>`. All use the `i8-*` shortcut system and Reka UI primitives. For non-form components see [components.md](components.md). For shortcut customization see [shortcuts.md](shortcuts.md).
+`<VuInput>`, `<VuSelect>`, `<VuCombobox>`, `<VuCheckbox>`, `<VuRadioGroup>`, `<VuSlider>`, `<VuDatePicker>`, from `@vunor/vue`. The app needs `presetVunorVue()`: see [setup.md](setup.md). All use the `i8-*` shortcut system and Reka UI primitives. For non-form components see [components.md](components.md). For shortcut customization see [shortcuts.md](shortcuts.md).
 
 ## Shared conventions
 

@@ -2,6 +2,8 @@
 
 The `card` shortcut, `card-{level}` rule, `--card-spacing`, density, rounded corners, headers, borders, and the math that ties padding to the heading typography.
 
+`<VuCard>`, `<VuCardHeader>` and `<VuCardInner>` need `@vunor/vue` ([setup.md](setup.md)). The classes `card-{level}`, `card-dense`, `text-card-header` and `popup-card` work on any element with `vunor` alone.
+
 ## The card idea
 
 Vunor cards bind padding to **typography**. The size of the card's main heading (`<VuCardHeader>`) determines `--card-spacing`, which fills four roles:
