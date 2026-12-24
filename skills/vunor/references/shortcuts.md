@@ -185,11 +185,13 @@ c8 also requires an active **scope** on the element or any ancestor. Without one
 | Class | Paints | Use for |
 |-------|--------|---------|
 | `c8-filled` | `bg: scope-color-600`, `text: white`. Hover → `scope-color-700`, active → `scope-color-800`, in light and dark mode; dark mode adds a 1px inset rim in `scope-color-500`. With the default palette white text reaches WCAG AA (4.5:1) on all three fills for every palette colour. | Primary CTA |
-| `c8-flat` | `bg: transparent`, `text: current` (scoped). Hover `bg: current/10`, active `bg: current/15`. | Secondary / ghost action |
-| `c8-outlined` | `bg: transparent`, `border: current`, `text: current`. Hover `bg: current/10`, active `bg: current/15`. | Outline CTA |
-| `c8-light` | `bg: current/10` (10% scope-500), `text: current`. Hover `bg: current/20`, active `bg: current/30`. | Soft info / positive |
+| `c8-flat` | `bg: transparent`, `text: black/80`, `white/80` in dark mode. Hover `bg: current/9`, active `bg: current/15` (of scope-500). | Secondary / ghost action |
+| `c8-outlined` | `bg: transparent`, `border: scope-color-600`, `text: scope-color-700`; in dark mode 400 and 300. Hover `bg: current/9`, active `bg: current/15`. | Outline CTA |
+| `c8-light` | `bg: current/9` (9% scope-500), `text: scope-color-700`, 300 in dark mode. Hover `bg: current/20`, active `bg: current/30`, both with text 800, 200 in dark mode. | Soft info / positive |
 | `c8-chrome` | Composes `surface-0` (so bg / text / icon / border match a `surface-0` block exactly), hover and selected `bg` of `layer-1`, active `bg` of `layer-2` (`scope-light-1` / `-2`, `scope-dark-1` / `-2`, counted from the other end with `layers.reverseLight` / `reverseDark`). Stays visually neutral because `surface-0` uses the layer-0 background and `scope-color-100` / `800`, which are near-grey in every scope. | Secondary chrome (Cancel, Select all, None) that **must stay neutral** next to a scoped primary CTA |
-| `c8-flat-selected` | Selected emphasis on `c8-flat` — auto-applied when the element has `data-selected="true"`, `aria-selected="true"`, `aria-pressed="true"`, or `data-on="true"` | Tabs, segmented controls, menu items, toggle buttons |
+| `c8-flat-selected` | Selected emphasis on `c8-flat`: the hover wash with text and icon in `scope-color-700`, 300 in dark mode — auto-applied when the element has `data-selected="true"`, `aria-selected="true"`, `aria-pressed="true"`, or `data-on="true"` | Tabs, segmented controls, menu items, toggle buttons |
+
+Text on every variant has a contrast of at least 4.5:1 with the default palette, on `layer-0` to `layer-4`, in light and dark mode, at rest, hovered, pressed and selected (a selected item while it is pressed: at least 4.3:1). If you override a text shade, keep to 700 or darker in light mode and 300 or lighter in dark mode.
 
 Each variant additionally pre-wires:
 

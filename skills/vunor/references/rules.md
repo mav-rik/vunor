@@ -41,6 +41,7 @@ Generates:
   --scope-dark-4: <rgb>;
   --current-hl: <rgb>;     /* alias to --scope-color-500 */
   --current-hl-text: var(--scope-color-700);  /* accent text */
+  --current-text-muted: <grey-700>;           /* quiet text; grey-400 in dark mode, `layer-*` sets its own */
 }
 /* and under a .dark ancestor, or on a .dark scope element: */
 .scope-{name}:is(.dark *), .scope-{name}.dark {
@@ -313,7 +314,7 @@ Single-property layer painting. Same dark-aware semantics as `layer-{0-4}` (incl
 /^surface-(.+)$/
 ```
 
-Renders a surface preset from `theme.surfaces[name]` as a `[bg, text, border, dark:bg, dark:text, dark:border]` bundle plus a soft `shadow-black/30` in dark mode. A `bg` of `scope-light-N` / `dark:bg` of `scope-dark-N` honours `theme.reverseLightLayers` / `theme.reverseDarkLayers` like `layer-N`.
+Renders a surface preset from `theme.surfaces[name]` as a `[bg, text, border, dark:bg, dark:text, dark:border]` bundle plus a soft `shadow-black/30` in dark mode. A `bg` of `scope-light-N` / `dark:bg` of `scope-dark-N` honours `theme.reverseLightLayers` / `theme.reverseDarkLayers` like `layer-N`. With a `dark:bg` of `scope-color-800` it also sets `--current-hl-surface`, the shade of `text-current-hl` on it in dark mode, to the scope's 200.
 
 Default surfaces: `0`, `1`, `2`, `3`, `4`, `50`, `100`, `200`, …, `900`. Add or override via `palette.surfaces`. See [theme.md](theme.md).
 

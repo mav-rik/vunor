@@ -175,7 +175,7 @@ export default defineConfig({
 
 | Path | Provides |
 |------|----------|
-| `vunor/theme` | `presetVunor`, `vunorShortcuts`, `defineShortcuts`, `mergeVunorShortcuts`, `replaceShortcut`, `toUnoShortcut`, type exports (`TVunorPaletteOptions`, `TVunorPaletteColor`, `TVunorMainPaletteAdvanced`, `TVunorLayerPaletteAdvanced`, `TVunorSurfaceConfig`, `TVunorTheme`, `TVunorShortcut`), variant keys `whenHover`, `whenHoverIdle`, `whenCanHover`, `whenEnabled`, `whenDisabled` |
+| `vunor/theme` | `presetVunor`, `vunorShortcuts`, `defineShortcuts`, `mergeVunorShortcuts`, `replaceShortcut`, `toUnoShortcut`, type exports (`TVunorPresetOptions`, `TVunorPaletteOptions`, `TVunorPaletteColor`, `TVunorMainPaletteAdvanced`, `TVunorLayerPaletteAdvanced`, `TVunorSurfaceConfig`, `TVunorTheme`, `TVunorShortcut`), variant keys `whenHover`, `whenHoverIdle`, `whenCanHover`, `whenEnabled`, `whenDisabled` |
 | `vunor/palette` | `generatePalette(paletteOptions)`, `colorToRgbWithOpacity`, `MIN_LIGHT_END`: the palette calculation without UnoCSS, for example for a theme preview in the browser |
 | `@vunor/vue` | `useAppToasts`; composables for custom inputs and cards: `useInputPi`, `useInputProps`, `useInputBaseProps`, `useInputDataAttrs`, `useHtmlInputAttrs`, `useCardPI` |
 | `@vunor/vue/preset` | `presetVunorVue`, `getComponentClasses`, `componentClasses` |

@@ -42,6 +42,14 @@ presetVunor({
 })
 ```
 
+For a theme in a file of its own, `TVunorPresetOptions` is the type of the whole object. An imported JSON file fits it, too:
+
+```ts
+import type { TVunorPresetOptions } from 'vunor/theme'
+
+export const theme: TVunorPresetOptions = { palette: { colors: { primary: '#5b4be0' } } }
+```
+
 ## Palette
 
 Vunor builds the entire color system from seven seed colors using `@prostojs/palitra` — an Oklab perceptual color generator. Oklab makes sure `primary-500` and `error-500` look equally bright regardless of hue, so the same shade number in different palettes is visually consistent.
@@ -222,7 +230,7 @@ Overriding the `--scope-*` variables in app CSS is not a supported way to theme 
 
 ### `palette.surfaces` — declare colored-block presets
 
-A surface is a **preset bundle** of `[bg, text, border, dark:bg, dark:text, dark:border]`. Each entry references either named scope variables (`scope-color-500`, `scope-light-2`, …) or any literal color from the theme.
+A surface is a **preset bundle** of `[bg, text, border, dark:bg, dark:text, dark:border]`. Each entry references either named scope variables (`scope-color-500`, `scope-light-2`, …) or any literal color from the theme. All six are required: with another number `presetVunor()` throws and names the surface.
 
 ```ts
 palette: {
@@ -388,7 +396,7 @@ Multipliers applied when `card-{level}` computes `--card-spacing` from the headi
 cardSpacingFactor: { regular: 1, dense: 0.6 }
 ```
 
-`regular` is the default padding multiplier; `dense` kicks in when the card has the `card-dense` class (or `<VuCard dense />`). See [cards.md](cards.md).
+`regular` is the default padding multiplier; `dense` kicks in when the card has the `card-dense` class (or `<VuCard dense />`). Either number alone keeps the default of the other one. See [cards.md](cards.md).
 
 ## Typography
 

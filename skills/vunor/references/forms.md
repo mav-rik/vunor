@@ -251,7 +251,7 @@ Reka UI Slider — single or multi-thumb range.
 | `hideRange` | boolean | `false` | Hide the colored fill track |
 
 Slots: `default` (custom thumb renderer).
-CSS classes: `slider`, `slider-track`, `slider-range`, `slider-thumb`, `slider-label`.
+CSS classes: `slider`, `slider-track`, `slider-range`, `slider-thumb`, `slider-label`, `slider-value` (the number next to the label).
 
 ```html
 <!-- single thumb (still array) -->

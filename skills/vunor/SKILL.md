@@ -133,7 +133,7 @@ import { presetVunor, vunorShortcuts, defineShortcuts,
 // Variant-prefix keys: shared disabled definition, hover gated to hover-capable devices
 import { whenEnabled, whenDisabled, whenHover, whenHoverIdle,
          whenCanHover } from 'vunor/theme'
-import type { TVunorPaletteOptions, TVunorPaletteColor,
+import type { TVunorPresetOptions, TVunorPaletteOptions, TVunorPaletteColor,
               TVunorMainPaletteAdvanced, TVunorLayerPaletteAdvanced,
               TVunorSurfaceConfig, TVunorTheme,
               TVunorShortcut } from 'vunor/theme'

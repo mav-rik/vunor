@@ -279,12 +279,12 @@ Every scope (and `layer-X` inside it) publishes a small set of tone slots so you
 | Slot | Purpose | Example utility |
 |------|---------|----------------|
 | `--current-text` | Primary text weight (in `layer-X`: `scope-dark-0`, `scope-light-0` in dark mode). | `text-current` |
-| `--current-text-muted` | Secondary / placeholder text (in `layer-X`: `scope-dark-2`, `scope-light-2` in dark mode). | `text-current-muted` |
+| `--current-text-muted` | Secondary / placeholder text (in `layer-X`: `scope-dark-2`, `scope-light-2` in dark mode; with only a scope: `grey-700`, `grey-400` in dark mode). | `text-current-muted` |
 | `--current-text-hover` | Hover-step text. | `hover:text-current-hover` |
 | `--current-hl` | Accent / brand-color shade — `--scope-color-500`. | `border-current-hl`, `bg-current-hl`, `icon-current-hl` |
 | `--current-bg` | Layer / surface background. | `bg-current` |
 | `--current-bg-hover` | Hover-step background — one shade darker (light) / lighter (dark). | `hover:bg-current-hover` |
-| `--current-border` | Default border. | `border-current` |
+| `--current-border` | Default border. `:root` has the palette's `grey-500`, so a field outside of a layer has a grey border, too. | `border-current` |
 | `--current-border-hover` | Hover-step border. | `hover:border-current-hover` |
 
 ```html
@@ -303,6 +303,8 @@ Focus borders and rings on inputs (`current-border-hl`, `current-outline-hl`), t
 Text needs more contrast than a border or an icon (WCAG AA: 4.5:1 for text, 3:1 for the rest), and shade 500 falls short of 4.5:1 on the light layers for most colours. So `text-current-hl` does not paint `--current-hl`: it paints the scope's **700 on light and 300 in dark mode**, the way the `c8-*` text colours pick a shade per mode. With the default palette that measures at least 5.8:1 on `layer-0` and `layer-1` in both modes and at least 4.9:1 on any layer; a strong brand colour such as `#471aec` measures 6.7:1 or more on `layer-0` / `layer-1` and 5.5:1 or more on any layer. The floating label of a focused input uses it.
 
 The shade travels in a variable, `--current-hl-text`: each `scope-*` sets its 700, and its 300 under a `.dark` ancestor (or on a `.dark` element); a `.dark` element with no scope of its own takes the 300 of the scope it is in. So `text-current-hl` is one rule and works under any variant, `group-hover:text-current-hl` included.
+
+`surface-100`, and any surface whose dark background is `scope-color-800`, needs one shade more in dark mode: it sets `--current-hl-surface` to the scope's 200, and `text-current-hl` prefers that variable. A `scope-*` or `current-hl-*` inside the surface resets it. To paint the accent text yourself, read both: `rgb(var(--current-hl-surface, var(--current-hl-text)))`.
 
 An accent set explicitly with `current-hl-*` (`current-hl-error-500`, `current-hl-layer-2`) is painted as given in both modes, also on an element whose shortcut sets a scope (`'my-input': 'scope-primary i8-bare'` with `class="my-input current-hl-error-500"`); a `scope-*` below it sets its own again. A `.dark` element below the accent (a dark island) also goes back to the 300 of the scope it is in, so repeat the `current-hl-*` class inside it to keep the accent there. For shade 500 in both modes on one element, paint it directly: `text-scope-color-500` (3.4–4.1:1 on white with the default palette, below AA for text).
 
