@@ -1124,7 +1124,7 @@ const stateSubjects = [
     defaultKey: 'defaultValue',
     values: [[30], [60]],
     props: { displayValue: true },
-    exposed: () => ({ label: document.querySelector('.text-label')?.textContent?.trim() }),
+    exposed: () => ({ label: document.querySelector('.slider-value')?.textContent?.trim() }),
     expect: value => (value ?? []).join(' | '),
   },
 ]

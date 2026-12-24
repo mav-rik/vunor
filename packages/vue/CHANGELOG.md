@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Labels, hints, counters, values, placeholders and error messages are easier to read, in light and dark mode. The colours come from `vunor`: see [its changelog](https://github.com/mav-rik/vunor/blob/main/packages/vunor/CHANGELOG.md). Update both packages together.
+- The value of `VuSlider` has the class `slider-value` instead of `text-label text-grey-400`.
+
+### Fixed
+
+- `class` takes a list with conditions, `:class="['a', open && 'b', { c: open }]"`, in the types of `VuButton`, `VuSlider`, `VuRadioGroup`, `VuPopover`, `VuDialog`, `VuSelect` and `VuCombobox`. So do their other class props, except `sliderClass`, where a list has one entry for each thumb.
+- `VuLabel` takes the text size around it. With `typography.body.size` it applied the size a second time.
+- The names of the days in the date popup are bold, as in `VuCalendar`.
+- Several chosen values in `VuCombobox` are no longer cut off at the bottom, and the popup of `VuDatePicker` lies above the page.
+
 ## 0.6.0
 
 ### Breaking

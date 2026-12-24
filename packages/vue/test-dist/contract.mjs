@@ -485,6 +485,15 @@ const datePickerInput = Object.fromEntries(
   }).map(([key, to]) => [key, pin(to, DATE_PICKER_INPUT)])
 )
 /** the popup is now labelled by the trigger the fixed input shell renders */
+/** the names of the days in a date popup */
+const boldDays = Object.fromEntries(
+  ['DatePickerHeadCell', 'CalendarHeadCell'].flatMap(cell =>
+    [1, 2, 3, 4, 5, 6, 7].map(n => [
+      `${cell}${n === 1 ? '' : `#${n}`}[attr].class`,
+      pin('"fw-$bold"', 'names of the days in the date popup are bold'),
+    ])
+  )
+)
 const datePickerPopup = {
   'PopperContent[attr].aria-labelledby': pin('"reka-popover-trigger-v-#"', DATE_PICKER_INPUT),
   'Card[attr].aria-labelledby': pin('"reka-popover-trigger-v-#"', DATE_PICKER_INPUT),
@@ -556,9 +565,9 @@ export const defaultChanges = {
   '*': buttonAttrs,
   'Button → ButtonBase': plainButton,
   'Calendar → CalendarRoot': plainButton,
-  'DatePicker → DatePickerContent': { ...plainButton, ...datePickerPopup },
-  'DatePickerBase → DatePickerContent': { ...plainButton, ...datePickerPopup },
-  'DatePickerPopup → DatePickerContent': plainButton,
+  'DatePicker → DatePickerContent': { ...plainButton, ...boldDays, ...datePickerPopup },
+  'DatePickerBase → DatePickerContent': { ...plainButton, ...boldDays, ...datePickerPopup },
+  'DatePickerPopup → DatePickerContent': { ...plainButton, ...boldDays },
   'Menu → ComboboxRoot': {
     ...menuItemButton,
     // inside the listbox the item has role="option", where aria-selected is valid

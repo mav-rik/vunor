@@ -1,5 +1,40 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Text is easier to read. Labels, hints, counters, placeholders, error messages, `c8-outlined`, `c8-light` and selected `c8-flat` / `c8-chrome` items now have a contrast of 4.5:1 or more with their background, on `layer-0` to `layer-4`, in light and dark mode, with the default palette. They are one or two shades darker in light mode and one shade lighter in dark mode:
+
+  | Class                                                                      | Light mode                        | Dark mode                               |
+  | -------------------------------------------------------------------------- | --------------------------------- | --------------------------------------- |
+  | `i8-label`, `i8-hint`, `i8-counter`, `rb-label`, `select-grp-label`        | `grey-400` → `grey-700`           | `grey-400` stays                        |
+  | Placeholder of `i8-bare`, `i8-input`, `i8-textarea`, empty parts of a date | → `grey-700`                      | → `grey-400`                            |
+  | Text and icon of `c8-outlined`, `c8-flat-selected`, `c8-chrome-selected`   | 500 → 700                         | 400 → 300                               |
+  | Border of `c8-outlined`                                                    | 500 → 600                         | 500 → 400                               |
+  | Text and icon of `c8-light`                                                | 500 → 700, on hover and press 800 | 400 → 300, on hover and press 200       |
+  | Checked `select-item`, focused part of a date                              | 500 → 700                         | 500 → 300                               |
+  | `text-current-hl` on `surface-100`                                         | 700 stays                         | 300 → 200                               |
+  | `text-current-muted` where a `scope-*` is set below or on the layer        | `grey-500` → `grey-700`           | `grey-500` → `grey-400` below the layer |
+
+  The text of `c8-outlined` is no longer 80% opaque. The hover wash of `c8-flat`, `c8-outlined` and the background of `c8-light` are 9% instead of 10%, and selected text in a field has shade 600 behind it.
+
+- An accent text painted by hand with `rgb(var(--current-hl-text))` should read `var(--current-hl-surface, var(--current-hl-text))`: `surface-100` sets the first one in dark mode.
+- `--current-border` has a default on `:root`, the grey of the default border. A field outside of a `layer-*` had a black border.
+
+### Added
+
+- `TVunorPresetOptions`, the type of all options of `presetVunor()`, for a theme in a file of its own.
+- `cardSpacingFactor` takes one of its two numbers alone.
+- `palette.surfaces` takes the type of an imported JSON file. A surface that does not have six classes stops with a message.
+- The class `slider-value`: the number next to the label of a slider.
+
+### Fixed
+
+- With `typography.body.size`, the text of labels, checkboxes, radio buttons, list items and multi-line fields was made smaller or larger twice.
+- `combobox-multi-items` no longer cuts off the lower part of letters.
+- `date-picker-root` has the same `z-index` as every other popup.
+
 ## 0.6.0
 
 ### Breaking
