@@ -42,7 +42,7 @@ The targets of `current-*` are `bg`, `text`, `icon`, `border`, `outline`, `caret
 | Class                                                                          | What it does                                                  |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
 | `text-h1` to `text-h6`, `text-body` and [others](/guide/typography#the-styles) | A text style                                                  |
-| `font-$bold`                                                                   | The bold weight of the style                                  |
+| `fw-$bold`                                                                     | The bold weight of the style                                  |
 | `text-mt-<gap>`, `text-mb-<gap>`, `text-my-<gap>`                              | Margin [measured from the letters](/guide/typography#margins) |
 
 ## Sizes

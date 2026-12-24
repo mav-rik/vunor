@@ -4,7 +4,7 @@ description: The words the Vunor docs use. Scope, shade, layer, surface, c8, i8,
 
 # Core Concepts
 
-Eight words appear on almost every page of these docs.
+Eight words appear on almost every page of these docs. [The Main Idea](/guide/the-main-idea) shows how they work together.
 
 ## Scope
 
@@ -50,12 +50,6 @@ More: [Spacing](/guide/spacing#control-height)
 
 ## Shortcut
 
-A shortcut is a class name that stands for several others. That is a feature of UnoCSS, and all ready styles of Vunor are shortcuts: `btn`, `c8-filled`, `popup-card`. You can add classes to them or replace them.
+A shortcut is a class name that stands for several others. That is a feature of UnoCSS, and all ready styles of Vunor are shortcuts: `btn`, `c8-filled`, `popup-card`. You can write your own, and add classes to Vunor's.
 
-More: [Custom Styles](/guide/custom-styles)
-
-## How they work together
-
-@example theme/ScopeInherit
-
-The scope says _error_. The layer paints the ground, the buttons take their colours from the scope, and all of it has a dark version.
+More: [Shortcuts](/guide/shortcuts)

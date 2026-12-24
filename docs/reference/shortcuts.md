@@ -8,7 +8,7 @@ import { data as groups } from './shortcuts.data'
 
 # Shortcuts
 
-The ready styles of `vunorShortcuts()`. Use them as classes, and [add to them or replace them](/guide/custom-styles) by name.
+The ready styles of `vunorShortcuts()`. Use them as classes, [write your own](/guide/shortcuts) with them, and [add to them or replace them](/guide/custom-styles) by name.
 
 ## Buttons and clickable things
 
@@ -57,13 +57,13 @@ By component. To change `<VuDialog>`, for example, add classes to `dialog-card`.
 
 From `vunor/theme`:
 
-| Function                      | What it does                                                                 |
-| ----------------------------- | ---------------------------------------------------------------------------- |
-| `vunorShortcuts(custom?)`     | All ready styles, with yours added. Goes into `shortcuts` of `uno.config.ts` |
-| `defineShortcuts(styles)`     | Checks the types of your styles and returns them                             |
-| `mergeVunorShortcuts([a, b])` | Merges several sets of styles. Later ones are added                          |
-| `replaceShortcut(value)`      | Marks a value that replaces instead of adding                                |
-| `toUnoShortcut(style)`        | One style as the text that UnoCSS gets                                       |
+| Function                      | What it does                                                                                  |
+| ----------------------------- | --------------------------------------------------------------------------------------------- |
+| `vunorShortcuts(custom?)`     | All ready styles, with yours added. Goes into `shortcuts` of `uno.config.ts`                  |
+| `defineShortcuts(styles)`     | Checks the types of your styles and returns them                                              |
+| `mergeVunorShortcuts([a, b])` | [Merges](/guide/custom-styles#how-it-merges) several sets of styles. The later one comes last |
+| `replaceShortcut(value)`      | Marks a value that replaces instead of adding                                                 |
+| `toUnoShortcut(style)`        | One style as the text that UnoCSS gets                                                        |
 
 Keys for states, also from `vunor/theme`:
 

@@ -10,14 +10,14 @@ You use it by writing classes:
 
 @example theme/ScopeInherit
 
-`scope-error` says what this part of the page is about. The button and the text take their red from it. `layer-0` is the background, and it is dark in dark mode without another class.
+`scope-error` says what this part of the page is about. The button and the text take their red from it. `layer-0` is the background, and it is dark in dark mode without another class. [The Main Idea](/guide/the-main-idea) explains why this is useful.
 
 ## What you get
 
 - **A palette.** Seven colour roles, each with ten shades and five quiet background tones: [Colours](/guide/colors).
 - **Sizes that fit together.** Text styles, gaps and rounding that come from a few numbers: [Typography](/guide/typography) and [Spacing](/guide/spacing).
 - **Ready styles.** Five looks for [buttons](/guide/buttons), three for [fields](/guide/forms), and [cards](/guide/cards) whose padding follows their heading.
-- **One place to change them.** Each style has a name, and you add your own classes to it: [Custom Styles](/guide/custom-styles).
+- **One place to change them.** The colours and sizes are settings of the [theme](/guide/theme-settings). Each ready style has a name, and you [add your own classes](/guide/custom-styles) to it.
 - **Vue components**, if you use Vue: inputs, selects, dialogs, tabs, a date picker and more, all in the same theme: [Components](/components/).
 
 ## Two packages
@@ -37,6 +37,7 @@ The theme does not depend on Vue. It works in React, Svelte and plain HTML: [Wit
 
 ## Next steps
 
-- [Why Vunor](/guide/why-vunor) compares it with other ways to style an app.
+- [The Main Idea](/guide/the-main-idea) shows what you gain, with examples.
+- [Why Vunor](/guide/why-vunor) says when it fits and when it does not.
 - [Quick Start](/guide/quick-start) builds a first page with the theme alone.
 - [Quick Start with Vue](/guide/quick-start-vue) starts with the components.

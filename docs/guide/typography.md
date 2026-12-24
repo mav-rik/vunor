@@ -29,7 +29,7 @@ Sizes are in `em`: they follow the text size of the element around them. Set the
 | `text-caption`    | 0.79em | 400    | 600  |
 | `text-overline`   | 0.79em | 400    | 600  |
 
-`font-$bold` gives the bold weight that belongs to the style. The plain elements `body` and `h1` to `h6` get their styles without a class; `baseStyles: false` turns that off.
+`fw-$bold` gives the bold weight that belongs to the style. The plain elements `body` and `h1` to `h6` get their styles without a class; `baseStyles: false` turns that off.
 
 ## Gaps measured from the letters {#margins}
 

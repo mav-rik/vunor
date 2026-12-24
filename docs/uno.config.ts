@@ -4,8 +4,10 @@ import { FileSystemIconLoader } from '@iconify/utils/lib/loader/node-loaders'
 import { defineConfig, presetIcons } from 'unocss'
 
 import { vunorConfig } from './.vitepress/vunor/config'
+import { mergeDemoShortcuts } from './demos/merge'
+import { ownDemoShortcuts } from './demos/shortcuts'
 
-import type { Preset } from 'unocss'
+import type { Preset, StaticShortcutMap } from 'unocss'
 import type { TVunorTheme } from 'vunor/theme'
 
 const icons = (dir: string) =>
@@ -25,6 +27,7 @@ export default defineConfig<TVunorTheme>({
       collections: { '': async name => (await ownIcons(name)) ?? (await packageIcons(name)) },
     }) as Preset<TVunorTheme>,
   ],
+  shortcuts: [...(base.shortcuts as StaticShortcutMap[]), ownDemoShortcuts, mergeDemoShortcuts],
   // Icons the components show by themselves
   safelist: [
     'calendar',

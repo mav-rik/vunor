@@ -60,7 +60,7 @@ A component takes its colour from the scope around it, or from a class on itself
 <VuButton class="scope-error c8-filled" label="Delete" />
 ```
 
-To change a component everywhere, add classes to its named style: [Custom Styles](/guide/custom-styles).
+To change a component everywhere, add classes to its named style: [Change and Merge Shortcuts](/guide/custom-styles).
 
 ## Classes on a component
 

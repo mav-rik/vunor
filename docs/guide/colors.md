@@ -22,13 +22,13 @@ All four use the same class, `surface-100`. Only the scope differs.
 
 ## Scopes reach inwards
 
-@example theme/ScopeInherit
+@example theme/Nested
 
 A scope inside another one wins. Popups and dialogs open directly in `<body>`, so they don't see a scope on your app's root element: put a scope for the whole app on `<body>` or `<html>`.
 
 ## Shades {#shades}
 
-Each colour has ten shades: 50, 100, 200 and so on up to 900. A shade of one colour looks about as bright as the same shade of another.
+Each colour has ten shades, from 50 (almost white) to 900 (almost black). A shade of one colour looks about as bright as [the same shade of another](/guide/the-main-idea#_2-shades-that-look-equally-bright).
 
 @example theme/Accents
 
@@ -58,19 +58,13 @@ presetVunor({
 
 You give one colour for a role and Vunor computes the shades. Roles you leave out keep their default. `neutral` colours the page backgrounds, very lightly.
 
-Your colour is the starting point. The shades have fixed steps of brightness, so your exact colour may lie between two of them. To have it as a class of its own, `bg-primary` without a number, set `preserveInputColor`:
-
-```ts
-primary: { color: '#c2185b', preserveInputColor: true }
-```
-
-The palette section of the [home page](/#try) shows all shades of your colours, and the contrast of white text on them.
+[Theme](/guide/theme-settings#shades) explains how the shades come from your colour, how to shape them, and how to [keep your exact colour](/guide/theme-settings#exact-colour). The [home page](/#try) shows them live, with the contrast of white text.
 
 ## Pitfalls
 
 - `scope-primary` alone paints nothing. Add a class that does: `layer-0`, `surface-100`, `c8-filled`.
 - `scope-primary-500` does not exist. A scope is a whole colour, not a shade.
-- Very light or strongly saturated colours can bring white text on `c8-filled` below 4.5 : 1. Check yours on the home page.
+- A strongly saturated green, or a light colour with `preserveInputColor`, can bring white text on `c8-filled` a little below 4.5 : 1. Check yours in the [Theme Builder](/theme-builder): it warns when the text is too weak.
 
 ## Next steps
 

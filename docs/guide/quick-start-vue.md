@@ -115,4 +115,4 @@ The page shows a card with a text field, a select and a blue button.
 - [Core Concepts](/guide/core-concepts) explains `scope`, `layer` and the other words.
 - [Components](/components/) shows each component live, with its props.
 - [Forms](/guide/forms) builds a form with errors.
-- [Theme Settings](/guide/theme-settings) changes colours, spacing and rounding.
+- [Theme](/guide/theme-settings) changes colours, spacing and rounding.

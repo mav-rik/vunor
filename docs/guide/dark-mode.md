@@ -10,7 +10,7 @@ The classes of Vunor work in both modes. Dark mode is on inside every element wi
 <html class="dark">
 ```
 
-That is all. `layer-*`, `surface-*`, `c8-*`, the fields and the components change by themselves.
+That is all. `layer-*`, `surface-*`, `c8-*`, the fields and the components change by themselves: they name [a meaning, not a colour](/guide/the-main-idea).
 
 ## Follow the system, or a switch
 
@@ -49,6 +49,8 @@ Prefer names that know both modes: `text-current-muted`, `border`, `bg-current-h
 <div class="bg-scope-color-100 dark:bg-scope-color-800">…</div>
 ```
 
+If you need the pair more than once, make it a [shortcut](/guide/shortcuts#write-your-own) with a `'dark:'` key.
+
 ## Tune the dark ground
 
 | Option                                 | Default                 | What it does                           |
@@ -60,4 +62,4 @@ Prefer names that know both modes: `text-current-muted`, `border`, `bg-current-h
 ## Next steps
 
 - [Layers and Surfaces](/guide/layers)
-- [Colours](/guide/colors)
+- [Theme](/guide/theme-settings)

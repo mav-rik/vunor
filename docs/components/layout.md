@@ -51,7 +51,7 @@ Passes a `true` or `false` on after a moment, for example to keep something on t
 
 ## DevTools
 
-`<VuDevTools />` opens a panel with sliders for the palette, in the dev server of Vite only. See [Theme Settings](/guide/theme-settings#try-a-palette-in-the-running-app).
+`<VuDevTools />` opens a panel with sliders for the palette, in the dev server of Vite only. See [Theme](/guide/theme-settings#try-a-palette-in-the-running-app).
 
 ## Next steps
 

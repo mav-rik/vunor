@@ -82,6 +82,6 @@ palette: {
 
 ## Next steps
 
-- [Colours](/guide/colors)
+- [Spacing](/guide/spacing)
 - [Cards](/guide/cards)
 - [Dark Mode](/guide/dark-mode)

@@ -92,6 +92,7 @@ Add `class="dark"` to `<html>`, and the page is dark.
 
 ## Next steps
 
+- [The Main Idea](/guide/the-main-idea) explains why the classes say what they mean.
 - [Core Concepts](/guide/core-concepts) explains `scope`, `layer` and the other words.
 - [Without Vue](/guide/without-vue) shows React and other build tools.
-- [Theme Settings](/guide/theme-settings) lists what you can change.
+- [Theme](/guide/theme-settings) shows what you can change.

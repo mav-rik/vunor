@@ -91,4 +91,4 @@ presetVunor({ baseRadius: '1em' })
 
 - [Typography](/guide/typography)
 - [Buttons](/guide/buttons)
-- [Theme Settings](/guide/theme-settings)
+- [Theme](/guide/theme-settings)

@@ -63,5 +63,5 @@ Without `btn` you get the colours alone, for example for a clickable card or a r
 
 ## Next steps
 
-- [Custom Styles](/guide/custom-styles) changes the look of all buttons.
+- [Change and Merge Shortcuts](/guide/custom-styles) changes the look of all buttons.
 - [Colours](/guide/colors)
