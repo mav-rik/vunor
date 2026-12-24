@@ -67,6 +67,7 @@ const EMPTY: Array<[name: string, boxes: Box[], pseudo?: string]> = [
   ['label of an empty field', [{ cls: 'group/i8' }, { cls: 'i8-label' }]],
   ['empty part of a date', [{ cls: 'date-picker-input', attrs: 'data-placeholder' }]],
 ]
+const SURFACES = [50, 100, 200, 300, 600, 700, 800, 900].map(n => `surface-${n}`)
 
 /** Inside a popup, which is always `layer-1`. */
 const IN_POPUP: Array<[name: string, boxes: Box[]]> = [
@@ -84,8 +85,7 @@ const CLASSES = [
   ...LAYERS.map(n => `layer-${n}`),
   ...[...TEXTS, ...IN_POPUP].flatMap(([, boxes]) => boxes.flatMap(box => box.cls.split(' '))),
   'icon-color',
-  'surface-50',
-  'surface-100',
+  ...SURFACES,
   'popup-card',
   'tab',
   'i8-bare',
@@ -177,6 +177,10 @@ describe.each(THEMES)('contrast with the %s colours', (_, options) => {
     expect(on([{ cls: 'group/i8', attrs: 'data-has-value' }, { cls: 'i8-label' }])).toBeGreaterThan(
       6
     )
+  })
+
+  it.each(SURFACES)('text on %s', surface => {
+    expect(weak(scope => [{ cls: `scope-${scope} ${surface}` }], 4.5, [0])).toEqual([])
   })
 
   it.each(['surface-50', 'surface-100'])('accent text on %s', surface => {
