@@ -22,9 +22,9 @@ const CODE = `
     <div class="inner">
       <SectionHead
         title="Say what it means. Dark mode comes along."
-        line="You write `scope-error` for a mistake and `layer-0` for the ground, not a colour code. Vunor knows the right shade for light and for dark, so you write each class once."
-        more="/guide/dark-mode"
-        about="dark mode"
+        line="You write `scope-error` for a mistake and `layer-0` for the background, not a colour code. Vunor knows the right shade for light and for dark, so you write each class once."
+        more="/guide/the-main-idea"
+        about="the main idea"
       />
       <div class="meaning show">
         <div class="sheet night"><MarkedCode :code="CODE" /></div>

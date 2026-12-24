@@ -4,7 +4,7 @@ description: Every option of presetVunor() with its default, from the palette an
 
 # Options
 
-All options of `presetVunor()`. None is required.
+All options of `presetVunor()`. None is required. The [Theme Builder](/theme-builder) shows them live and writes the file for you.
 
 ```ts
 import { presetVunor } from 'vunor/theme'
@@ -44,15 +44,15 @@ presetVunor({ spacingFactor: 1.4 })
 
 ### One colour
 
-| Key                               | What it does                                                          |
-| --------------------------------- | --------------------------------------------------------------------- |
-| `color`                           | The CSS colour                                                        |
-| `preserveInputColor`              | Adds a class for exactly this colour: `bg-primary`                    |
-| `saturate.dark`, `saturate.light` | More or less saturation at the dark and light end, for example `-0.2` |
-| `vivid.dark`, `vivid.light`       | Turns the hue at the ends, so that they look livelier                 |
-| `flatness`                        | `palette.flatness` for this colour alone                              |
+| Key                               | What it does                                                                                                               |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `color`                           | The CSS colour                                                                                                             |
+| `preserveInputColor`              | Makes `bg-primary` exactly this colour and moves the shades near it to its brightness. Otherwise `bg-primary` is shade 500 |
+| `saturate.dark`, `saturate.light` | More or less saturation at the dark and light end, for example `-0.2`                                                      |
+| `vivid.dark`, `vivid.light`       | Turns the hue at the ends, so that they look livelier                                                                      |
+| `flatness`                        | `palette.flatness` for this colour alone                                                                                   |
 
-The defaults of `primary` are an object. A plain string replaces it: `primary: '#c2185b'` also drops the default `saturate` and `preserveInputColor`.
+A string is short for an object with only `color`: `'#c2185b'` and `{ color: '#c2185b' }` give the same shades. Keys you leave out keep the defaults of their role: `primary` has `preserveInputColor: true` and both ends of `saturate` at `-0.2`.
 
 ### `palette.mainPalette`
 

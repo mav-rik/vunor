@@ -9,6 +9,7 @@ import './vunor.css'
 import 'virtual:uno.css'
 
 import './custom.css'
+import './dial.css'
 
 export default {
   extends: DefaultTheme,

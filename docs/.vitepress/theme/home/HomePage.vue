@@ -18,9 +18,9 @@ import './home.css'
   <div class="landing">
     <HeroSection />
     <ThemeSection />
-    <PaletteSection />
-    <SizesSection />
     <MeaningSection />
+    <SizesSection />
+    <PaletteSection />
     <ButtonsSection />
     <ComponentsSection />
     <PlainSection />

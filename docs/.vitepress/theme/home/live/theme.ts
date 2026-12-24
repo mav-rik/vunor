@@ -1,7 +1,8 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
+import { useCompiler } from './compiler'
+
 import type { Scope, ThemeOptions } from '../../../vunor/config'
-import type { Answer } from './worker'
 
 export interface Settings {
   colors: Record<Scope, string>
@@ -32,9 +33,34 @@ const copy = (from: Settings): Settings => ({ ...from, colors: { ...from.colors 
 
 export const settings = reactive<Settings>(copy(DEFAULTS))
 
-export function apply(
-  look: Partial<Omit<Settings, 'colors'>> & { colors?: Partial<Settings['colors']> }
-) {
+/** Settings that differ from the defaults. */
+export type Look = Partial<Omit<Settings, 'colors'>> & { colors?: Partial<Settings['colors']> }
+
+export const LOOKS: Array<[name: string, look: Look]> = [
+  ['Default', {}],
+  [
+    'Berry',
+    { colors: { primary: '#c2185b', secondary: '#ffb300', neutral: '#b57fa0' }, radius: 1.1 },
+  ],
+  [
+    'Forest',
+    { colors: { primary: '#2e7d32', secondary: '#c0a030', neutral: '#7d9a6a' }, radius: 0.3 },
+  ],
+  [
+    'Paper',
+    {
+      colors: { primary: '#8a4b22', secondary: '#4a7a8c', neutral: '#c8a060' },
+      radius: 0.1,
+      text: 17,
+    },
+  ],
+  [
+    'Compact',
+    { colors: { primary: '#5b4be0' }, spacing: 1.35, radius: 0.35, control: 2.6, text: 14 },
+  ],
+]
+
+export function apply(look: Look) {
   Object.assign(settings, copy(DEFAULTS), look, { colors: { ...DEFAULTS.colors, ...look.colors } })
 }
 
@@ -77,63 +103,22 @@ export const arrived = ref(0)
 
 /** Compiles the theme whenever the settings change, and gives it to the whole page. */
 export function useLiveTheme() {
-  let worker: Worker | undefined
-  let style: HTMLStyleElement | undefined
-  let busy = false
-  let waiting = false
-
-  const next = () => {
-    if (!worker) return
-    if (busy) {
-      waiting = true
-      return
-    }
-    busy = true
-    // eslint-disable-next-line unicorn/require-post-message-target-origin -- a worker has no origin
-    worker.postMessage(options.value)
-  }
-  const start = () => {
-    if (worker) return
-    worker = new Worker(new URL('worker.ts', import.meta.url), { type: 'module' })
-    worker.addEventListener('message', ({ data }: MessageEvent<Answer>) => {
-      busy = false
-      if (data.css !== undefined && style) {
-        style.textContent = data.css
-        arrived.value++
-      }
-      if (data.error) {
-        console.error(`[theme] ${data.error}`)
-      }
-      if (waiting) {
-        waiting = false
-        next()
-      }
-    })
-  }
-
-  watch(options, () => {
-    start()
-    next()
-  })
+  const { compile, start } = useCompiler(
+    'page',
+    () => options.value,
+    () => arrived.value++
+  )
+  watch(options, compile)
   watch(
     () => settings.text,
     size => document.documentElement.style.setProperty('--app-text', `${size}px`)
   )
   onMounted(() => {
-    style = document.createElement('style')
-    document.head.append(style)
-    if (!isDefault.value) {
-      start()
-      next()
-    }
+    if (!isDefault.value) compile()
   })
   onBeforeUnmount(() => {
-    worker?.terminate()
-    style?.remove()
     document.documentElement.style.removeProperty('--app-text')
     apply({})
   })
-
-  /** The worker loads when somebody comes near the controls. */
   return { start }
 }

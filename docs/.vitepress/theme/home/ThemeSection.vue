@@ -1,43 +1,21 @@
 <script setup lang="ts">
-import { useData } from 'vitepress'
+import { useData, withBase } from 'vitepress'
 import { computed, ref } from 'vue'
 
 import AppDemo from '../../../demos/home/AppDemo.vue'
+import { fromLook } from '../builder/looks'
+import { toHash } from '../builder/theme'
 import CopyButton from './CopyButton.vue'
 import { hue, withHue } from './live/hue'
-import { apply, DEFAULTS, isDefault, presetCode, settings, useLiveTheme } from './live/theme'
+import { apply, DEFAULTS, isDefault, LOOKS, presetCode, settings, useLiveTheme } from './live/theme'
 import SectionHead from './SectionHead.vue'
 
 import type { Scope } from '../../vunor/config'
-import type { Settings } from './live/theme'
+import type { Look, Settings } from './live/theme'
 
 const { start } = useLiveTheme()
 const { isDark } = useData()
 
-type Look = Parameters<typeof apply>[0]
-const LOOKS: Array<[name: string, look: Look]> = [
-  ['Default', {}],
-  [
-    'Berry',
-    { colors: { primary: '#c2185b', secondary: '#ffb300', neutral: '#b57fa0' }, radius: 1.1 },
-  ],
-  [
-    'Forest',
-    { colors: { primary: '#2e7d32', secondary: '#c0a030', neutral: '#7d9a6a' }, radius: 0.3 },
-  ],
-  [
-    'Paper',
-    {
-      colors: { primary: '#8a4b22', secondary: '#4a7a8c', neutral: '#c8a060' },
-      radius: 0.1,
-      text: 17,
-    },
-  ],
-  [
-    'Compact',
-    { colors: { primary: '#5b4be0' }, spacing: 1.35, radius: 0.35, control: 2.6, text: 14 },
-  ],
-]
 const looksLike = (look: Look) =>
   Object.entries({ ...DEFAULTS, ...look }).every(([key, value]) =>
     key === 'colors'
@@ -64,6 +42,9 @@ const SLIDERS = [
   ['text', 'Text size', 13, 19, 1, (v: number) => `${v} px`],
 ] as const
 
+/** The theme builder goes on with the theme made here. */
+const builderHash = computed(() => (isDefault.value ? '' : toHash(fromLook(settings))))
+
 const css = computed(() =>
   settings.text === DEFAULTS.text ? '' : `body {\n  font-size: ${settings.text}px;\n}`
 )
@@ -75,7 +56,9 @@ const css = computed(() =>
       <SectionHead
         title="Change the theme. The app follows."
         line="This small app is made of Vunor components. Move a slider: Vunor makes its styles again, here in your browser, and writes down the settings for you to copy."
-      />
+      >
+        <a :href="withBase(`/theme-builder${builderHash}`)">All settings in the theme builder</a>
+      </SectionHead>
       <div class="try show" @pointerenter="start" @focusin="start">
         <div class="looks" role="group" aria-label="Ready looks">
           <button
@@ -107,6 +90,7 @@ const css = computed(() =>
             <span>Hue<code>{{ role }}</code></span>
             <input
               type="range"
+              class="dial"
               min="0"
               max="359"
               :value="hue(settings.colors[role])"
@@ -126,7 +110,7 @@ const css = computed(() =>
 
           <label v-for="[key, name, min, max, step, show] in SLIDERS" :key="key" class="knob">
             <span>{{ name }}<output>{{ show(settings[key]) }}</output></span>
-            <input v-model.number="settings[key]" type="range" :min :max :step />
+            <input v-model.number="settings[key]" type="range" class="dial" :min :max :step />
           </label>
 
           <div class="modes">
@@ -264,43 +248,6 @@ output {
   font-family: var(--vp-font-family-mono);
   font-size: 13px;
   font-weight: 500;
-}
-input[type='range'] {
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 24px;
-  margin: 0;
-  background: none;
-  cursor: pointer;
-}
-input[type='range']::-webkit-slider-runnable-track {
-  height: 8px;
-  border-radius: 4px;
-  background: var(--track, var(--line));
-}
-input[type='range']::-moz-range-track {
-  height: 8px;
-  border-radius: 4px;
-  background: var(--track, var(--line));
-}
-input[type='range']::-webkit-slider-thumb {
-  appearance: none;
-  width: 22px;
-  height: 22px;
-  margin-top: -7px;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  background: var(--c-primary-600);
-  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
-}
-input[type='range']::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  background: var(--c-primary-600);
-  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
 }
 input:focus-visible {
   outline: 2px solid var(--vp-c-brand-1);

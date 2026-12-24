@@ -67,7 +67,7 @@ export default defineConfig({
   },
 
   // Every colour of the code has 4.5 : 1 or more on its ground
-  markdown: { theme: { light: 'github-light-high-contrast', dark: 'github-dark' } },
+  markdown: { theme: { light: 'github-light-high-contrast', dark: 'github-dark-default' } },
 
   themeConfig: {
     logo: '/logo.svg',

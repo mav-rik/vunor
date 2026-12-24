@@ -2,7 +2,7 @@ import { createGenerator } from '@unocss/core'
 
 import { vunorConfig } from '../../../vunor/config'
 
-import type { ThemeOptions } from '../../../vunor/config'
+import type { Place, ThemeOptions } from '../../../vunor/config'
 import type { UnoGenerator } from '@unocss/core'
 import type { TVunorTheme } from 'vunor/theme'
 
@@ -16,35 +16,50 @@ import type { TVunorTheme } from 'vunor/theme'
   from: (text: string) => ({ toString: () => btoa(text) }),
 }
 
-/** The demos of the home page, as the build reads them. */
-const sources = Object.values(
-  import.meta.glob<string>('../../../../demos/home/*.vue', {
+type Sources = Record<string, string>
+
+/** What each page shows, as the build reads it. */
+const demos: Record<Place, Sources> = {
+  page: import.meta.glob<string>('../../../../demos/home/*.vue', {
     query: '?raw',
     import: 'default',
     eager: true,
-  })
-).join('\n')
+  }),
+  preview: import.meta.glob<string>(
+    ['../../../../demos/builder/*.vue', '../../../../demos/home/AppDemo.vue'],
+    { query: '?raw', import: 'default', eager: true }
+  ),
+}
 
 let classes: Set<string> | undefined
 
-async function compile(options: ThemeOptions): Promise<string> {
-  const uno: UnoGenerator<TVunorTheme> = await createGenerator<TVunorTheme>(vunorConfig(options))
+async function compile({ options, place }: Order): Promise<Answer> {
+  const uno: UnoGenerator<TVunorTheme> = await createGenerator<TVunorTheme>(
+    vunorConfig(options, place)
+  )
+  const sources = Object.values(demos[place]).join('\n')
   const found = classes ?? (await uno.applyExtractors(sources, undefined, new Set<string>()))
   const { css, matched } = await uno.generate(found, { minify: true })
   // The words of the sources that are classes: the next runs look at these only
   classes ??= matched
-  return css
+  return { css, colors: uno.config.theme.colors as Record<string, string> }
 }
 
+/** A worker serves one page: the place stays the same. */
+export interface Order {
+  options: ThemeOptions
+  place: Place
+}
 export interface Answer {
   css?: string
+  colors?: Record<string, string>
   error?: string
 }
 
-self.addEventListener('message', async (event: MessageEvent<ThemeOptions>) => {
+self.addEventListener('message', async (event: MessageEvent<Order>) => {
   let answer: Answer
   try {
-    answer = { css: await compile(event.data) }
+    answer = await compile(event.data)
   } catch (error) {
     answer = { error: String(error) }
   }

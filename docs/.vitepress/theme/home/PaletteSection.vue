@@ -2,6 +2,7 @@
 import { onMounted, ref, watch } from 'vue'
 
 import { SHADES } from '../../vunor/config'
+import { contrast, ratio } from './live/contrast'
 import { arrived } from './live/theme'
 import { data as defaults } from './palette.data'
 import SectionHead from './SectionHead.vue'
@@ -18,15 +19,6 @@ const ROWS: Array<[scope: Scope, name: string]> = [
   ['grey', 'Grey'],
 ]
 
-function luminance(hex: string) {
-  const [r, g, b] = [1, 3, 5]
-    .map(i => Number.parseInt(hex.slice(i, i + 2), 16) / 255)
-    .map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-/** The contrast of white text on a colour, by the WCAG formula. */
-const onWhite = (hex: string) => 1.05 / (luminance(hex) + 0.05)
-
 /** The shade of a filled button, for each role: from the build, then from the page itself. */
 const fills = ref(Object.fromEntries(ROWS.map(([scope]) => [scope, defaults[`${scope}-600`]])))
 function measure() {
@@ -37,9 +29,6 @@ function measure() {
 }
 onMounted(measure)
 watch(arrived, measure)
-
-/** Rounded down: 4.49 must not read as 4.5. */
-const show = (ratio: number) => (Math.floor(ratio * 10) / 10).toFixed(1)
 </script>
 
 <template>
@@ -69,7 +58,7 @@ const show = (ratio: number) => (Math.floor(ratio * 10) / 10).toFixed(1)
             ></i>
           </span>
           <span class="sample" :style="{ background: `var(--c-${scope}-600)` }">
-            {{ show(onWhite(fills[scope])) }} : 1
+            {{ ratio(contrast('#ffffff', fills[scope])) }} : 1
           </span>
         </div>
       </div>

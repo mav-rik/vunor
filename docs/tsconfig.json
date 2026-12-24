@@ -10,6 +10,12 @@
     "resolveJsonModule": true,
     "types": ["vitepress/client", "node"]
   },
-  "include": ["demos/**/*", ".vitepress/**/*.ts", ".vitepress/**/*.vue", "uno.config.ts"],
+  "include": [
+    "demos/**/*",
+    ".vitepress/**/*.ts",
+    ".vitepress/**/*.vue",
+    "uno.config.ts",
+    "tests/**/*"
+  ],
   "exclude": [".vitepress/dist", ".vitepress/cache"]
 }

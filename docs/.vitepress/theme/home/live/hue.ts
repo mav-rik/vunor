@@ -13,16 +13,20 @@ function toHsl(hex: string): [hue: number, saturation: number, lightness: number
 
 export const hue = (hex: string) => toHsl(hex)[0]
 
-/** The same colour with another hue. A grey gets some saturation, or the hue would not show. */
-export function withHue(hex: string, degrees: number): string {
-  const [, s, l] = toHsl(hex)
-  const saturation = Math.max(s, 0.3)
+export function hslToHex(degrees: number, saturation: number, lightness: number): string {
   const channel = (n: number) => {
     const k = (n + degrees / 30) % 12
-    const value = l - saturation * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))
+    const range = saturation * Math.min(lightness, 1 - lightness)
+    const value = lightness - range * Math.max(-1, Math.min(k - 3, 9 - k, 1))
     return Math.round(value * 255)
       .toString(16)
       .padStart(2, '0')
   }
   return `#${channel(0)}${channel(8)}${channel(4)}`
+}
+
+/** The same colour with another hue. A grey gets some saturation, or the hue would not show. */
+export function withHue(hex: string, degrees: number): string {
+  const [, saturation, lightness] = toHsl(hex)
+  return hslToHex(degrees, Math.max(saturation, 0.3), lightness)
 }

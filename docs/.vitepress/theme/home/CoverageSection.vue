@@ -31,7 +31,7 @@ const GROUPS: Array<[title: string, all: string, links: Link[], note?: string]> 
       ['Five looks for buttons', '/guide/buttons'],
       ['Three looks for fields', '/guide/forms'],
       ['Add to a style, or replace it', '/guide/custom-styles'],
-      ['Styles of your own', '/guide/custom-styles#your-own'],
+      ['Styles of your own', '/guide/shortcuts#write-your-own'],
     ],
   ],
   [

@@ -20,9 +20,10 @@ async function copy() {
 
 <template>
   <button type="button" class="copy" @click="copy">
-    <span role="status">{{ copied ? 'Copied' : 'Copy' }}</span
-    ><span class="visually-hidden"> {{ about }}</span>
+    {{ copied ? 'Copied' : 'Copy' }}<span class="visually-hidden"> {{ about }}</span>
   </button>
+  <!-- Beside the button: inside, a screen reader would not take it for the button's name -->
+  <span class="visually-hidden" role="status">{{ copied ? 'Copied' : '' }}</span>
 </template>
 
 <style scoped>

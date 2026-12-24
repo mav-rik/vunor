@@ -8,6 +8,7 @@
     "build": "vitepress build",
     "serve": "vitepress serve",
     "props": "node scripts/props.mjs",
+    "test": "vitest run",
     "type-check": "vue-tsc --noEmit"
   },
   "devDependencies": {
@@ -26,6 +27,7 @@
     "unplugin-vue-components": "^32.0.0",
     "vitepress": "2.0.0-alpha.17",
     "vitepress-plugin-llmstxt": "^0.5.1",
+    "vitest": "^4.1.12",
     "vue": "^3.5.47",
     "vue-component-meta": "^3.2.6",
     "vue-tsc": "^3.2.6",
