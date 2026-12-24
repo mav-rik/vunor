@@ -28,7 +28,8 @@ export const calendarShortcuts = defineShortcuts({
   },
 
   // date-picker — the popup is layer-1 like popup-card: one step above the layer-0 panels
-  'date-picker-root': 'inline-block layer-1 shadow-popup animate-easy-zoom-in',
+  // (Reka UI copies the z-index to the element that it places)
+  'date-picker-root': 'inline-block layer-1 shadow-popup z-[100] animate-easy-zoom-in',
   'date-picker-literal': 'opacity-75 cursor-text',
   'date-picker-input': {
     '': 'cursor-text rounded-r1 p-0.5 text-current',

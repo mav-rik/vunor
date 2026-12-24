@@ -78,7 +78,7 @@ const contentProps = useForwardToRoot(DatePickerContent, props, emit, ['as', 'as
           <DatePickerGrid v-for="month in grid" :key="month.value.toString()" class="select-none">
             <DatePickerGridHead>
               <DatePickerGridRow class="calendar-grid-row">
-                <DatePickerHeadCell v-for="day in weekDays" :key="day" class="wf-$bold">
+                <DatePickerHeadCell v-for="day in weekDays" :key="day" class="fw-$bold">
                   {{ day }}
                 </DatePickerHeadCell>
               </DatePickerGridRow>
