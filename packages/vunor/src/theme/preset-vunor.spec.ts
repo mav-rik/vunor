@@ -497,7 +497,7 @@ function declarationsOf(css: string, selector: string): Record<string, string> {
 // `baseStyles: false` drops vunor's page-level element styles (body/heading
 // fonts, scrollbars) for apps that bring their own, and keeps everything a
 // class reads: the `:root` theme variables and, on `body`, the body font
-// variables that font-aware utilities (`text-mt-*`, `font-$bold`) fall back to.
+// variables that font-aware utilities (`text-mt-*`, `fw-$bold`) fall back to.
 describe('baseStyles option', () => {
   const ELEMENT_RULES = ['body', 'figcaption', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']
   const SCROLLBAR = /::-webkit-scrollbar/
@@ -566,7 +566,7 @@ describe('baseStyles option', () => {
       'text-h2',
       'text-body',
       'text-mt-$m',
-      'font-$bold',
+      'fw-$bold',
       'disabled-soft',
     ]
     const classesOn = await generateCss(sample, { typography: TYPOGRAPHY }, false)

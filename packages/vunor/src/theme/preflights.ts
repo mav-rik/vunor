@@ -11,7 +11,7 @@ type TRootOpts = Pick<Required<TVunorUnoPresetOpts>, 'baseStyles' | 'borderOpaci
 
 /**
  * `:root` theme variables always; page-level element styles only with `baseStyles`.
- * Off, `body` keeps the body level's `--font-*` variables for `text-mt-*` / `font-$bold`.
+ * Off, `body` keeps the body level's `--font-*` variables for `text-mt-*` / `fw-$bold`.
  */
 export function vunorPreflights(opts: TRootOpts): Preflight<TVunorTheme & Theme> {
   return {
@@ -76,13 +76,15 @@ function renderRootVars(theme: TVunorTheme & Theme, opts: TRootOpts): string {
   const sizedFingertips = FINGERTIP_SIZES.map(
     size => `  --v-fingertip-${size}: ${opts.fingertip[size]};\n`
   ).join('')
-  // the palette's grey, like the `current-border-grey-500` of `layer-*`
+  // the palette's grey, like the `current-border-grey-500` of `layer-*`: also for what paints
+  // `--current-border` outside of a layer, such as a field
   const borderRgb = colorToRgbWithOpacity(theme.colors['grey-500'] as string)
   // `.dark`: a dark subtree takes the dark accent-text shade of the scope it is in
   // (a scope inside it sets its own: rules/variables.ts)
   return `:root {
   --un-border-opacity: ${opts.borderOpacity};
   --un-default-border-color: rgb(${borderRgb} / var(--un-border-opacity));
+  --current-border: ${borderRgb};
   --scope-black: 0 0 0;
   --scope-white: 255 255 255;
   --scope-hl: var(--scope-color-500);
