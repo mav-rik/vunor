@@ -469,7 +469,7 @@ What changes is what the element rules did:
 
 - `body`, headings, `figcaption` and scrollbars take the app's (or the browser's) styles, and text without a `text-*` class (also inside components) inherits the app's body font.
 - Typography you set through the preset only reaches elements through classes: with `typography: { body: { font: 'Inter' } }`, the page does not use Inter unless the app sets it (or an element has `text-body`). The same goes for a level's `css`.
-- A bare `<h1>` … `<h6>` or `<figcaption>` gets the body level's variables and the app's line-height, so `text-mt-*` / `text-mb-*` and `font-$bold` on it use body metrics. Where exact spacing matters, add the class (`text-body`, `text-h2`, …).
+- A bare `<h1>` … `<h6>` or `<figcaption>` gets the body level's variables and the app's line-height, so `text-mt-*` / `text-mb-*` and `fw-$bold` on it use body metrics. Where exact spacing matters, add the class (`text-body`, `text-h2`, …).
 
 ## Animation
 

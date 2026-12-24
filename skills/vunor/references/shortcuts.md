@@ -274,7 +274,7 @@ What a modifier has to say to the label and icon *children* travels as an inheri
 |----------|----------|--------|
 | `--btn-label-display` | `revert` | `btn-square` → `none` |
 | `--btn-icon-fs` | `1.25em` | `btn-square` → `1.5em` |
-| `--btn-icon-ml` / `--btn-icon-mr` | `0` | `btn-round` → `-0.5em`; `btn-square` → `0` |
+| `--btn-icon-pull` | `0` | `btn-round` → `-0.5em`; `btn-square` → `0` |
 
 `btn-label`, `btn-icon`, `btn-icon-left` and `btn-icon-right` each read their variable, so you can override one from anywhere in the tree:
 
@@ -457,7 +457,7 @@ defineShortcuts({
 
 A plain `'hover:'` key does not merge into the c8 hover rule and loses (see [Hover keys](#hover-keys-touch-safe), rule 4).
 
-A single variant can't be wiped. To replace the whole shortcut, mark your entry with [`replaceShortcut`](#replaceshortcutvalue), or define your own version at a different name and use that.
+To drop a variant's classes, set its key to `''` (`'dark:': ''` also drops nested ones such as `dark:hover:`); to drop them and put yours in their place, wrap the value: `'dark:': replaceShortcut('…')`. To replace the whole shortcut, mark the whole entry with [`replaceShortcut`](#replaceshortcutvalue).
 
 ### Pattern 3 — add a brand-new shortcut
 
