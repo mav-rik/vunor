@@ -212,8 +212,8 @@ presetVunor({
 
   // Touch-target sizes used by fingertip-{xs|s|m|l|xl}
   fingertip: {
-    xs: '0.708em',  // ≈ 1 / 1.618^1.5 em
-    s:  '1.146em',
+    xs: '1.854em',  // m / 1.618
+    s:  '2.358em',  // m / √1.618
     m:  '3em',      // standard ~48px
     l:  '3.5em',
     xl: '4em',
