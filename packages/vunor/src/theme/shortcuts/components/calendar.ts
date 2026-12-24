@@ -1,6 +1,7 @@
 import { defineShortcuts } from '../../utils/define-sc'
 import { whenEnabled } from '../../utils/disabled'
 import { whenHoverIdle } from '../../utils/hover'
+import { QUIET } from '../extras'
 
 export const calendarShortcuts = defineShortcuts({
   'calendar-root': 'inline-block',
@@ -31,10 +32,10 @@ export const calendarShortcuts = defineShortcuts({
   'date-picker-literal': 'opacity-75 cursor-text',
   'date-picker-input': {
     '': 'cursor-text rounded-r1 p-0.5 text-current',
-    'focus:': 'outline-none current-text-hl underline animate-blinking animate-count-infinite',
+    'focus:': 'outline-none text-current-hl underline animate-blinking animate-count-infinite',
     'data-[placeholder]:': {
-      '': 'text-current/40',
-      'focus:': 'text-current/100 animate-blinking animate-count-infinite',
+      '': QUIET,
+      'focus:': 'text-current-hl animate-blinking animate-count-infinite',
     },
   },
 })

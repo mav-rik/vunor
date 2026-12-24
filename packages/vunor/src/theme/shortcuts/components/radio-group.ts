@@ -1,12 +1,13 @@
 import { defineShortcuts } from '../../utils/define-sc'
 import { whenEnabled } from '../../utils/disabled'
+import { QUIET } from '../extras'
 
 export const radioShortcuts = defineShortcuts({
   'rb-container': {
     '': 'flex flex-col gap-$s text-body',
   },
   'rb-label': {
-    '': 'text-label text-grey-400',
+    '': `text-label ${QUIET}`,
   },
   // Direction travels as a variable rather than as `[&.rb-row]:` / `not-[.rb-row]:`
   // rules keyed on the literal class. Those compiled to `.rb-root:not(.rb-row)`,

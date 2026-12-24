@@ -32,6 +32,9 @@ import { whenHoverIdle } from '../utils/hover'
 // with `raw.replace(name, class)`, which would hit the name inside the bracket.
 const whenStacked = (stateClass: string) => `[&.${stateClass.replace('-', '\\-')}]:`
 
+// Coloured text (outlined, light, selected) must reach 4.5:1 on every layer: the scope's
+// 700 on light and its 300 on dark, the shades of `text-current-hl`. Where a state lays a
+// strong wash under it, one shade more. contrast.spec.ts measures all of it.
 export const c8 = defineShortcuts({
   // FILLED
   'c8-filled': {
@@ -67,17 +70,18 @@ export const c8 = defineShortcuts({
     'aria-[pressed=true]:': 'c8-flat-selected',
     [whenStacked('c8-flat-selected')]: 'c8-flat-selected',
   },
-  'c8-flat-hover': 'bg-current/10',
+  // 9%: with 10% the coloured text of a selected item falls just below 4.5:1 on `layer-4`
+  'c8-flat-hover': 'bg-current/9',
   'c8-flat-active': 'bg-current/15',
   'c8-flat-selected': {
-    '': 'c8-flat-hover current-text-scope-color-500 text-current current-icon-scope-color-500 icon-current/100',
-    'dark:': 'current-text-scope-color-400 current-icon-scope-color-400',
+    '': 'c8-flat-hover current-text-scope-color-700 text-current current-icon-scope-color-700 icon-current/100',
+    'dark:': 'current-text-scope-color-300 current-icon-scope-color-300',
   },
 
   // OUTLINED (Bordered)
   'c8-outlined': {
-    '': 'c8-flat border-scope-color-500 rounded-r1 border current-text-scope-color-500 current-icon-scope-color-500 icon-current/100',
-    'dark:': 'current-text-scope-color-400 current-icon-scope-color-400',
+    '': 'c8-flat border-scope-color-600 rounded-r1 border current-text-scope-color-700 text-current current-icon-scope-color-700 icon-current/100',
+    'dark:': 'border-scope-color-400 current-text-scope-color-300 current-icon-scope-color-300',
     'focus-visible:': 'c8-outlined-hover',
     [whenEnabled]: {
       [whenHoverIdle]: 'c8-outlined-hover',
@@ -124,14 +128,14 @@ export const c8 = defineShortcuts({
     'dark:': 'current-bg-layer-dark-2',
   },
   'c8-chrome-selected': {
-    '': 'current-bg-layer-light-1 bg-current current-text-scope-color-500 text-current current-icon-scope-color-500 icon-current/100',
-    'dark:': 'current-bg-layer-dark-1 current-text-scope-color-400 current-icon-scope-color-400',
+    '': 'current-bg-layer-light-1 bg-current current-text-scope-color-700 text-current current-icon-scope-color-700 icon-current/100',
+    'dark:': 'current-bg-layer-dark-1 current-text-scope-color-300 current-icon-scope-color-300',
   },
 
   // LIGHT (Filled/Transparent)
   'c8-light': {
-    '': 'current-bg-scope-color-500 rounded-r1 current-text-scope-color-500 current-icon-scope-color-500 bg-current/10 text-current icon-current/80',
-    'dark:': 'current-text-scope-color-400 current-icon-scope-color-400',
+    '': 'current-bg-scope-color-500 rounded-r1 current-text-scope-color-700 current-icon-scope-color-700 bg-current/9 text-current icon-current/80',
+    'dark:': 'current-text-scope-color-300 current-icon-scope-color-300',
     'focus-visible:': 'c8-light-hover',
     [whenEnabled]: {
       [whenHoverIdle]: 'c8-light-hover',
@@ -144,6 +148,12 @@ export const c8 = defineShortcuts({
     'aria-[selected=true]:': 'c8-light-hover',
     'aria-[pressed=true]:': 'c8-light-hover',
   },
-  'c8-light-hover': 'bg-current/20',
-  'c8-light-active': 'bg-current/30',
+  'c8-light-hover': {
+    '': 'bg-current/20 current-text-scope-color-800 current-icon-scope-color-800',
+    'dark:': 'current-text-scope-color-200 current-icon-scope-color-200',
+  },
+  'c8-light-active': {
+    '': 'bg-current/30 current-text-scope-color-800 current-icon-scope-color-800',
+    'dark:': 'current-text-scope-color-200 current-icon-scope-color-200',
+  },
 })

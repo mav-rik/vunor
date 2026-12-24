@@ -1,4 +1,5 @@
 import { defineShortcuts } from '../../utils/define-sc'
+import { QUIET } from '../extras'
 
 export const selectShortcuts = defineShortcuts({
   'select-content': {
@@ -16,7 +17,7 @@ export const selectShortcuts = defineShortcuts({
   'select-grp-label': {
     '': 'px-$m h-fingertip flex items-center ',
     'group-data-[design=round]:': 'px-fingertip-half',
-    '[&>span]:': 'text-label text-grey-400',
+    '[&>span]:': `text-label ${QUIET}`,
   },
   'select-item': {
     '': 'disabled-soft text-body leading-none flex items-center min-h-fingertip relative select-none relative',
@@ -24,7 +25,7 @@ export const selectShortcuts = defineShortcuts({
     'data-[highlighted]:': 'outline-none bg-scope-color-500/15',
     '[&>span]:': 'px-$m',
     'group-data-[design=round]:[&>span]:': 'px-fingertip-half',
-    '[&>span]:data-[state=checked]:': 'text-scope-color-500 fw-700!',
+    '[&>span]:data-[state=checked]:': 'text-current-hl fw-700!',
   },
   'select-separator': 'h-[1px] bg-grey-500/10 mx-$s',
 })

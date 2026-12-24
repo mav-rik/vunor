@@ -613,7 +613,10 @@ export function getPaletteShortcuts(): UserShortcuts<TVunorTheme> {
         }
         const [bg, text, border, darkBg, darkText, darkBorder] = theme.surfaces[s]
         const lightBg = orientBg(bg, 'light', theme.reverseLightLayers)
-        const dark = `current-bg-${orientBg(darkBg, 'dark', theme.reverseDarkLayers)} current-text-${darkText} current-icon-${darkText} current-border-${darkBorder} shadow-black/30`
+        // The accent text of dark mode, shade 300, reaches only 4.1:1 on an 800
+        const accent =
+          darkBg === 'scope-color-800' ? ' [--current-hl-surface:var(--scope-color-200)]' : ''
+        const dark = `current-bg-${orientBg(darkBg, 'dark', theme.reverseDarkLayers)} current-text-${darkText} current-icon-${darkText} current-border-${darkBorder} shadow-black/30${accent}`
         return toUnoShortcut({
           '': `current-bg-${lightBg} current-text-${text} current-icon-${text} current-border-${border} bg-current text-current border-current icon-current`,
           'dark:': dark,

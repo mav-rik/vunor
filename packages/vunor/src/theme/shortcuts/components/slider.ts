@@ -1,11 +1,13 @@
 import { defineShortcuts } from '../../utils/define-sc'
 import { whenEnabled } from '../../utils/disabled'
 import { whenHover } from '../../utils/hover'
+import { QUIET } from '../extras'
 
 export const sliderShortcuts = defineShortcuts({
   'slider': {
     '': 'relative flex items-center select-none touch-none min-w-2em min-h-2em',
   },
+  'slider-value': `text-label ${QUIET}`,
   'slider-track': {
     '': 'bg-grey-500/20 relative grow rounded-full h-[0.25em]',
   },

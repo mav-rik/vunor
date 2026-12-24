@@ -763,7 +763,7 @@ describe('hover gating', () => {
     const utils = await parse('c8-flat')
     const hover = utils.find(u => u[1] === `.c8-flat${HOVER_IDLE}${WHEN_ENABLED}`)
     expect(hover?.[3]).toBe(HOVER_MEDIA)
-    expect(parseBody(hover?.[2] || '')).toMatchObject({ '--un-bg-opacity': '0.1' })
+    expect(parseBody(hover?.[2] || '')).toMatchObject({ '--un-bg-opacity': '0.09' })
   })
 
   // The documented override path merges into vunor's own rule, so the
@@ -1099,6 +1099,8 @@ describe('sized fingertips', () => {
 // brand colour, so a scope sets `--current-hl-text` to its 700 for light mode and
 // its 300 for dark mode, and `text-current-hl` paints that variable.
 describe('text-current-hl', () => {
+  /** A coloured surface may bring a shade of its own; otherwise it is the scope's. */
+  const HL = 'var(--current-hl-surface, var(--current-hl-text))'
   const BRAND = { palette: { colors: { primary: '#471aec' } } }
   const PAGE_SCOPES = ['neutral', 'grey']
 
@@ -1107,10 +1109,10 @@ describe('text-current-hl', () => {
     expect(utils.map(u => u[1])).toEqual(['.text-current-hl'])
     expect(declarations(utils, '.text-current-hl')).toEqual({
       '--un-text-opacity': '1',
-      'color': 'rgb(var(--current-hl-text) / var(--un-text-opacity))',
+      'color': `rgb(${HL} / var(--un-text-opacity))`,
     })
     expect(declarations(await parse('text-current-hl/50'), '.text-current-hl\\/50').color).toBe(
-      'rgb(var(--current-hl-text) / 0.5)'
+      `rgb(${HL} / 0.5)`
     )
   })
 
@@ -1122,9 +1124,7 @@ describe('text-current-hl', () => {
     expect(focused.length).toBeGreaterThan(0)
     for (const util of focused) {
       expect(util[1]).not.toMatch(/\.dark\b/)
-      expect(parseBody(util[2] || '').color).toBe(
-        'rgb(var(--current-hl-text) / var(--un-text-opacity))'
-      )
+      expect(parseBody(util[2] || '').color).toBe(`rgb(${HL} / var(--un-text-opacity))`)
     }
   })
 
@@ -1138,8 +1138,12 @@ describe('text-current-hl', () => {
 
   it('defaults on :root to the page scope; a .dark element takes the dark shade of its scope', async () => {
     const css = await generateCss([])
+    const colors = await themeColors()
     expect(declarationsOf(css, ':root')['--current-hl-text']).toBe('var(--scope-color-700)')
-    expect(declarationsOf(css, '.dark')).toEqual({ '--current-hl-text': 'var(--scope-color-300)' })
+    expect(declarationsOf(css, '.dark')).toEqual({
+      '--current-hl-text': 'var(--scope-color-300)',
+      '--current-text-muted': colorToRgbWithOpacity(colors['grey-400']),
+    })
   })
 
   it('paints a current-hl-* accent as given', async () => {
@@ -1148,6 +1152,7 @@ describe('text-current-hl', () => {
     expect(declarations(await parse('current-hl-error-500'), '.current-hl-error-500')).toEqual({
       '--current-hl': error500,
       '--current-hl-text': error500,
+      '--current-hl-surface': 'initial',
     })
   })
 

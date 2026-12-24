@@ -98,7 +98,7 @@ function isDisabled(val: string) {
     </RadioGroupRoot>
     <div
       v-if="!!error && typeof error === 'string'"
-      class="text-caption text-error-500 text-mt-0"
+      class="text-caption scope-error text-current-hl text-mt-0"
       :class="{ 'text-right': reverse }"
     >
       {{ error }}

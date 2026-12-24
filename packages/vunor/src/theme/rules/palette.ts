@@ -17,6 +17,9 @@ export function colorToRgbWithOpacity(c: string) {
  */
 export const HL_TEXT = { light: 'var(--scope-color-700)', dark: 'var(--scope-color-300)' } as const
 
+/** The grey of `text-current-muted` where no layer sets one: 4.5:1 on every layer of the mode. */
+export const MUTED_SHADE = { light: 'grey-700', dark: 'grey-400' } as const
+
 /** Layer step N in the orientation `layers.reverseLight` / `reverseDark` sets. */
 export const layerN = (n: number, reverse?: boolean) => (reverse ? 4 - n : n)
 
@@ -106,9 +109,8 @@ export function getScopeCssVars(
   vars['--current-hl-text'] = HL_TEXT.light
   // Tone-axis fallbacks: layer-X / surface-X override these per-layer; values
   // here are the "no scope chosen" baseline used by preflight neutral.
-  const greyMuted = colorToRgbWithOpacity(theme.colors[`grey-500`]) || ''
-  vars['--current-text-muted'] = greyMuted
-  vars['--current-icon-muted'] = greyMuted
+  vars['--current-text-muted'] = colorToRgbWithOpacity(theme.colors[MUTED_SHADE.light] as string)
+  vars['--current-icon-muted'] = colorToRgbWithOpacity(theme.colors['grey-500'] as string)
   vars['--current-text-hover'] = colorToRgbWithOpacity(theme.colors[`${c}-dark-0`]) || ''
   vars['--current-bg-hover'] = colorToRgbWithOpacity(theme.colors[`${c}-light-1`]) || ''
   vars['--current-border-hover'] = colorToRgbWithOpacity(theme.colors[`${c}-light-3`]) || ''
@@ -134,6 +136,13 @@ export const paletteRules: Array<Rule<Theme & TVunorTheme>> = [
       const o = match[3]
       const opacity = o ? Number(o.slice(1)) / 100 : 1
       const opacityVal = opacity === 1 ? `var(${opacityVar})` : opacity
+      if (source === '-hl-text') {
+        // a coloured surface can ask for a shade of its own (see `surface-*`)
+        return {
+          [opacityVar]: opacity,
+          [cssVar]: `rgb(var(--current-hl-surface, var(--current-hl-text)) / ${opacityVal})`,
+        }
+      }
       if (target === 'icon') {
         // icons are painted via --current-icon — for -hl/-muted/-hover slots,
         // re-point --current-icon at the requested slot so `icon-current/N`

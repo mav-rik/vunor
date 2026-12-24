@@ -84,7 +84,7 @@ const rootProps = useForwardToRoot(CheckboxRoot, props, undefined, [
     </label>
     <div
       v-if="!!error && typeof error === 'string'"
-      class="text-caption text-error-500 text-mt-$s"
+      class="text-caption scope-error text-current-hl text-mt-$s"
       :class="{ 'text-right': reverse }"
     >
       {{ error }}

@@ -53,7 +53,7 @@ function getSliderClass(n: number) {
   <div :class>
     <div class="flex justify-between" v-if="!!label || displayValue">
       <VuLabel>{{ label || '' }}</VuLabel>
-      <span class="text-label text-grey-400">{{ value?.join(' | ') }}</span>
+      <span class="slider-value">{{ value?.join(' | ') }}</span>
     </div>
     <SliderRoot v-bind="forwarded" v-model="modelValue" class="slider" :class="rootClass">
       <SliderTrack :class="trackClass || 'slider-track'">

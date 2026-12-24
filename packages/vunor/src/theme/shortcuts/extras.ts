@@ -1,6 +1,12 @@
 import { defineShortcuts } from '../utils/define-sc'
 import { whenDisabled, whenEnabled } from '../utils/disabled'
 
+/**
+ * Quiet text: labels, hints, counters, placeholders. The lightest grey that reaches
+ * 4.5:1 on `layer-0` to `layer-4` (contrast.spec.ts).
+ */
+export const QUIET = 'text-grey-700 dark:text-grey-400'
+
 // Public surface primitive — popover/menu/listbox content chrome. Symmetric
 // partner of dialog-card. Consumers add min-w-/max-w- per use.
 // layer-1, not layer-0: panels are layer-0, and a popup over one must not take its colour.

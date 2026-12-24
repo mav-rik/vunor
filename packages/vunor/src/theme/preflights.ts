@@ -1,4 +1,4 @@
-import { colorToRgbWithOpacity, getScopeCssVars, HL_TEXT } from './rules/palette'
+import { colorToRgbWithOpacity, getScopeCssVars, HL_TEXT, MUTED_SHADE } from './rules/palette'
 import { FINGERTIP_SIZES } from './types'
 import { half } from './utils/unit-by'
 
@@ -91,6 +91,7 @@ ${sizedFingertips}  --v-fingertip: ${fingertipM};
 ${renderDefaultScope(theme)}}
 .dark {
   --current-hl-text: ${HL_TEXT.dark};
+  --current-text-muted: ${colorToRgbWithOpacity(theme.colors[MUTED_SHADE.dark] as string)};
 }
 `
 }

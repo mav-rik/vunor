@@ -1,3 +1,5 @@
+import type { TVunorPaletteOptions } from './palitra'
+
 export interface TVunorUnoPresetOpts {
   spacingFactor?: number
   actualFontHeightFactor?: number
@@ -49,6 +51,9 @@ export interface TVunorUnoPresetOpts {
     keyframes?: Record<string, string>
   }
 }
+
+/** All options of `presetVunor()`, for a theme kept in a file of its own. */
+export type TVunorPresetOptions = TVunorUnoPresetOpts & { palette?: TVunorPaletteOptions }
 
 export interface TTypography {
   size?: number // em

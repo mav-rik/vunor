@@ -3,7 +3,14 @@
 // `symbols` at run time.
 import { symbols } from 'unocss'
 
-import { colorToRgbWithOpacity, currentSlotRe, getScopeCssVars, HL_TEXT, layerN } from './palette'
+import {
+  colorToRgbWithOpacity,
+  currentSlotRe,
+  getScopeCssVars,
+  HL_TEXT,
+  layerN,
+  MUTED_SHADE,
+} from './palette'
 
 import type { TVunorTheme } from '../theme'
 import type { TCurrentSlot } from './palette'
@@ -25,10 +32,23 @@ const inDark = (css: CSSObject): CSSObject[] =>
     ...css,
   }))
 
+/**
+ * As `inDark`, but only just heavier than the class itself: `.dark .layer-N` on the
+ * same element still wins. `:not(_)` matches everything and weighs as much as an element.
+ */
+const inDarkBelowLayers = (css: CSSObject): CSSObject[] =>
+  [':where(.dark *):not(_)', ':where(.dark):not(_)'].map(suffix => ({
+    [symbols.selector]: (selector: string) => selector + suffix,
+    ...css,
+  }))
+
+/** Accent text no longer takes the shade of a surface further out. */
+const OWN_ACCENT = { '--current-hl-surface': 'initial' }
+
 /** `--current-{slot}`; an accent (`hl`) is the accent text colour too. */
 const slotCss = (slot: TCurrentSlot, value: string): CSSObject =>
   slot === 'hl'
-    ? { '--current-hl': value, '--current-hl-text': value }
+    ? { '--current-hl': value, '--current-hl-text': value, ...OWN_ACCENT }
     : { [`--current-${slot}`]: value }
 
 /**
@@ -73,7 +93,7 @@ export const variableRules: Array<Rule<Theme & TVunorTheme>> = [
       // An explicit accent is the accent text in dark mode too: at the weight of a
       // scope's dark accent (`.scope-x:is(.dark *)`), so order decides, as in light mode.
       return slot === 'hl'
-        ? [slotCss(slot, value), ...inDark({ '--current-hl-text': value })]
+        ? [slotCss(slot, value), ...inDark({ '--current-hl-text': value, ...OWN_ACCENT })]
         : slotCss(slot, value)
     },
   ],
@@ -81,7 +101,14 @@ export const variableRules: Array<Rule<Theme & TVunorTheme>> = [
     /^scope-(.*)$/,
     (match: RegExpMatchArray, { theme }: { theme: Theme & TVunorTheme }) => {
       const vars = getScopeCssVars(match[1], theme)
-      return vars && [vars, ...inDark({ '--current-hl-text': HL_TEXT.dark })]
+      const muted = theme.colors[MUTED_SHADE.dark] as string
+      return (
+        vars && [
+          { ...vars, ...OWN_ACCENT },
+          ...inDark({ '--current-hl-text': HL_TEXT.dark }),
+          ...inDarkBelowLayers({ '--current-text-muted': colorToRgbWithOpacity(muted) }),
+        ]
+      )
     },
   ],
 ]

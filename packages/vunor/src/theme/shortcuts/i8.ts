@@ -1,6 +1,7 @@
 import { defineShortcuts } from '../utils/define-sc'
 import { whenEnabled } from '../utils/disabled'
 import { whenCanHover, whenHover } from '../utils/hover'
+import { QUIET } from './extras'
 
 // `$m` and `fingertip-half` as literals: an arbitrary-property value is not run
 // through the theme, so these mirror `theme.spacing` (`$m` is a fixed `1em`,
@@ -92,7 +93,8 @@ export const i8 = defineShortcuts({
   'i8-bare': {
     '':
       'i8-apply-bg i8-apply-border current-outline-hl rounded-r1 outline-none ' +
-      'text-current placeholder:text-current/50 disabled-soft',
+      'text-current disabled-soft',
+    'placeholder:': QUIET,
     [`${whenEnabled}${whenHover}`]: 'border-current-hover',
     'focus:': 'current-border-hl outline i8-apply-outline',
     'data-[error=true]:': 'current-border-error-500 current-outline-error-500 border-current',
@@ -130,17 +132,19 @@ export const i8 = defineShortcuts({
 
   'i8-input': {
     '': 'w-full outline-none h-full bg-transparent',
+    'placeholder:': QUIET,
     '[&:not([data-has-prepend=true])]:': 'pl-[var(--i8-pl,0)]',
     '[&:not([data-has-append=true])]:': 'pr-[var(--i8-pr,0)]',
-    'selection:': 'bg-scope-color-500 text-white',
+    'selection:': 'bg-scope-color-600 text-white',
     'group-[[data-has-label]]/i8:': 'pt-$m',
   },
 
   'i8-textarea': {
     '': 'w-full outline-none h-full bg-transparent text-body', // !
+    'placeholder:': QUIET,
     '[&:not([data-has-prepend=true])]:': 'pl-[var(--i8-pl,0)]',
     '[&:not([data-has-append=true])]:': 'pr-[var(--i8-pr,0)]',
-    'selection:': 'bg-scope-color-500 text-white',
+    'selection:': 'bg-scope-color-600 text-white',
   },
 
   'i8-ta-wrapper': {
@@ -149,7 +153,7 @@ export const i8 = defineShortcuts({
   },
 
   'i8-label': {
-    '': 'absolute top-0 h-fingertip text-body text-grey-400 lh-fingertip transition-all transition-duration-300 truncate text-ellipsis overflow-hidden max-w-70%',
+    '': `absolute top-0 h-fingertip text-body ${QUIET} lh-fingertip transition-all transition-duration-300 truncate text-ellipsis overflow-hidden max-w-70%`,
     'group-[:focus-within]/i8:': 'h-[2em] lh-2em text-label font-size-[0.7em] text-current-hl',
     'group-[[data-active=true]]/i8:': 'h-[2em] lh-2em text-label font-size-[0.7em] text-current-hl',
     'group-[[data-has-placeholder]]/i8:': 'h-[2em] lh-2em text-label font-size-[0.7em]',
@@ -164,11 +168,11 @@ export const i8 = defineShortcuts({
   },
 
   'i8-hint': {
-    '': 'text-caption pt-$xs text-grey-400 flex-1',
+    '': `text-caption pt-$xs ${QUIET} flex-1`,
   },
 
   'i8-counter': {
-    '': 'text-caption pt-$xs text-grey-400',
+    '': `text-caption pt-$xs ${QUIET}`,
   },
 
   'i8-hint-wrapper': {
