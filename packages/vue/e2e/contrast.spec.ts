@@ -16,6 +16,8 @@ const TEXT = [
   'input::placeholder',
 ].join(',')
 
+// It runs in the page, which sees nothing outside of this function.
+/* eslint-disable unicorn/consistent-function-scoping */
 function weakTexts(least: number, selector: string) {
   const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
   const read = (css: string) => {
@@ -67,6 +69,7 @@ function weakTexts(least: number, selector: string) {
   }
   return { count, found }
 }
+/* eslint-enable unicorn/consistent-function-scoping */
 
 for (const mode of ['light', 'dark'] as const) {
   test.describe(`contrast of component text, ${mode} mode`, () => {
