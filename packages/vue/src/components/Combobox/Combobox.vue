@@ -252,11 +252,7 @@ watch([modelOpen], async () => {
 })
 
 const popoverProps = computed(() => ({
-  class: {
-    [typeof props.popupClass === 'string' ? props.popupClass : '']: true,
-    'select-content group/i8 rounded': true,
-    ...(typeof props.popupClass === 'object' ? props.popupClass : {}),
-  },
+  class: ['select-content group/i8 rounded', props.popupClass],
   dataDesign: props.popupRound ? 'round' : undefined,
   style: {
     'min-width': 'var(--reka-popper-anchor-width)',

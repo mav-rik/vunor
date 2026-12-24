@@ -1,3 +1,5 @@
+import type { TVueCssClass } from '@vunor/vue/utils'
+
 export interface TComboboxItem {
   icon?: string
   search?: string
@@ -13,11 +15,11 @@ export type TComboboxItems<T extends TComboboxItem = TComboboxItem> =
 export interface TComboboxProps<T extends TComboboxItem> {
   disabledValues?: Array<string | null | undefined>
   defaultValue?: string | null | undefined
-  popupClass?: string | Record<string, boolean>
+  popupClass?: TVueCssClass
   popupRound?: boolean
-  valueClass?: string | Record<string, boolean>
-  iconClass?: string | Record<string, boolean>
-  class?: string | Record<string, boolean>
+  valueClass?: TVueCssClass
+  iconClass?: TVueCssClass
+  class?: TVueCssClass
   items: TComboboxItems<T>
   disabled?: boolean
   placeholder?: string

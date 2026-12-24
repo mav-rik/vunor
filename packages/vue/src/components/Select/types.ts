@@ -1,3 +1,5 @@
+import type { TVueCssClass } from '@vunor/vue/utils'
+
 export interface TSelectItem {
   icon?: string
   search?: string
@@ -30,11 +32,11 @@ export interface TSelectBaseProps<T extends TSelectItem, M extends boolean = fal
   autocomplete?: string
   /** Form field name: the value is submitted with the enclosing `<form>`. */
   name?: string
-  popupClass?: string | Record<string, boolean>
+  popupClass?: TVueCssClass
   popupRound?: boolean
-  valueClass?: string | Record<string, boolean>
-  iconClass?: string | Record<string, boolean>
-  class?: string | Record<string, boolean>
+  valueClass?: TVueCssClass
+  iconClass?: TVueCssClass
+  class?: TVueCssClass
   items: TSelectItems<T>
   disabled?: boolean
   placeholder?: string

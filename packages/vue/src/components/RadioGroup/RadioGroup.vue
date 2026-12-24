@@ -4,6 +4,7 @@ import { computed } from 'vue'
 
 import { useForwardToRoot } from '../forward-root'
 
+import type { TVueCssClass } from '@vunor/vue/utils'
 import type { RadioGroupRootProps } from 'reka-ui'
 
 const props = withDefaults(
@@ -16,7 +17,7 @@ const props = withDefaults(
       row?: boolean
       disabledValues?: string[]
       disabled?: boolean
-      class?: string | Record<string, boolean>
+      class?: TVueCssClass
       error?: string | boolean
       verticalMiddle?: boolean
       reverse?: boolean

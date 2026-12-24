@@ -32,7 +32,7 @@ import VuIcon from '../Icon/Icon.vue'
 interface TFooterButton {
   label: string
   icon?: string
-  class?: string
+  class?: TVueCssClass
   closeDialog?: boolean
 }
 

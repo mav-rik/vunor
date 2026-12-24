@@ -4,21 +4,23 @@ import { SliderRoot, SliderTrack, SliderRange, SliderThumb } from 'reka-ui'
 import { useForwardToRoot, useModelState } from '../forward-root'
 import VuLabel from '../Label/Label.vue'
 
+import type { TVueCssClass } from '@vunor/vue/utils'
 import type { SliderRootEmits, SliderRootProps } from 'reka-ui'
 
-type TClass = string | Record<string, boolean>
+type TSliderClass = string | Record<string, boolean | undefined>
 
 const props = withDefaults(
   defineProps<
     SliderRootProps & {
-      class?: TClass
-      rootClass?: TClass
-      trackClass?: TClass
-      rangeClass?: TClass
+      class?: TVueCssClass
+      rootClass?: TVueCssClass
+      trackClass?: TVueCssClass
+      rangeClass?: TVueCssClass
       hideRange?: boolean
       thumbs?: number
       labels?: string[]
-      sliderClass?: TClass | TClass[]
+      /** One for all thumbs, or a list with one for each. */
+      sliderClass?: TSliderClass | TSliderClass[]
       label?: string
       displayValue?: boolean
     }

@@ -3,6 +3,8 @@ import { computed, getCurrentInstance, useAttrs, warn } from 'vue'
 
 import VuButtonBase from './ButtonBase.vue'
 
+import type { TVueCssClass } from '@vunor/vue/utils'
+
 // Attrs go to VuButtonBase explicitly in both branches: through RouterLink they would
 // depend on the vue-router version rendering a single root
 defineOptions({ inheritAttrs: false })
@@ -60,8 +62,8 @@ const props = withDefaults(
           force?: boolean
           state?: unknown
         }
-    class?: string | Record<string, boolean>
-    style?: string | Record<string, string>
+    class?: TVueCssClass
+    style?: string | Record<string, string> | Array<string | Record<string, string>>
     asLink?: boolean
   }>(),
   // absent means "not a toggle / not selectable": no aria-pressed / aria-selected at all

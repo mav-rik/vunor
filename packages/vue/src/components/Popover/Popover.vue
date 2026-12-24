@@ -5,6 +5,7 @@ import { computed, getCurrentInstance } from 'vue'
 import VuButton from '../Button/Button.vue'
 import { unsetBoolean, useForwardToRoot, useModelState, useRootBinding } from '../forward-root'
 
+import type { TVueCssClass } from '@vunor/vue/utils'
 import type { PopoverContentEmits, PopoverContentProps, PopoverRootProps } from 'reka-ui'
 
 // PopoverRoot renders no element of its own: fallthrough attrs go to the trigger.
@@ -15,7 +16,7 @@ const props = withDefaults(
   defineProps<
     PopoverContentProps &
       Pick<PopoverRootProps, 'defaultOpen' | 'modal'> & {
-        class?: string | Record<string, boolean>
+        class?: TVueCssClass
         icon?: string
         label?: string
         asLink?: boolean
