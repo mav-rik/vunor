@@ -41,12 +41,20 @@ const PRESSED: Array<[state: string, box: Partial<Box>]> = [
   ['selected, pressed', { attrs: 'data-selected="true"', is: 'hover active' }],
 ]
 
+/** The label in the two groups of `VuInput`: only the inner one knows about a value. */
+const field = (box: Partial<Box> = {}): Box[] => [
+  { cls: 'group/i8', is: box.is },
+  { cls: 'group/i8', ...box },
+  { cls: 'i8-label' },
+]
+
 /** Quiet and accent text that does not depend on a c8 look. */
 const TEXTS: Array<[name: string, boxes: Box[]]> = [
-  ['label of an empty field', [{ cls: 'group/i8' }, { cls: 'i8-label' }]],
+  ['label of an empty field', field()],
   ['label outside of a field', [{ cls: 'i8-label' }]],
-  ['label of a filled field', [{ cls: 'group/i8', attrs: 'data-has-value' }, { cls: 'i8-label' }]],
-  ['label of a focused field', [{ cls: 'group/i8', is: 'focus-within' }, { cls: 'i8-label' }]],
+  ['label of a filled field', field({ attrs: 'data-has-value' })],
+  ['label of a focused field', field({ is: 'focus-within' })],
+  ['label of a focused, filled field', field({ attrs: 'data-has-value', is: 'focus-within' })],
   ['hint', [{ cls: 'i8-hint' }]],
   ['counter', [{ cls: 'i8-counter' }]],
   ['label of a radio group', [{ cls: 'rb-label' }]],
@@ -64,7 +72,7 @@ const EMPTY: Array<[name: string, boxes: Box[], pseudo?: string]> = [
   ['placeholder of i8-bare', [{ cls: 'i8-bare' }], '::placeholder'],
   ['placeholder of i8-input', [{ cls: 'i8-input' }], '::placeholder'],
   ['placeholder of i8-textarea', [{ cls: 'i8-textarea' }], '::placeholder'],
-  ['label of an empty field', [{ cls: 'group/i8' }, { cls: 'i8-label' }]],
+  ['label of an empty field', field()],
   ['empty part of a date', [{ cls: 'date-picker-input', attrs: 'data-placeholder' }]],
 ]
 const SURFACES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map(n => `surface-${n}`)
@@ -174,9 +182,17 @@ describe.each(THEMES)('contrast with the %s colours', (_, options) => {
     const on = (sample: Box[], part?: string) =>
       paint.contrast([{ cls: `scope-neutral layer-${n}` }, ...sample], false, 'color', part)
     expect(on(boxes, pseudo)).toBeLessThan(5)
-    expect(on([{ cls: 'group/i8', attrs: 'data-has-value' }, { cls: 'i8-label' }])).toBeGreaterThan(
-      6
-    )
+    expect(on(field({ attrs: 'data-has-value' }))).toBeGreaterThan(6)
+  })
+
+  it('the label of a focused field is accent text, with a value and without', () => {
+    for (const dark of [false, true]) {
+      const color = (boxes: Box[]) =>
+        paint.style([...(dark ? [{ cls: 'dark' }] : []), { cls: 'scope-primary' }, ...boxes]).color
+      const accent = color([{ cls: 'text-current-hl' }])
+      expect(color(field({ is: 'focus-within' }))).toBe(accent)
+      expect(color(field({ attrs: 'data-has-value', is: 'focus-within' }))).toBe(accent)
+    }
   })
 
   it.each(SURFACES)('text on %s', surface => {

@@ -13,7 +13,7 @@ export const QUIET = 'text-grey-700 dark:text-grey-400'
  * it gets darker with the layer below. On `layer-0` it looks like grey-600, which itself
  * would fall below 4.5:1 from `layer-2` on.
  */
-export const EMPTY = { light: 'text-black/56', dark: 'text-grey-400' }
+export const EMPTY = 'text-black/56 dark:text-grey-400'
 
 // Public surface primitive — popover/menu/listbox content chrome. Symmetric
 // partner of dialog-card. Consumers add min-w-/max-w- per use.

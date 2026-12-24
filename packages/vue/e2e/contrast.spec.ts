@@ -87,6 +87,26 @@ for (const mode of ['light', 'dark'] as const) {
   })
 }
 
+test('the label is paler in the place of the value than above it', async ({ page }) => {
+  await navigateTo(page, 'Inputs')
+  const field = page.locator(
+    '.i8:has(input.i8-input:not([readonly], [disabled])):has(.i8-label):not([data-has-placeholder])'
+  )
+  const color = () =>
+    field
+      .first()
+      .locator('.i8-label')
+      .evaluate(el => getComputedStyle(el).color)
+  const input = field.first().locator('input')
+  // the colour changes in a transition
+  await input.fill('')
+  await input.blur()
+  await expect.poll(color).toBe('rgba(0, 0, 0, 0.56)')
+  await input.fill('Jane')
+  await input.blur()
+  await expect.poll(color).toBe('rgb(91, 93, 102)')
+})
+
 test('the text of an error is red, whatever the scope of the field', async ({ page }) => {
   await navigateTo(page, 'Inputs')
   const text = page.locator('.i8-hint span', { hasText: 'Error Message' }).first()

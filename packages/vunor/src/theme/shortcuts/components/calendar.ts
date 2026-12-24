@@ -35,7 +35,7 @@ export const calendarShortcuts = defineShortcuts({
     '': 'cursor-text rounded-r1 p-0.5 text-current',
     'focus:': 'outline-none text-current-hl underline animate-blinking animate-count-infinite',
     'data-[placeholder]:': {
-      '': `${EMPTY.light} dark:${EMPTY.dark}`,
+      '': EMPTY,
       'focus:': 'text-current-hl animate-blinking animate-count-infinite',
     },
   },
