@@ -86,3 +86,17 @@ for (const mode of ['light', 'dark'] as const) {
     }
   })
 }
+
+test('the text of an error is red, whatever the scope of the field', async ({ page }) => {
+  await navigateTo(page, 'Inputs')
+  const text = page.locator('.i8-hint span', { hasText: 'Error Message' }).first()
+  const [own, inPrimary] = await text.evaluate(el => {
+    // `<VuInput class="scope-primary" error="…">`: both scopes are on the same element
+    const field = el.closest('[data-error=true]')!
+    const color = () => getComputedStyle(el).color
+    const before = color()
+    field.classList.add('scope-primary')
+    return [before, color()]
+  })
+  expect(inPrimary).toBe(own)
+})

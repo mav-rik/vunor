@@ -87,7 +87,7 @@ const emit = defineEmits<TInputEmits>()
         <div :class="stackLabel ? 'i8-hint-wrapper-stack' : 'i8-hint-wrapper'">
           <div class="i8-hint" v-if="hint || error">
             <slot v-if="$slots.error || (typeof error === 'string' && error.length)" name="error">
-              <span class="text-current-hl">
+              <span class="scope-error text-current-hl">
                 {{ error }}
               </span>
             </slot>
