@@ -179,7 +179,7 @@ Surfaces are presets that bundle background + text + icon + border into one clas
 ```html
 <div class="scope-primary">
   <div class="surface-100">subtle tinted info banner</div>
-  <div class="surface-500">bold accent block, white text</div>
+  <div class="surface-500">bold accent block, black text</div>
   <div class="surface-900">deep block, light text</div>
 </div>
 
@@ -188,6 +188,8 @@ Surfaces are presets that bundle background + text + icon + border into one clas
 ```
 
 `surface` (no number) is an alias for `surface-100`.
+
+The text a surface brings has a contrast of at least 4.5:1 with the default palette, in light and dark mode: white on the ground 600 (`surface-600`, and `surface-300` in dark mode), black on `surface-400` and `surface-500`, where white reaches only 2.6–4.1:1. Use that text colour on `surface-200` and stronger: `text-current-hl` is made for the layers and for `surface-50` / `surface-100`.
 
 Each surface mapping is `[bg, text, border, dark:bg, dark:text, dark:border]` — fully overridable. Define your own surface (e.g. `surface-brand`) by passing `palette.surfaces` in the preset config — see [theme.md](theme.md).
 

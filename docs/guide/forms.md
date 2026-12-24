@@ -41,6 +41,10 @@ Press the button without a name: the field turns red and shows the message. `err
 | `icon-before`, `icon-after`        | An icon next to the field                        |
 | `disabled`, `readonly`, `required` | As in HTML                                       |
 
+## Text in an empty field
+
+Placeholders, and a label that lies where the value will be, are paler than a value, so that an empty field does not look filled in. They stay readable: their contrast is at least 4.5 : 1 on every layer.
+
 ## Pitfalls
 
 - Don't put a `<VuSelect>` inside a `<VuInput>`: the select has its own label and field.

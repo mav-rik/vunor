@@ -243,8 +243,8 @@ palette: {
 
     // Add a new surface-brand
     'brand': [
-      'scope-color-500',  'white',         'scope-color-700',
-      'scope-color-400',  'white',         'scope-color-600',
+      'scope-color-700',  'white',         'scope-color-800',
+      'scope-color-800',  'white',         'scope-color-700',
     ],
   },
 }

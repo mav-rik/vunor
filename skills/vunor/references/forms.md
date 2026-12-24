@@ -38,6 +38,8 @@ Emits: `update:modelValue`, `blur`, `focus`, `click`, `beforeClick`, `afterClick
 
 Slots: `default` (custom input renderer), `before`, `after`, `prepend`, `append`, `input`, `overlay`, `error`, `hint`, `counter`, `label`.
 
+Placeholders, and the label while it lies in the place of the value, are `black/56` (`grey-400` in dark mode): paler than a value, still at least 4.5:1 on every layer. The floating label, hint and counter are `grey-700`. For example text of your own in a field, use the same: `placeholder:text-black/56`.
+
 CSS classes: `i8` (wrapper), `i8-input`, `i8-textarea`, `i8-label`, `i8-hint`, `i8-counter`, `i8-prepend`, `i8-append`, `i8-before`, `i8-after`, `i8-underline`.
 
 Data attrs: `data-has-value`, `data-active`, `data-error`, `data-has-label`, `data-has-prepend`, `data-has-append`, `data-type`.

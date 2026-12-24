@@ -32,10 +32,12 @@ Inside a layer you can use:
 
 @example theme/Surfaces
 
-A surface takes its colour from the scope. Pale ones (50 to 200) suit messages and badges, strong ones (700 to 900) suit banners. In dark mode the scale turns round: `surface-100` becomes dark with light text.
+A surface takes its colour from the scope. Pale ones (50 to 200) suit messages, the middle ones (300 to 600) badges and counters, strong ones (700 to 900) banners. In dark mode the scale turns round: `surface-100` becomes dark with light text.
+
+You can put small text on every surface. With the default colours its contrast is at least 4.5 : 1 in both modes, the minimum of WCAG AA. That is why the text on `surface-400` and `surface-500` is black: white is too weak on these grounds.
 
 ::: tip
-Surfaces 300 to 600 are for shapes and large text. Small text on them has less than the 4.5 : 1 contrast of WCAG AA in at least one of the two modes.
+On `surface-200` and stronger, use the text colour the surface brings. Accent text (`text-current-hl`) is made for layers and for the surfaces 50 and 100.
 :::
 
 `surface-0` to `surface-4` are the same as the layers.
