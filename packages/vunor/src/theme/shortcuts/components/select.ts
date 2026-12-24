@@ -20,7 +20,7 @@ export const selectShortcuts = defineShortcuts({
     '[&>span]:': `text-label ${QUIET}`,
   },
   'select-item': {
-    '': 'disabled-soft text-body leading-none flex items-center min-h-fingertip relative select-none relative',
+    '': 'disabled-soft text-body-inner leading-none flex items-center min-h-fingertip relative select-none relative',
     'data-[disabled]:': 'pointer-events-none',
     'data-[highlighted]:': 'outline-none bg-scope-color-500/15',
     '[&>span]:': 'px-$m',

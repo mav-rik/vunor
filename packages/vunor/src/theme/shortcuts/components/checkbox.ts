@@ -3,7 +3,7 @@ import { whenDisabled, whenEnabled } from '../../utils/disabled'
 
 export const checkboxShortcuts = defineShortcuts({
   'checkbox-root': {
-    '': 'disabled-soft text-body select-none flex gap-$m cursor-default current-bg-scope-color-500 current-border-scope-color-500',
+    '': 'disabled-soft text-body-inner select-none flex gap-$m cursor-default current-bg-scope-color-500 current-border-scope-color-500',
     'data-[error=true]:': 'current-border-error-500',
     'aria-[disabled=true]:': 'scope-grey',
   },
@@ -23,6 +23,6 @@ export const checkboxShortcuts = defineShortcuts({
     '': 'size-0.9em animate-cb-appear animate-duration-200 animate-ease',
   },
   'checkbox-label': {
-    '': 'select-none text-body lh-1.5em',
+    '': 'select-none text-body-inner lh-1.5em',
   },
 })

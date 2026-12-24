@@ -80,16 +80,23 @@ export const themeFactory = (
       },
     ],
   }
+  const fontDefaults = {
+    actualHeightFactor: opts.actualFontHeightFactor,
+    actualHeightTopBottomRatio: opts.actualFontHeightTopBottomRatio,
+  }
   for (const [name, val] of Object.entries(opts.typography)) {
     if (!val) {
       continue
     }
-    const ft = buildFontTheme(val, {
-      actualHeightFactor: opts.actualFontHeightFactor,
-      actualHeightTopBottomRatio: opts.actualFontHeightTopBottomRatio,
-    })
+    const ft = buildFontTheme(val, fontDefaults)
     fontSize[name] = ft.theme
     spacing[name] = `${ft.size}em`
+    if (name === 'body') {
+      // For the parts of components: `body` around them has the size already, and in `em`
+      // a second one would multiply. All else is as in `text-body`.
+      const inner = buildFontTheme({ ...val, size: 1 }, fontDefaults)
+      fontSize['body-inner'] = inner.theme
+    }
   }
 
   const palette = generatePalette(opts.palette)

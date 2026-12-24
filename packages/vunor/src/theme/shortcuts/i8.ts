@@ -140,7 +140,7 @@ export const i8 = defineShortcuts({
   },
 
   'i8-textarea': {
-    '': 'w-full outline-none h-full bg-transparent text-body', // !
+    '': 'w-full outline-none h-full bg-transparent text-body-inner', // !
     'placeholder:': QUIET,
     '[&:not([data-has-prepend=true])]:': 'pl-[var(--i8-pl,0)]',
     '[&:not([data-has-append=true])]:': 'pr-[var(--i8-pr,0)]',
@@ -153,7 +153,7 @@ export const i8 = defineShortcuts({
   },
 
   'i8-label': {
-    '': `absolute top-0 h-fingertip text-body ${QUIET} lh-fingertip transition-all transition-duration-300 truncate text-ellipsis overflow-hidden max-w-70%`,
+    '': `absolute top-0 h-fingertip text-body-inner ${QUIET} lh-fingertip transition-all transition-duration-300 truncate text-ellipsis overflow-hidden max-w-70%`,
     'group-[:focus-within]/i8:': 'h-[2em] lh-2em text-label font-size-[0.7em] text-current-hl',
     'group-[[data-active=true]]/i8:': 'h-[2em] lh-2em text-label font-size-[0.7em] text-current-hl',
     'group-[[data-has-placeholder]]/i8:': 'h-[2em] lh-2em text-label font-size-[0.7em]',

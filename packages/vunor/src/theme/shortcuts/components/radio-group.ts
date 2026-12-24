@@ -4,7 +4,7 @@ import { QUIET } from '../extras'
 
 export const radioShortcuts = defineShortcuts({
   'rb-container': {
-    '': 'flex flex-col gap-$s text-body',
+    '': 'flex flex-col gap-$s text-body-inner',
   },
   'rb-label': {
     '': `text-label ${QUIET}`,
@@ -36,7 +36,7 @@ export const radioShortcuts = defineShortcuts({
     '': "flex items-center justify-center w-full h-full rounded-full relative after:content-[''] after:block after:size-[0.5em] after:rounded-[50%] after:bg-white animate-zoom-in animate-duration-100",
   },
   'rb-item-label': {
-    '': 'disabled-soft select-none px-$s text-body leading-none lh-1.25em',
+    '': 'disabled-soft select-none px-$s text-body-inner leading-none lh-1.25em',
     'aria-[disabled=true]:': 'scope-grey',
   },
 })
