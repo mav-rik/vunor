@@ -4,9 +4,10 @@ export interface TVunorUnoPresetOpts {
   spacingFactor?: number
   actualFontHeightFactor?: number
   actualFontHeightTopBottomRatio?: number
+  /** Either number alone keeps the default of the other one. */
   cardSpacingFactor?: {
-    regular: number
-    dense: number
+    regular?: number
+    dense?: number
   }
   // Partial: overriding one level is the documented usage, and defu merges
   // defaultTypography underneath, so the other levels need not be restated.
@@ -50,6 +51,12 @@ export interface TVunorUnoPresetOpts {
     animation?: Record<string, string>
     keyframes?: Record<string, string>
   }
+}
+
+/** The options with every default filled in. */
+export type TVunorResolvedOpts = Required<TVunorUnoPresetOpts> & {
+  cardSpacingFactor: { regular: number; dense: number }
+  palette?: TVunorPaletteOptions
 }
 
 /** All options of `presetVunor()`, for a theme kept in a file of its own. */

@@ -8,9 +8,8 @@ import { themeFactory } from './theme'
 import { defaultTypography } from './typography'
 import { round } from './utils/round'
 
-import type { TVunorPaletteOptions } from './palitra'
 import type { TVunorTheme } from './theme'
-import type { TVunorUnoPresetOpts } from './types'
+import type { TVunorPresetOptions, TVunorResolvedOpts, TVunorUnoPresetOpts } from './types'
 import type { Postprocessor, Preset, PresetFactory, StaticShortcut, Variant } from 'unocss'
 import type { Theme } from 'unocss/preset-mini'
 
@@ -150,11 +149,10 @@ const singleImportant: Postprocessor = util => {
   }
 }
 
-export const presetVunor: PresetFactory<
-  TVunorTheme,
-  TVunorUnoPresetOpts & { palette?: TVunorPaletteOptions }
-> = (_opts?: TVunorUnoPresetOpts): Preset<Theme & TVunorTheme> => {
-  const opts: Required<TVunorUnoPresetOpts> = defu(_opts, defaultOptions)
+export const presetVunor: PresetFactory<TVunorTheme, TVunorPresetOptions> = (
+  _opts?: TVunorPresetOptions
+): Preset<Theme & TVunorTheme> => {
+  const opts = defu(_opts, defaultOptions) as TVunorResolvedOpts
   const wind = getFixedWind()
   if (!wind.preflights) {
     wind.preflights = []

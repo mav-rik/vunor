@@ -12,6 +12,7 @@ export type {
 } from './theme/palitra'
 export { presetVunor } from './theme/preset-vunor'
 export type { TVunorTheme } from './theme/theme'
+export type { TVunorPresetOptions } from './theme/types'
 export type { TVunorShortcut } from './theme/utils/define-sc'
 export { defineShortcuts } from './theme/utils/define-sc'
 export { whenDisabled, whenEnabled } from './theme/utils/disabled'

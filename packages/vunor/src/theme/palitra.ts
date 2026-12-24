@@ -100,13 +100,16 @@ export interface TVunorPaletteOptions {
   /**
    * Surfaces configuration
    */
-  surfaces?: Record<string, TVunorSurfaceConfig>
+  surfaces?: Record<string, TVunorSurfaceConfig | ReadonlyArray<string>>
 }
 
 /**
  * Surface configuration
  *
  * [bg, text, border, dark:bg, dark:text, dark:border]
+ *
+ * An imported JSON file types it as `string[]`: `surfaces` takes that, too, and
+ * `generatePalette` checks that there are six.
  */
 export type TVunorSurfaceConfig = [string, string, string, string, string, string]
 
@@ -441,6 +444,18 @@ export const MIN_LIGHT_END = 0.975
 /** Lowest luminance of `light-4` an explicit `layerPalette.lightDepth` may reach. */
 const MIN_LIGHT_4 = 0.895
 
+/** A list from a JSON file can have any length. */
+function checkSurfaces(surfaces: TVunorPaletteOptions['surfaces'] = {}) {
+  for (const [name, classes] of Object.entries(surfaces)) {
+    if (classes.length !== 6) {
+      throw new Error(
+        `[vunor] palette.surfaces.${name} must have six classes (got ${classes.length}): ` +
+          'background, text and border for light mode, then the same for dark mode'
+      )
+    }
+  }
+}
+
 export function generatePalette(_opts?: TVunorPaletteOptions) {
   // transform _opts.colors to TPaletteColor (in case if it is strings)
   const _colors = Object.fromEntries(
@@ -449,6 +464,7 @@ export function generatePalette(_opts?: TVunorPaletteOptions) {
       typeof col === 'string' ? { color: col } : col,
     ])
   )
+  checkSurfaces(_opts?.surfaces)
   const opts = defu({ ..._opts, colors: _colors }, defaultOpts) as typeof defaultOpts
   // The defaults of `lightEnd` and `lightDepth` live here, not in `defaultOpts`: the resolved
   // options are serialized into the generated CSS, and an unset one adds nothing to it.

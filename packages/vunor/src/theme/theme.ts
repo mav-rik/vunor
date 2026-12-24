@@ -4,13 +4,10 @@ import { buildFontTheme } from './typography'
 import { computeRadiusScale } from './utils/radius-scale'
 import { round } from './utils/round'
 
-import type { TVunorPaletteOptions } from './palitra'
-import type { TTypographyNames, TVunorUnoPresetOpts } from './types'
+import type { TTypographyNames, TVunorResolvedOpts } from './types'
 import type { Theme } from 'unocss/preset-mini'
 
-export const themeFactory = (
-  opts: Required<TVunorUnoPresetOpts> & { palette?: TVunorPaletteOptions }
-) => {
+export const themeFactory = (opts: TVunorResolvedOpts) => {
   // `:root` sets these from `opts.fingertip` (preflights.ts)
   const fingertipSizes = Object.fromEntries(
     FINGERTIP_SIZES.map(size => [`fingertip-${size}`, `var(--v-fingertip-${size})`])
