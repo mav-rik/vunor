@@ -194,10 +194,10 @@ const close = create({ title: 'Saved', message: 'Your changes are saved.', durat
 
 ### `<VuProgressBar>`
 
-Progress indicator. Pass `model-value` from 0 to `max` (default `100`). Class `progress-bar` is the bar; the wrapper takes layout classes.
+Progress indicator. Pass `model-value` from 0 to `max` (default `100`). The component has no height of its own: set one (`h-$xs`), or the bar is not visible. Class `progress-bar` is the bar; the wrapper (`progress-track`) takes layout classes.
 
 ```html
-<VuProgressBar :model-value="percent" class="w-full" />
+<VuProgressBar :model-value="percent" class="w-full h-$xs" />
 ```
 
 ### `<VuLoadingIndicator>`

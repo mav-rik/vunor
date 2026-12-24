@@ -96,7 +96,7 @@ See [shortcuts.md](shortcuts.md) for the full recipe and how it composes the und
 
 ## `<VuSelect>`
 
-Dropdown built on Reka UI Select. Portals popup to `<body>`. Typically wrapped inside `<VuInput>` for the label/error/design surround.
+Dropdown built on Reka UI Select. Portals popup to `<body>`. Takes the `VuInput` props for the field itself (`label`, `design`, `error`, `hint`, `loading`, icons): don't wrap it in `<VuInput>`, that nests two fields (only a multi-input group holds one, with `group-item`).
 
 | Prop | Type | Default | Effect |
 |------|------|---------|--------|
@@ -117,30 +117,24 @@ CSS classes: `select-content` (popup), `select-item`, `select-grp-label`, `selec
 Data attrs on items: `data-highlighted`, `data-disabled`, `data-state="checked"`.
 
 ```html
-<!-- string items inside an Input wrapper -->
-<VuInput label="Fruit" design="filled">
-  <VuSelect v-model="fruit" :items="['Apple', 'Banana', 'Cherry']" />
-</VuInput>
+<!-- string items -->
+<VuSelect v-model="fruit" label="Fruit" design="filled" :items="['Apple', 'Banana', 'Cherry']" />
 
 <!-- object items -->
-<VuInput label="Country" design="filled">
-  <VuSelect v-model="country" :items="[
-    { value: 'us', label: 'United States' },
-    { value: 'ca', label: 'Canada' },
-    { value: 'mx', label: 'Mexico' },
-  ]" />
-</VuInput>
+<VuSelect v-model="country" label="Country" design="filled" :items="[
+  { value: 'us', label: 'United States' },
+  { value: 'ca', label: 'Canada' },
+  { value: 'mx', label: 'Mexico' },
+]" />
 
 <!-- grouped items -->
-<VuInput label="City" design="filled">
-  <VuSelect v-model="city" :items="{
-    'North America': ['New York', 'Toronto'],
-    'Europe':        ['London', 'Paris'],
-  }" />
-</VuInput>
+<VuSelect v-model="city" label="City" design="filled" :items="{
+  'North America': ['New York', 'Toronto'],
+  'Europe':        ['London', 'Paris'],
+}" />
 ```
 
-`VuSelect` standalone (no `VuInput` wrapper) renders just the trigger button — use it for compact toolbars where you don't need a label.
+For a trigger that is not a field (a button in a toolbar), use `<VuSelectBase>` with your own `c8-*` / `btn` classes.
 
 ## `<VuCombobox>`
 
@@ -217,7 +211,7 @@ Reka UI RadioGroup.
 | `items` | `Array<string \| { value, label?, disabled? }>` | — | Options |
 | `defaultValue` | string | — | Initial value |
 | `label` | string | — | Group label |
-| `labelVisible` | boolean | `true` | Show label |
+| `labelVisible` | boolean | `false` | Show the label; without it `label` is only the accessible name (`aria-label`) |
 | `row` | boolean | `false` | Horizontal layout |
 | `disabled` | boolean | `false` | Disable all items |
 | `disabledValues` | string[] | — | Specific items to disable |
@@ -228,9 +222,9 @@ Slots: `default` (custom item renderer with item bind).
 CSS classes: `rb-container`, `rb-label`, `rb-root`, `rb-row`, `rb-item-wrapper`, `rb-item`, `rb-item-indicator`, `rb-item-label`.
 
 ```html
-<VuRadioGroup v-model="size" label="Size" :items="['Small', 'Medium', 'Large']" />
+<VuRadioGroup v-model="size" label="Size" label-visible :items="['Small', 'Medium', 'Large']" />
 
-<VuRadioGroup v-model="plan" label="Plan" :items="[
+<VuRadioGroup v-model="plan" label="Plan" label-visible :items="[
   { value: 'free', label: 'Free' },
   { value: 'pro',  label: 'Pro' },
   { value: 'ent',  label: 'Enterprise', disabled: true },
@@ -287,9 +281,7 @@ For an inline calendar (no popup), use `<VuCalendar>` directly.
   <VuInput v-model="name"  label="Name"  required :error="errors.name" />
   <VuInput v-model="email" label="Email" required :error="errors.email" />
 
-  <VuInput label="Role" design="filled">
-    <VuSelect v-model="role" :items="roles" />
-  </VuInput>
+  <VuSelect v-model="role" label="Role" :items="roles" />
 
   <VuCheckbox v-model="terms" label="I agree to the terms"
               :error="errors.terms" />
@@ -297,16 +289,6 @@ For an inline calendar (no popup), use `<VuCalendar>` directly.
   <VuButton class="scope-primary c8-filled" label="Submit" type="submit" />
 </form>
 ```
-
-### Wrap Select in Input for label parity
-
-```html
-<VuInput label="Country" design="filled" :error="countryError">
-  <VuSelect v-model="country" :items="countries" />
-</VuInput>
-```
-
-This keeps the Select looking and behaving like the rest of the form (label, error scoping, design variant).
 
 ### Async-loading combobox
 
