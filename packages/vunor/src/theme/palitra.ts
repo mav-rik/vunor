@@ -389,18 +389,18 @@ const defaultOpts: Required<TVunorPaletteOptions & { colors: TVunorPaletteColor 
     ],
     '400': [
       'scope-color-400',
-      'scope-color-50',
+      'black',
       'scope-color-200',
       'scope-color-500',
-      'scope-color-50',
+      'black',
       'scope-color-200',
     ],
     '500': [
       'scope-color-500',
-      'scope-color-50',
+      'black',
       'scope-color-200',
       'scope-color-400',
-      'scope-color-50',
+      'black',
       'scope-color-100',
     ],
     '600': [

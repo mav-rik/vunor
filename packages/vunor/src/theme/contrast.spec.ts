@@ -67,7 +67,7 @@ const EMPTY: Array<[name: string, boxes: Box[], pseudo?: string]> = [
   ['label of an empty field', [{ cls: 'group/i8' }, { cls: 'i8-label' }]],
   ['empty part of a date', [{ cls: 'date-picker-input', attrs: 'data-placeholder' }]],
 ]
-const SURFACES = [50, 100, 200, 300, 600, 700, 800, 900].map(n => `surface-${n}`)
+const SURFACES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map(n => `surface-${n}`)
 
 /** Inside a popup, which is always `layer-1`. */
 const IN_POPUP: Array<[name: string, boxes: Box[]]> = [
