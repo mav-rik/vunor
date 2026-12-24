@@ -1,7 +1,7 @@
-import { CONTROLS, ELSEWHERE, read, resolve, tidy } from './schema'
+import { CONTROLS, ELSEWHERE, resolve, tidy } from './schema'
 
-import type { ThemeOptions } from '../../vunor/config'
 import type { Control, Value, Values } from './schema'
+import type { TVunorPresetOptions } from 'vunor/theme'
 
 /** What the theme file holds: plain values and objects of them. */
 interface Tree {
@@ -40,7 +40,7 @@ export function clean(values: Values): Values {
 }
 
 /** The options for `presetVunor()`: only what differs from its defaults. */
-export function toOptions(values: Values): ThemeOptions {
+export function toOptions(values: Values): TVunorPresetOptions {
   const tree: Tree = {}
   for (const path of CONTROLS.keys()) {
     if (values[path] === undefined) continue
@@ -56,14 +56,7 @@ export function toOptions(values: Values): ThemeOptions {
     const { color: own, ...more } = color as Tree
     if (own && Object.keys(more).length === 0) colors![scope] = own
   }
-  // The type of this option wants both numbers
-  if (tree.cardSpacingFactor) {
-    tree.cardSpacingFactor = {
-      regular: read('cardSpacingFactor.regular', values),
-      dense: read('cardSpacingFactor.dense', values),
-    }
-  }
-  return tree as ThemeOptions
+  return tree as TVunorPresetOptions
 }
 
 export const toJson = (values: Values) => `${JSON.stringify(toOptions(values), null, 2)}\n`

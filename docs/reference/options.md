@@ -12,6 +12,16 @@ import { presetVunor } from 'vunor/theme'
 presetVunor({ spacingFactor: 1.4 })
 ```
 
+For a theme in a TypeScript file of its own, the type of all options is `TVunorPresetOptions`:
+
+```ts
+import type { TVunorPresetOptions } from 'vunor/theme'
+
+export const theme: TVunorPresetOptions = {
+  palette: { colors: { primary: '#5b4be0' } },
+}
+```
+
 ## Sizes
 
 | Option                                  | Default                                     | What it does                                                                        |

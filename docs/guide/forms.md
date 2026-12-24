@@ -43,7 +43,6 @@ Press the button without a name: the field turns red and shows the message. `err
 
 ## Pitfalls
 
-- A field takes its border and text colours from the layer around it. Without a `layer-*` on the page the border is black.
 - Don't put a `<VuSelect>` inside a `<VuInput>`: the select has its own label and field.
 - `<VuRadioGroup label="Size">` gives the label to screen readers only. Add `label-visible` to show it.
 - The value of `<VuSlider>` is always an array: `ref([40])`.

@@ -2,10 +2,7 @@ import { presetVunorVue } from '@vunor/vue/preset'
 import { defineShortcuts, presetVunor, vunorShortcuts } from 'vunor/theme'
 
 import type { Postprocessor, Preflight, UserConfig } from 'unocss'
-import type { TVunorTheme } from 'vunor/theme'
-
-/** The options of `presetVunor()`. */
-export type ThemeOptions = NonNullable<Parameters<typeof presetVunor>[0]>
+import type { TVunorPresetOptions, TVunorTheme } from 'vunor/theme'
 
 export const SCOPES = ['primary', 'secondary', 'good', 'warn', 'error', 'neutral', 'grey'] as const
 export type Scope = (typeof SCOPES)[number]
@@ -49,7 +46,7 @@ export const buttonOverride = defineShortcuts({
 /** Inside `.sun` the dark styles stand aside, to show light next to dark. */
 const alwaysLight: Postprocessor = util => {
   const { selector } = util
-  if (selector.startsWith('.dark ') || selector.includes(':is(.dark *)')) {
+  if (selector.startsWith('.dark ') || /:(is|where)\(\.dark \*\)/.test(selector)) {
     const [, element, pseudo] = /^(.*?)(::[\w-]+)?$/.exec(selector)!
     util.selector = `${element}:where(:not(.sun, .sun *))${pseudo ?? ''}`
   }
@@ -60,7 +57,7 @@ const alwaysLight: Postprocessor = util => {
  * and in the browser with the options a visitor picks.
  */
 export function vunorConfig(
-  options: ThemeOptions = {},
+  options: TVunorPresetOptions = {},
   place: Place = 'page'
 ): UserConfig<TVunorTheme> {
   return {

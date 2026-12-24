@@ -156,7 +156,6 @@ With Vue, put `<VuDevTools />` into your app during development. It opens a pane
 
 - If a colour does not change with the theme, look for a class with a fixed one, such as `bg-red-500` or `bg-[#c00]`.
 - Don't set the `--scope-*` variables in your CSS. Styles that contain a scope hold its computed colours, so such a change reaches only a part of the page.
-- TypeScript refuses `palette.surfaces` from a JSON file, because it can't see that each list has six entries. Write [your own surfaces](/guide/layers#your-own-surface) in `uno.config.ts`.
 
 ## Next steps
 

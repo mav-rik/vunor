@@ -18,7 +18,7 @@ import { contrast } from '../.vitepress/theme/home/live/contrast'
 import { vunorConfig } from '../.vitepress/vunor/config'
 
 import type { Values } from '../.vitepress/theme/builder/schema'
-import type { ThemeOptions } from '../.vitepress/vunor/config'
+import type { TVunorPresetOptions } from 'vunor/theme'
 
 /** Classes that read every option at least once. */
 const CLASSES =
@@ -26,7 +26,7 @@ const CLASSES =
   'gap-$xs p-$l rounded-base rounded-r3 h-fingertip h-fingertip-xl card-h3 card-dense bg-primary ' +
   'bg-warn-300 text-h1 text-body text-overline text-mt-0 text-current-hl'
 
-async function cssOf(options: ThemeOptions) {
+async function cssOf(options: TVunorPresetOptions) {
   const uno = await createGenerator(vunorConfig(options, 'preview'))
   const { css } = await uno.generate(CLASSES)
   // Vunor writes its options into the CSS for its own tools: the same ones in another order
@@ -68,7 +68,7 @@ function anyTheme(seed: number): Values {
 }
 
 /** All settings written out, the ones that follow another one, too. */
-function spelledOut(values: Values): ThemeOptions {
+function spelledOut(values: Values): TVunorPresetOptions {
   const tree: Record<string, any> = {}
   for (const path of CONTROLS.keys()) {
     const keys = path.split('.')

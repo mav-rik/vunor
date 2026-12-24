@@ -60,7 +60,7 @@ presetVunor({
 })
 ```
 
-Now `surface-brand` works in every scope.
+Now `surface-brand` works in every scope. A surface needs all six classes: the build stops with a message when one is missing.
 
 ## Options
 

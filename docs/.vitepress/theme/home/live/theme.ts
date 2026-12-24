@@ -2,7 +2,8 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
 import { useCompiler } from './compiler'
 
-import type { Scope, ThemeOptions } from '../../../vunor/config'
+import type { Scope } from '../../../vunor/config'
+import type { TVunorPresetOptions } from 'vunor/theme'
 
 export interface Settings {
   colors: Record<Scope, string>
@@ -65,7 +66,7 @@ export function apply(look: Look) {
 }
 
 /** Only what differs from the defaults: these options produce exactly what the page shows. */
-export const options = computed<ThemeOptions>(() => {
+export const options = computed<TVunorPresetOptions>(() => {
   const changed = Object.entries(settings.colors).filter(
     ([scope, color]) => color !== DEFAULTS.colors[scope as Scope]
   )

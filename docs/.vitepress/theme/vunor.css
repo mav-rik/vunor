@@ -25,11 +25,3 @@
   font-size: var(--app-text, 16px);
   line-height: 1.5;
 }
-/* Several chosen values of a combobox are cut at the bottom ("Cherry"): their line is as high as the font. */
-.vu .combobox-multi-items {
-  line-height: 1.4;
-}
-/* Popups lie above the page, also above the name of a code block */
-body > [data-reka-popper-content-wrapper] {
-  z-index: 100 !important;
-}

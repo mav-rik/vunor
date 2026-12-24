@@ -1,7 +1,8 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 
-import type { Place, ThemeOptions } from '../../../vunor/config'
+import type { Place } from '../../../vunor/config'
 import type { Answer, Order } from './worker'
+import type { TVunorPresetOptions } from 'vunor/theme'
 
 /**
  * Compiles a theme in a worker and puts its CSS on the page. While the worker is busy,
@@ -9,7 +10,7 @@ import type { Answer, Order } from './worker'
  */
 export function useCompiler(
   place: Place,
-  options: () => ThemeOptions,
+  options: () => TVunorPresetOptions,
   arrived: (answer: Answer) => void
 ) {
   let worker: Worker | undefined

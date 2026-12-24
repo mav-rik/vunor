@@ -48,6 +48,8 @@ For a card with a line across, take the padding off the card and give it to the 
 presetVunor({ cardSpacingFactor: { regular: 0.8, dense: 0.5 } })
 ```
 
+You can set one of the two and leave the other as it is.
+
 ## Pitfalls
 
 - Don't put a `p-*` class on the element with `card-h3`: both set the padding.
