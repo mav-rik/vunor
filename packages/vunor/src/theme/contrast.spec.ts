@@ -43,7 +43,8 @@ const PRESSED: Array<[state: string, box: Partial<Box>]> = [
 
 /** Quiet and accent text that does not depend on a c8 look. */
 const TEXTS: Array<[name: string, boxes: Box[]]> = [
-  ['label of an empty field', [{ cls: 'i8-label' }]],
+  ['label of an empty field', [{ cls: 'group/i8' }, { cls: 'i8-label' }]],
+  ['label outside of a field', [{ cls: 'i8-label' }]],
   ['label of a filled field', [{ cls: 'group/i8', attrs: 'data-has-value' }, { cls: 'i8-label' }]],
   ['label of a focused field', [{ cls: 'group/i8', is: 'focus-within' }, { cls: 'i8-label' }]],
   ['hint', [{ cls: 'i8-hint' }]],
@@ -58,6 +59,15 @@ const TEXTS: Array<[name: string, boxes: Box[]]> = [
   ['day under the pointer', [{ cls: 'calendar-cell', is: 'hover' }]],
   ['chosen day', [{ cls: 'calendar-cell', attrs: 'data-selected' }]],
 ]
+/** Example text and the label in the place of a value: never as strong as a typed value. */
+const EMPTY: Array<[name: string, boxes: Box[], pseudo?: string]> = [
+  ['placeholder of i8-bare', [{ cls: 'i8-bare' }], '::placeholder'],
+  ['placeholder of i8-input', [{ cls: 'i8-input' }], '::placeholder'],
+  ['placeholder of i8-textarea', [{ cls: 'i8-textarea' }], '::placeholder'],
+  ['label of an empty field', [{ cls: 'group/i8' }, { cls: 'i8-label' }]],
+  ['empty part of a date', [{ cls: 'date-picker-input', attrs: 'data-placeholder' }]],
+]
+
 /** Inside a popup, which is always `layer-1`. */
 const IN_POPUP: Array<[name: string, boxes: Box[]]> = [
   ['group name', [{ cls: 'select-grp-label' }, { cls: '' }]],
@@ -156,6 +166,17 @@ describe.each(THEMES)('contrast with the %s colours', (_, options) => {
 
   it.each(['i8-bare', 'i8-input', 'i8-textarea'])('the placeholder of %s', cls => {
     expect(weak(inScope([{ cls }]), 4.5, LAYERS, 'color', '::placeholder')).toEqual([])
+  })
+
+  it.each(EMPTY)('%s: clearly paler than a value or a floating label', (_name, boxes, pseudo) => {
+    // the lightest layer: what is behind most forms
+    const n = options.layers?.reverseLight ? 4 : 0
+    const on = (sample: Box[], part?: string) =>
+      paint.contrast([{ cls: `scope-neutral layer-${n}` }, ...sample], false, 'color', part)
+    expect(on(boxes, pseudo)).toBeLessThan(5)
+    expect(on([{ cls: 'group/i8', attrs: 'data-has-value' }, { cls: 'i8-label' }])).toBeGreaterThan(
+      6
+    )
   })
 
   it.each(['surface-50', 'surface-100'])('accent text on %s', surface => {

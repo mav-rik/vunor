@@ -1,7 +1,7 @@
 import { defineShortcuts } from '../utils/define-sc'
 import { whenEnabled } from '../utils/disabled'
 import { whenCanHover, whenHover } from '../utils/hover'
-import { QUIET } from './extras'
+import { EMPTY, QUIET } from './extras'
 
 // `$m` and `fingertip-half` as literals: an arbitrary-property value is not run
 // through the theme, so these mirror `theme.spacing` (`$m` is a fixed `1em`,
@@ -52,6 +52,10 @@ const i8Round = {
   'focus-within:': 'current-border-hl outline i8-apply-outline',
 }
 
+/** A field whose label lies where the value will be. */
+const IN_PLACE =
+  'group-[:not([data-has-value],[data-has-placeholder],[data-active=true],:focus-within)]/i8:'
+
 export const i8 = defineShortcuts({
   'i8': {
     '': 'h-fingertip min-w-3em flex items-center select-none relative icon-current disabled-soft',
@@ -94,7 +98,7 @@ export const i8 = defineShortcuts({
     '':
       'i8-apply-bg i8-apply-border current-outline-hl rounded-r1 outline-none ' +
       'text-current disabled-soft',
-    'placeholder:': QUIET,
+    'placeholder:': `${EMPTY.light} dark:${EMPTY.dark}`,
     [`${whenEnabled}${whenHover}`]: 'border-current-hover',
     'focus:': 'current-border-hl outline i8-apply-outline',
     'data-[error=true]:': 'current-border-error-500 current-outline-error-500 border-current',
@@ -132,7 +136,7 @@ export const i8 = defineShortcuts({
 
   'i8-input': {
     '': 'w-full outline-none h-full bg-transparent',
-    'placeholder:': QUIET,
+    'placeholder:': `${EMPTY.light} dark:${EMPTY.dark}`,
     '[&:not([data-has-prepend=true])]:': 'pl-[var(--i8-pl,0)]',
     '[&:not([data-has-append=true])]:': 'pr-[var(--i8-pr,0)]',
     'selection:': 'bg-scope-color-600 text-white',
@@ -141,7 +145,7 @@ export const i8 = defineShortcuts({
 
   'i8-textarea': {
     '': 'w-full outline-none h-full bg-transparent text-body-inner', // !
-    'placeholder:': QUIET,
+    'placeholder:': `${EMPTY.light} dark:${EMPTY.dark}`,
     '[&:not([data-has-prepend=true])]:': 'pl-[var(--i8-pl,0)]',
     '[&:not([data-has-append=true])]:': 'pr-[var(--i8-pr,0)]',
     'selection:': 'bg-scope-color-600 text-white',
@@ -154,6 +158,10 @@ export const i8 = defineShortcuts({
 
   'i8-label': {
     '': `absolute top-0 h-fingertip text-body-inner ${QUIET} lh-fingertip transition-all transition-duration-300 truncate text-ellipsis overflow-hidden max-w-70%`,
+    // in the place of the value: exactly the fields that none of the rules below matches.
+    // `dark:` stands outside: inside of a group variant it would never match
+    [IN_PLACE]: EMPTY.light,
+    [`dark:${IN_PLACE}`]: EMPTY.dark,
     'group-[:focus-within]/i8:': 'h-[2em] lh-2em text-label font-size-[0.7em] text-current-hl',
     'group-[[data-active=true]]/i8:': 'h-[2em] lh-2em text-label font-size-[0.7em] text-current-hl',
     'group-[[data-has-placeholder]]/i8:': 'h-[2em] lh-2em text-label font-size-[0.7em]',

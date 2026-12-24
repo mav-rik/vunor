@@ -1120,7 +1120,9 @@ describe('text-current-hl', () => {
   // (`.group:hover .dark .x`) and never match: the mode lives in the variable.
   it('keeps working under a parent variant: the focused input label', async () => {
     const label = await parse('i8-label')
-    const focused = label.filter(u => /focus-within|data-active=true/.test(u[1] ?? ''))
+    const focused = label.filter(u =>
+      /focus-within|data-active=true/.test((u[1] ?? '').replace(/:not\(.*?\)/, ''))
+    )
     expect(focused.length).toBeGreaterThan(0)
     for (const util of focused) {
       expect(util[1]).not.toMatch(/\.dark\b/)

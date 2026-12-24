@@ -2,10 +2,18 @@ import { defineShortcuts } from '../utils/define-sc'
 import { whenDisabled, whenEnabled } from '../utils/disabled'
 
 /**
- * Quiet text: labels, hints, counters, placeholders. The lightest grey that reaches
+ * Quiet text: labels, hints, counters. The lightest grey that reaches
  * 4.5:1 on `layer-0` to `layer-4` (contrast.spec.ts).
  */
 export const QUIET = 'text-grey-700 dark:text-grey-400'
+
+/**
+ * Text in the place of a value: placeholders, the label of an empty field. Paler than
+ * `QUIET`, so that it does not look like something typed. Transparent, not a lighter grey:
+ * it gets darker with the layer below. On `layer-0` it looks like grey-600, which itself
+ * would fall below 4.5:1 from `layer-2` on.
+ */
+export const EMPTY = { light: 'text-black/56', dark: 'text-grey-400' }
 
 // Public surface primitive — popover/menu/listbox content chrome. Symmetric
 // partner of dialog-card. Consumers add min-w-/max-w- per use.
