@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "types": ["vitepress/client", "node"]
+  },
+  "include": ["demos/**/*", ".vitepress/**/*.ts", ".vitepress/**/*.vue", "uno.config.ts"],
+  "exclude": [".vitepress/dist", ".vitepress/cache"]
+}

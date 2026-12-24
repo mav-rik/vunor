@@ -1,0 +1,2581 @@
+{
+  "AppLayout": {
+    "props": [
+      {
+        "name": "maxW",
+        "type": "string",
+        "required": false,
+        "default": "\"90rem\"",
+        "description": ""
+      },
+      {
+        "name": "headerH",
+        "type": "string",
+        "required": false,
+        "default": "\"3rem\"",
+        "description": ""
+      },
+      {
+        "name": "footerH",
+        "type": "string",
+        "required": false,
+        "default": "\"3rem\"",
+        "description": ""
+      },
+      {
+        "name": "leftW",
+        "type": "string",
+        "required": false,
+        "default": "\"14rem\"",
+        "description": ""
+      },
+      {
+        "name": "rightW",
+        "type": "string",
+        "required": false,
+        "default": "\"14rem\"",
+        "description": ""
+      },
+      {
+        "name": "footer",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "header",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "left",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "right",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "headerClass",
+        "type": "string | Record<string, boolean>",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "footerClass",
+        "type": "string | Record<string, boolean>",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "leftClass",
+        "type": "string | Record<string, boolean>",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "rightClass",
+        "type": "string | Record<string, boolean>",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "mainClass",
+        "type": "string | Record<string, boolean>",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "scrollTopOnChangeView",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": [],
+    "slots": ["header", "left", "default", "right"]
+  },
+  "AppToasts": {
+    "props": [
+      {
+        "name": "hotkey",
+        "type": "string[]",
+        "required": false,
+        "description": "Keys that focus the toast viewport (Reka `ToastViewport`), default F8"
+      }
+    ],
+    "passed": ["label", "duration", "disableSwipe", "swipeDirection", "swipeThreshold"],
+    "events": [],
+    "slots": []
+  },
+  "Button": {
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "icon",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconSide",
+        "type": "\"left\" | \"right\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "active",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "pressed",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "to",
+        "type": "string | { path?: string | undefined; name?: string | symbol | undefined; params?: Record<string, unknown> | undefined; query?: Record<string, unknown> | undefined; hash?: string | undefined; replace?: boolean | undefined; force?: boolean | undefined; state?: unknown; }",
+        "required": false,
+        "description": "Router location: renders a router link through the app's RouterLink. Typed\nstructurally (compatible with vue-router's `RouteLocationRaw`), so vunor needs no\nvue-router types. Without a router, a string (or `{ path }`) renders `<a href>`."
+      },
+      {
+        "name": "asLink",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": [],
+    "slots": ["icon-left", "default", "icon-right"]
+  },
+  "ButtonBase": {
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "icon",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconSide",
+        "type": "\"left\" | \"right\"",
+        "required": false,
+        "default": "\"left\"",
+        "description": ""
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "as",
+        "type": "string",
+        "required": false,
+        "default": "\"button\"",
+        "description": ""
+      },
+      {
+        "name": "href",
+        "type": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": [],
+    "slots": ["icon-left", "default", "icon-right"]
+  },
+  "Calendar": {
+    "props": [],
+    "passed": [
+      "disabled",
+      "defaultValue",
+      "defaultPlaceholder",
+      "placeholder",
+      "pagedNavigation",
+      "preventDeselect",
+      "weekStartsOn",
+      "weekdayFormat",
+      "calendarLabel",
+      "fixedWeeks",
+      "maxValue",
+      "minValue",
+      "locale",
+      "numberOfMonths",
+      "readonly",
+      "initialFocus",
+      "isDateDisabled",
+      "isDateUnavailable",
+      "dir",
+      "nextPage",
+      "prevPage",
+      "modelValue",
+      "multiple",
+      "disableDaysOutsideCurrentView"
+    ],
+    "events": ["update:modelValue", "update:placeholder"],
+    "slots": []
+  },
+  "Card": {
+    "props": [
+      {
+        "name": "as",
+        "type": "string",
+        "required": false,
+        "default": "\"div\"",
+        "description": ""
+      },
+      {
+        "name": "asChild",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "noPadding",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "level",
+        "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"subheading\" | \"body-l\" | \"body\" | \"body-s\" | \"callout\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "dense",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "rounded",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": [],
+    "slots": ["default"]
+  },
+  "CardHeader": {
+    "props": [
+      {
+        "name": "as",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "asChild",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "level",
+        "type": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": [],
+    "slots": ["default"]
+  },
+  "CardInner": {
+    "props": [],
+    "passed": [],
+    "events": [],
+    "slots": ["default"]
+  },
+  "Checkbox": {
+    "props": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "Id of the checkbox control (the focusable element), for `<label for>`"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "string | boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "verticalMiddle",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "reverse",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "modelValue",
+        "type": "boolean | \"indeterminate\"",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": ["defaultValue", "value", "trueValue", "falseValue", "name"],
+    "events": ["update:modelValue"],
+    "slots": ["default"]
+  },
+  "Combobox": {
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "string | boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "rows",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "maxlength",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "autocomplete",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconBefore",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconAfter",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "groupTemplate",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "stackLabel",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "design",
+        "type": "\"flat\" | \"filled\" | \"round\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconPrepend",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconAppend",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "groupItem",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "autoGrow",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "noUnderline",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "disabledValues",
+        "type": "(string | null | undefined)[]",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "popupClass",
+        "type": "string | Record<string, boolean>",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "popupRound",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "valueClass",
+        "type": "string | Record<string, boolean>",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconClass",
+        "type": "string | Record<string, boolean>",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "items",
+        "type": "TComboboxItems<T>",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "popupPosition",
+        "type": "\"inline\" | \"popper\"",
+        "required": false,
+        "default": "\"popper\"",
+        "description": ""
+      },
+      {
+        "name": "side",
+        "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "sideOffset",
+        "type": "number",
+        "required": false,
+        "default": "2",
+        "description": ""
+      },
+      {
+        "name": "sticky",
+        "type": "\"partial\" | \"always\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "updatePositionStrategy",
+        "type": "\"always\" | \"optimized\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "bodyLock",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "checkboxItems",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "dropdownIcon",
+        "type": "string",
+        "required": false,
+        "default": "\"i--chevron-down\"",
+        "description": ""
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Initial open state when `v-model:open` is not used."
+      },
+      {
+        "name": "resetSearchTermOnBlur",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": ""
+      },
+      {
+        "name": "resetSearchTermOnSelect",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "openOnFocus",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "openOnClick",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "ignoreFilter",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "resetModelValueOnClear",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "highlightOnHover",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "by",
+        "type": "string | ((a: unknown, b: unknown) => boolean)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "dir",
+        "type": "\"ltr\" | \"rtl\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Form field name: the value is submitted with the enclosing `<form>`."
+      },
+      {
+        "name": "align",
+        "type": "\"start\" | \"center\" | \"end\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "modelValue",
+        "type": "string | string[]",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "searchTerm",
+        "type": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": [
+      "beforeClick",
+      "afterClick",
+      "click",
+      "prependClick",
+      "appendClick",
+      "blur",
+      "focus",
+      "enter",
+      "highlight",
+      "update:modelValue",
+      "update:open",
+      "update:searchTerm"
+    ],
+    "slots": [
+      "prepend",
+      "append",
+      "empty",
+      "group-label",
+      "item",
+      "before",
+      "after",
+      "selected-items"
+    ]
+  },
+  "DatePicker": {
+    "props": [
+      {
+        "name": "popupRounded",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "popupClass",
+        "type": "TVueCssClass",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "openOnClick",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconBefore",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconAfter",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "string | boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "groupTemplate",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "stackLabel",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onBeforeClick",
+        "type": "((event: MouseEvent) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onAfterClick",
+        "type": "((event: MouseEvent) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onClick",
+        "type": "((event: MouseEvent) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onBlur",
+        "type": "((event: FocusEvent) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onFocus",
+        "type": "((event: FocusEvent) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "design",
+        "type": "\"flat\" | \"filled\" | \"round\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconPrepend",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconAppend",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "groupItem",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "autoGrow",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "active",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "noUnderline",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onAppendClick",
+        "type": "((event: MouseEvent) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onPrependClick",
+        "type": "((event: MouseEvent) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "rows",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "maxlength",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "autocomplete",
+        "type": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [
+      "disabled",
+      "defaultValue",
+      "defaultPlaceholder",
+      "pagedNavigation",
+      "preventDeselect",
+      "weekStartsOn",
+      "weekdayFormat",
+      "fixedWeeks",
+      "maxValue",
+      "minValue",
+      "locale",
+      "numberOfMonths",
+      "readonly",
+      "isDateDisabled",
+      "isDateUnavailable",
+      "dir",
+      "modelValue",
+      "name",
+      "id",
+      "required",
+      "defaultOpen",
+      "open",
+      "hourCycle",
+      "step",
+      "granularity",
+      "hideTimeZone",
+      "modal",
+      "closeOnSelect"
+    ],
+    "events": ["update:modelValue", "update:placeholder", "update:open"],
+    "slots": []
+  },
+  "DatePickerBase": {
+    "props": [
+      {
+        "name": "popupRounded",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "popupClass",
+        "type": "TVueCssClass",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "openOnClick",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconBefore",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconAfter",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "string | boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "groupTemplate",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "stackLabel",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onBeforeClick",
+        "type": "((event: MouseEvent) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onAfterClick",
+        "type": "((event: MouseEvent) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onClick",
+        "type": "((event: MouseEvent) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onBlur",
+        "type": "((event: FocusEvent) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onFocus",
+        "type": "((event: FocusEvent) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "design",
+        "type": "\"flat\" | \"filled\" | \"round\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconPrepend",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconAppend",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "groupItem",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "autoGrow",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "active",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "noUnderline",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onAppendClick",
+        "type": "((event: MouseEvent) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onPrependClick",
+        "type": "((event: MouseEvent) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "rows",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "maxlength",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "autocomplete",
+        "type": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [
+      "disabled",
+      "defaultValue",
+      "defaultPlaceholder",
+      "pagedNavigation",
+      "preventDeselect",
+      "weekStartsOn",
+      "weekdayFormat",
+      "fixedWeeks",
+      "maxValue",
+      "minValue",
+      "locale",
+      "numberOfMonths",
+      "readonly",
+      "isDateDisabled",
+      "isDateUnavailable",
+      "dir",
+      "modelValue",
+      "name",
+      "id",
+      "required",
+      "defaultOpen",
+      "open",
+      "hourCycle",
+      "step",
+      "granularity",
+      "hideTimeZone",
+      "modal",
+      "closeOnSelect"
+    ],
+    "events": ["update:modelValue", "update:placeholder", "update:open", "keydown-enter"],
+    "slots": ["append"]
+  },
+  "DatePickerInner": {
+    "props": [],
+    "passed": [],
+    "events": ["keydown-enter"],
+    "slots": []
+  },
+  "DatePickerPopup": {
+    "props": [
+      {
+        "name": "popupRounded",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "popupClass",
+        "type": "TVueCssClass",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [
+      "side",
+      "sideOffset",
+      "sticky",
+      "updatePositionStrategy",
+      "align",
+      "portal",
+      "forceMount",
+      "sideFlip",
+      "alignOffset",
+      "alignFlip",
+      "avoidCollisions",
+      "collisionBoundary",
+      "collisionPadding",
+      "arrowPadding",
+      "hideShiftedArrow",
+      "hideWhenDetached",
+      "positionStrategy",
+      "disableUpdateOnLayoutShift",
+      "prioritizePosition",
+      "reference",
+      "disableOutsidePointerEvents"
+    ],
+    "events": [
+      "escapeKeyDown",
+      "pointerDownOutside",
+      "focusOutside",
+      "interactOutside",
+      "openAutoFocus",
+      "closeAutoFocus"
+    ],
+    "slots": []
+  },
+  "DevTools": {
+    "props": [
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "open",
+        "type": "any",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": ["update:open"],
+    "slots": []
+  },
+  "DelayedSwitch": {
+    "props": [
+      {
+        "name": "value",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "delayOn",
+        "type": "number",
+        "required": false,
+        "default": "0",
+        "description": ""
+      },
+      {
+        "name": "delayOff",
+        "type": "number",
+        "required": false,
+        "default": "200",
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": [],
+    "slots": ["default"]
+  },
+  "Dialog": {
+    "props": [
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "modal",
+        "type": "boolean",
+        "required": false,
+        "description": "Styles the overlay as a modal backdrop. The dialog itself is always modal."
+      },
+      {
+        "name": "disableOutsidePointerEvents",
+        "type": "boolean",
+        "required": false,
+        "description": "Forwarded to Reka `DialogContent`."
+      },
+      {
+        "name": "rounded",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "focusFirstSelector",
+        "type": "string",
+        "required": false,
+        "default": "\"input\"",
+        "description": ""
+      },
+      {
+        "name": "overlayClass",
+        "type": "TVueCssClass",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "contentClass",
+        "type": "TVueCssClass",
+        "required": false,
+        "default": "\"px-$card-spacing py-$m flex-grow-1 overflow-auto\"",
+        "description": ""
+      },
+      {
+        "name": "closeButton",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "footerButtons",
+        "type": "(string | TFooterButton)[]",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "level",
+        "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"subheading\" | \"body-l\" | \"body\" | \"body-s\" | \"callout\"",
+        "required": false,
+        "default": "\"h4\"",
+        "description": ""
+      },
+      {
+        "name": "onEscapeKeyDown",
+        "type": "((event: KeyboardEvent) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onPointerDownOutside",
+        "type": "((event: unknown) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onFocusOutside",
+        "type": "((event: unknown) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onInteractOutside",
+        "type": "((event: unknown) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onOpenAutoFocus",
+        "type": "((event: Event) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onCloseAutoFocus",
+        "type": "((event: Event) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": ["update:open", "footer-click"],
+    "slots": ["header", "title", "default", "footer"]
+  },
+  "Icon": {
+    "props": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": [],
+    "slots": []
+  },
+  "Input": {
+    "props": [
+      {
+        "name": "iconBefore",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconAfter",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "string | boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "groupTemplate",
+        "type": "string",
+        "required": false,
+        "default": "\"repeat(1, 1fr)\"",
+        "description": ""
+      },
+      {
+        "name": "stackLabel",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "design",
+        "type": "\"flat\" | \"filled\" | \"round\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconPrepend",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconAppend",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "groupItem",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "autoGrow",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "active",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "noUnderline",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "rows",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "maxlength",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "autocomplete",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "modelValue",
+        "type": "string | number",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": [
+      "update:modelValue",
+      "beforeClick",
+      "afterClick",
+      "click",
+      "prependClick",
+      "appendClick",
+      "blur",
+      "focus"
+    ],
+    "slots": [
+      "before",
+      "default",
+      "overlay",
+      "prepend",
+      "input",
+      "append",
+      "error",
+      "hint",
+      "counter",
+      "after"
+    ]
+  },
+  "InputBase": {
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "design",
+        "type": "\"flat\" | \"filled\" | \"round\"",
+        "required": false,
+        "default": "\"flat\"",
+        "description": ""
+      },
+      {
+        "name": "iconPrepend",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconAppend",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "groupItem",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "autoGrow",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "active",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "noUnderline",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "rows",
+        "type": "number",
+        "required": false,
+        "default": "3",
+        "description": ""
+      },
+      {
+        "name": "maxlength",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "autocomplete",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "modelValue",
+        "type": "string | number",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": ["update:modelValue", "prependClick", "appendClick", "blur", "focus"],
+    "slots": ["overlay", "prepend", "default", "append"]
+  },
+  "Label": {
+    "props": [],
+    "passed": [],
+    "events": [],
+    "slots": ["default"]
+  },
+  "InnerLoading": {
+    "props": [
+      {
+        "name": "size",
+        "type": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": [],
+    "slots": ["default"]
+  },
+  "LoadingIndicator": {
+    "props": [
+      {
+        "name": "size",
+        "type": "string",
+        "required": false,
+        "default": "\"1em\"",
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": [],
+    "slots": []
+  },
+  "Menu": {
+    "props": [
+      {
+        "name": "items",
+        "type": "(string | TItem)[]",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "emptyText",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "modelValue",
+        "type": "AcceptableValue",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": ["update:modelValue"],
+    "slots": ["empty"]
+  },
+  "MenuItem": {
+    "props": [
+      {
+        "name": "icon",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "ariaSelected",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": [],
+    "slots": []
+  },
+  "OverflowContainer": {
+    "props": [
+      {
+        "name": "items",
+        "type": "T[]",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "maxVisible",
+        "type": "number",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": [],
+    "slots": ["default", "overflow"]
+  },
+  "Pagination": {
+    "props": [
+      {
+        "name": "total",
+        "type": "number",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "defaultPage",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "showEdges",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "siblingCount",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "itemsPerPage",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "showArrows",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "modelValue",
+        "type": "number",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": ["update:modelValue", "update:page"],
+    "slots": []
+  },
+  "Popover": {
+    "props": [
+      {
+        "name": "icon",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "asLink",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "modelValue",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [
+      "forceMount",
+      "side",
+      "sideOffset",
+      "sideFlip",
+      "align",
+      "alignOffset",
+      "alignFlip",
+      "avoidCollisions",
+      "collisionBoundary",
+      "collisionPadding",
+      "arrowPadding",
+      "hideShiftedArrow",
+      "sticky",
+      "hideWhenDetached",
+      "positionStrategy",
+      "updatePositionStrategy",
+      "disableUpdateOnLayoutShift",
+      "prioritizePosition",
+      "reference",
+      "asChild",
+      "as",
+      "disableOutsidePointerEvents",
+      "defaultOpen",
+      "modal"
+    ],
+    "events": [
+      "update:modelValue",
+      "update:open",
+      "escapeKeyDown",
+      "pointerDownOutside",
+      "focusOutside",
+      "interactOutside",
+      "openAutoFocus",
+      "closeAutoFocus"
+    ],
+    "slots": ["default", "content"]
+  },
+  "ProgressBar": {
+    "props": [
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": ""
+      }
+    ],
+    "passed": ["modelValue", "max", "getValueLabel", "getValueText", "asChild", "as"],
+    "events": ["update:modelValue", "update:max"],
+    "slots": []
+  },
+  "RadioGroup": {
+    "props": [
+      {
+        "name": "items",
+        "type": "(string | T)[]",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "labelVisible",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "row",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "disabledValues",
+        "type": "string[]",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "string | boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "verticalMiddle",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "reverse",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "modelValue",
+        "type": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": ["dir", "name", "required", "orientation", "loop"],
+    "events": ["update:modelValue"],
+    "slots": ["default"]
+  },
+  "Select": {
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "string | boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "rows",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "maxlength",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "autocomplete",
+        "type": "string",
+        "required": false,
+        "description": "Native `autocomplete` of the hidden form select."
+      },
+      {
+        "name": "iconBefore",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconAfter",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "groupTemplate",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "stackLabel",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "design",
+        "type": "\"flat\" | \"filled\" | \"round\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconPrepend",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconAppend",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "groupItem",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "autoGrow",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "noUnderline",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "disabledValues",
+        "type": "(string | null | undefined)[]",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "defaultValue",
+        "type": "TSelectModel<M> | null",
+        "required": false,
+        "description": "Initial value when uncontrolled (an array with `multiple`)."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Initial open state when `v-model:open` is not used."
+      },
+      {
+        "name": "multiple",
+        "type": "M",
+        "required": false,
+        "description": "Allow selecting several values; the model becomes an array."
+      },
+      {
+        "name": "by",
+        "type": "string | ((a: unknown, b: unknown) => boolean)",
+        "required": false,
+        "description": "Compare values by a field or a function (forwarded to Reka `SelectRoot`)."
+      },
+      {
+        "name": "dir",
+        "type": "\"ltr\" | \"rtl\"",
+        "required": false,
+        "description": "Reading direction (forwarded to Reka `SelectRoot`)."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Form field name: the value is submitted with the enclosing `<form>`."
+      },
+      {
+        "name": "popupClass",
+        "type": "string | Record<string, boolean>",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "popupRound",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "valueClass",
+        "type": "string | Record<string, boolean>",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconClass",
+        "type": "string | Record<string, boolean>",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "items",
+        "type": "TSelectItems<T>",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "popupPosition",
+        "type": "\"popper\" | \"item-aligned\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "side",
+        "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "sideOffset",
+        "type": "number",
+        "required": false,
+        "default": "2",
+        "description": ""
+      },
+      {
+        "name": "sticky",
+        "type": "\"partial\" | \"always\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "updatePositionStrategy",
+        "type": "\"always\" | \"optimized\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "modelValue",
+        "type": "TSelectModel<M>",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": [
+      "beforeClick",
+      "afterClick",
+      "click",
+      "prependClick",
+      "appendClick",
+      "blur",
+      "focus",
+      "update:modelValue",
+      "update:open"
+    ],
+    "slots": []
+  },
+  "SelectBase": {
+    "props": [
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "disabledValues",
+        "type": "(string | null | undefined)[]",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "defaultValue",
+        "type": "TSelectModel<M> | null",
+        "required": false,
+        "description": "Initial value when uncontrolled (an array with `multiple`)."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Initial open state when `v-model:open` is not used."
+      },
+      {
+        "name": "multiple",
+        "type": "M",
+        "required": false,
+        "description": "Allow selecting several values; the model becomes an array."
+      },
+      {
+        "name": "by",
+        "type": "string | ((a: unknown, b: unknown) => boolean)",
+        "required": false,
+        "description": "Compare values by a field or a function (forwarded to Reka `SelectRoot`)."
+      },
+      {
+        "name": "dir",
+        "type": "\"ltr\" | \"rtl\"",
+        "required": false,
+        "description": "Reading direction (forwarded to Reka `SelectRoot`)."
+      },
+      {
+        "name": "autocomplete",
+        "type": "string",
+        "required": false,
+        "description": "Native `autocomplete` of the hidden form select."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Form field name: the value is submitted with the enclosing `<form>`."
+      },
+      {
+        "name": "popupClass",
+        "type": "string | Record<string, boolean>",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "popupRound",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "valueClass",
+        "type": "string | Record<string, boolean>",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "iconClass",
+        "type": "string | Record<string, boolean>",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "items",
+        "type": "TSelectItems<T>",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "popupPosition",
+        "type": "\"popper\" | \"item-aligned\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "side",
+        "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "sideOffset",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "sticky",
+        "type": "\"partial\" | \"always\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "updatePositionStrategy",
+        "type": "\"always\" | \"optimized\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "modelValue",
+        "type": "TSelectModel<M>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": ["update:modelValue", "update:open"],
+    "slots": ["default", "group", "item"]
+  },
+  "Slider": {
+    "props": [
+      {
+        "name": "rootClass",
+        "type": "TClass",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "trackClass",
+        "type": "TClass",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "rangeClass",
+        "type": "TClass",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "hideRange",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "thumbs",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "labels",
+        "type": "string[]",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "sliderClass",
+        "type": "TClass | TClass[]",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "displayValue",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [
+      "defaultValue",
+      "modelValue",
+      "disabled",
+      "orientation",
+      "dir",
+      "inverted",
+      "min",
+      "max",
+      "step",
+      "minStepsBetweenThumbs",
+      "thumbAlignment",
+      "asChild",
+      "as",
+      "name",
+      "required"
+    ],
+    "events": ["update:modelValue", "valueCommit"],
+    "slots": ["default"]
+  },
+  "Tabs": {
+    "props": [
+      {
+        "name": "tabs",
+        "type": "T[]",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "activationMode",
+        "type": "\"automatic\" | \"manual\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "dir",
+        "type": "\"ltr\" | \"rtl\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "indicator",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "noContent",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "orientation",
+        "type": "\"vertical\" | \"horizontal\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "tabsListClass",
+        "type": "string | string[] | Record<string, boolean>",
+        "required": false,
+        "default": "\"flex relative\"",
+        "description": ""
+      },
+      {
+        "name": "tabGrow",
+        "type": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "tabClass",
+        "type": "string",
+        "required": false,
+        "default": "\"c8-flat\"",
+        "description": ""
+      },
+      {
+        "name": "modelValue",
+        "type": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "passed": [],
+    "events": ["update:modelValue"],
+    "slots": ["default"]
+  }
+}

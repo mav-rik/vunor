@@ -10,6 +10,8 @@
     "test": "pnpm -r test",
     "pub": "pnpm -F @vunor/vue pub && pnpm -F vunor pub",
     "dev": "pnpm -F vunor build && pnpm --parallel -F vunor -F @vunor/vue dev",
+    "docs:dev": "pnpm -F docs dev",
+    "docs:build": "pnpm -F docs build",
     "release": "node ./scripts/release.js patch",
     "release:minor": "node ./scripts/release.js minor"
   },

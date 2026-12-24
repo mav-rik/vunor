@@ -1,0 +1,35 @@
+/*
+ * What Vunor expects from a CSS reset, for the demos and their popups only:
+ * the rest of the page is styled by VitePress.
+ */
+:where(.vu, body > :not(#app)),
+:where(.vu, body > :not(#app)) :where(*, ::before, ::after) {
+  border: 0 solid var(--un-default-border-color, currentColor);
+}
+:where(.vu, body > :not(#app)) :where(button, input, select, textarea) {
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+:where(.vu, body > :not(#app)) :where(h1, h2, h3, h4, h5, h6, p, dl, figure, ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.vu, body > :not(#app)) {
+  font-family: var(--vp-font-family-base);
+  /* The text size a visitor picks on the home page */
+  font-size: var(--app-text, 16px);
+  line-height: 1.5;
+}
+/* Several chosen values of a combobox are cut at the bottom ("Cherry"): their line is as high as the font. */
+.vu .combobox-multi-items {
+  line-height: 1.4;
+}
+/* Popups lie above the page, also above the name of a code block */
+body > [data-reka-popper-content-wrapper] {
+  z-index: 100 !important;
+}
