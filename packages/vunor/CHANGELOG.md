@@ -4,7 +4,7 @@
 
 ### Added
 
-- `require()` loads `vunor/theme` and `vunor/palette`, on Node 20.19, 22.12 or later. Before, it failed with `ERR_PACKAGE_PATH_NOT_EXPORTED`. The built files are the same as in 0.7.0.
+- `require()` loads `vunor/theme` and `vunor/palette`, on Node 20.19, 22.12 or later. Before, it failed with `ERR_PACKAGE_PATH_NOT_EXPORTED`. The generated CSS is the same as in 0.7.0.
 
 ## 0.7.0
 
