@@ -17,24 +17,29 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.mts",
-      "import": "./dist/index.mjs"
+      "import": "./dist/index.mjs",
+      "default": "./dist/index.mjs"
     },
     "./package.json": "./package.json",
     "./utils": {
       "types": "./dist/utils.d.mts",
-      "import": "./dist/utils.mjs"
+      "import": "./dist/utils.mjs",
+      "default": "./dist/utils.mjs"
     },
     "./vite": {
       "types": "./dist/vite.d.mts",
-      "import": "./dist/vite.mjs"
+      "import": "./dist/vite.mjs",
+      "default": "./dist/vite.mjs"
     },
     "./nuxt": {
       "types": "./dist/nuxt.d.mts",
-      "import": "./dist/nuxt.mjs"
+      "import": "./dist/nuxt.mjs",
+      "default": "./dist/nuxt.mjs"
     },
     "./preset": {
       "types": "./dist/preset.d.mts",
-      "import": "./dist/preset.mjs"
+      "import": "./dist/preset.mjs",
+      "default": "./dist/preset.mjs"
     },
     "./AppLayout": {
       "types": "./dist/AppLayout.d.mts",

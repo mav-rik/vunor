@@ -4,7 +4,7 @@ description: What vunor and @vunor/vue export, their import paths, and the versi
 
 # Packages
 
-Keep `vunor` and `@vunor/vue` on the same version.
+Keep `vunor` and `@vunor/vue` on the same version. Both are ES modules; in CommonJS, `require()` loads all of them except the components, on Node 20.19, 22.12 or later.
 
 ## vunor
 

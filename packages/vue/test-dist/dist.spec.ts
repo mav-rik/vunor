@@ -5,7 +5,7 @@
 // and contract.mjs) in the production and the development Vue runtime.
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
-import { builtinModules } from 'node:module'
+import { builtinModules, createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
 
@@ -226,6 +226,16 @@ describe('dist code', () => {
       }
     })
     expect([...constants]).toEqual([])
+  })
+})
+
+// CommonJS apps and packages, on a Node with `require()` of ES modules (20.19, 22.12 or later).
+// The components are for bundlers and have no `default` in `exports`.
+describe('require()', () => {
+  const require = createRequire(path.join(root, 'package.json'))
+
+  it.each(['', '/utils', '/vite', '/nuxt', '/preset'])('@vunor/vue%s loads', subpath => {
+    expect(Object.keys(require(`@vunor/vue${subpath}`))).not.toEqual([])
   })
 })
 

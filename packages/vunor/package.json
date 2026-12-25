@@ -18,11 +18,13 @@
     "./package.json": "./package.json",
     "./theme": {
       "types": "./dist/theme.d.mts",
-      "import": "./dist/theme.mjs"
+      "import": "./dist/theme.mjs",
+      "default": "./dist/theme.mjs"
     },
     "./palette": {
       "types": "./dist/palette.d.mts",
-      "import": "./dist/palette.mjs"
+      "import": "./dist/palette.mjs",
+      "default": "./dist/palette.mjs"
     }
   },
   "scripts": {

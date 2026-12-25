@@ -184,7 +184,7 @@ export default defineConfig({
 | `@vunor/vue/nuxt` | Nuxt module that registers all `Vu*` components |
 | `@vunor/vue/{Name}` | One component as the default export. Names: `AppLayout`, `AppToasts`, `Button`, `ButtonBase`, `Calendar`, `Card`, `CardHeader`, `CardInner`, `Checkbox`, `Combobox`, `DatePicker`, `DatePickerBase`, `DatePickerInner`, `DatePickerPopup`, `DevTools`, `DelayedSwitch`, `Dialog`, `Icon`, `Input`, `InputBase`, `Label`, `InnerLoading`, `LoadingIndicator`, `Menu`, `MenuItem`, `OverflowContainer`, `Pagination`, `Popover`, `ProgressBar`, `RadioGroup`, `Select`, `SelectBase`, `Slider`, `Tabs` |
 
-`vunor` has no root export: import from `vunor/theme`.
+`vunor` has no root export: import from `vunor/theme`. Both packages are ES modules; `require()` loads every path but the components on Node 20.19, 22.12 or later (TypeScript: `module: nodenext`).
 
 ## `presetVunor()` options
 

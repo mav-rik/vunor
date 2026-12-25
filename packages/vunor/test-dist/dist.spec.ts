@@ -1,7 +1,7 @@
 // Checks the BUILT package (dist/), as consumers get it. Run after `pnpm build`
 // via `pnpm test:dist` (the build script runs it as its last step).
 import fs from 'node:fs'
-import { builtinModules } from 'node:module'
+import { builtinModules, createRequire } from 'node:module'
 import path from 'node:path'
 
 import { parseAst } from 'rolldown/parseAst'
@@ -197,6 +197,15 @@ describe('dist code', () => {
       }
     })
     expect([...constants]).toEqual([])
+  })
+})
+
+// CommonJS apps and packages, on a Node with `require()` of ES modules (20.19, 22.12 or later)
+describe('require()', () => {
+  const require = createRequire(path.join(root, 'package.json'))
+
+  it.each(['vunor/theme', 'vunor/palette'])('%s gives what `import` gives', async id => {
+    expect(Object.keys(require(id))).toEqual(Object.keys(await import(id)))
   })
 })
 
